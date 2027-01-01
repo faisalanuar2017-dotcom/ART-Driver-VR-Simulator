@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.58</title>
+<title>ART Driver Operational Simulator — Concept V2.59</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1091,6 +1091,10 @@ const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an app
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
 const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
 const ART_SIM_DEPOT_DEPARTURE_SPEED_KMH=20; // Initial depot departure target.
+const ART_SIM_ATC_STAGE_2_SPEED_KMH=30; // Provisional mapped ATC target after depot departure.
+const ART_SIM_ATC_STAGE_3_SPEED_KMH=40; // Provisional mapped ATC target before open-line running.
+const ART_SIM_ATC_STAGE_2_END_KM=0.600; // Provisional chainage boundary: 30 km/h stage.
+const ART_SIM_ATC_STAGE_3_END_KM=1.000; // Provisional chainage boundary: 40 km/h stage.
 const ART_SIM_RM_SPEED_LIMIT_KMH=30; // Conservative restricted-manual training ceiling.
 const ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH=20; // Conservative degraded-mode training ceiling; ATP is unavailable.
 const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Provisional SATO target while approaching mapped TSP crossings.
@@ -1121,9 +1125,13 @@ function getSpeedZone(distanceKm=S.tripKm){
    return zones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
  }
  const activeZones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
- if(distanceKm<DEPOT_DEPARTURE_DISTANCE_KM)return {label:"DEPOT DEPARTURE",limit:ART_SIM_DEPOT_DEPARTURE_SPEED_KMH,startKm:ROUTE_START_KM,endKm:DEPOT_DEPARTURE_DISTANCE_KM,type:"DEPOT"};
+ let base;
+ if(distanceKm<DEPOT_DEPARTURE_DISTANCE_KM)base={label:"DEPOT DEPARTURE — ATC MAPPED",limit:ART_SIM_DEPOT_DEPARTURE_SPEED_KMH,startKm:ROUTE_START_KM,endKm:DEPOT_DEPARTURE_DISTANCE_KM,type:"DEPOT"};
+ else if(distanceKm<ART_SIM_ATC_STAGE_2_END_KM)base={label:"ATC SPEED PROFILE — STAGE 2",limit:ART_SIM_ATC_STAGE_2_SPEED_KMH,startKm:DEPOT_DEPARTURE_DISTANCE_KM,endKm:ART_SIM_ATC_STAGE_2_END_KM,type:"ATC_PROFILE"};
+ else if(distanceKm<ART_SIM_ATC_STAGE_3_END_KM)base={label:"ATC SPEED PROFILE — STAGE 3",limit:ART_SIM_ATC_STAGE_3_SPEED_KMH,startKm:ART_SIM_ATC_STAGE_2_END_KM,endKm:ART_SIM_ATC_STAGE_3_END_KM,type:"ATC_PROFILE"};
+ else base={label:"OPEN AREA — ATC MAPPED",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ART_SIM_ATC_STAGE_3_END_KM,endKm:Infinity,type:"OPEN"};
  const builtUp=BUILT_UP_SPEED_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
- const base=builtUp?{label:builtUp.label,limit:ART_SIM_BUILT_UP_SPEED_LIMIT_KMH,startKm:builtUp.startKm,endKm:builtUp.endKm,type:"BUILT_UP"}:{label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"OPEN"};
+ if(builtUp&&ART_SIM_BUILT_UP_SPEED_LIMIT_KMH<base.limit)base={label:builtUp.label,limit:ART_SIM_BUILT_UP_SPEED_LIMIT_KMH,startKm:builtUp.startKm,endKm:builtUp.endKm,type:"BUILT_UP"};
  return activeZones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
 }
 function getAtcTargetSpeed(distanceKm=S.tripKm){return getSpeedZone(distanceKm).limit;}
@@ -1333,7 +1341,7 @@ function roadMotionFrame(now){
   // SATO concept: once movement is initiated, simulated ATC automatically tracks the chainage-based target speed.
   if(S.cbtcMode==="SATO"&&S.moving&&!S.stationArrived&&!S.brakeHeld&&!S.atpTripLatched&&dt>0){
     const targetSpeed=getAtcTargetSpeed(S.tripKm);
-    const rate=S.speed<targetSpeed?5.0:8.0;
+    const rate=S.speed<targetSpeed?2.5:4.0;
     if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
     if(S.speed<0.05)S.speed=0;
   }
