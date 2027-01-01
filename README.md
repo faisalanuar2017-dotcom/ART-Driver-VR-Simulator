@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.72
+# ART Driver Operational Simulator — Concept Prototype V2.96
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.73  
+**Current version:** Concept V2.96  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -733,3 +733,34 @@ The source retains the route destination selector, CBTC mode selectors, OCC work
 ## V2.73 — Restore cockpit HUD minimisation function
 
 A further source review found that the cockpit HUD minimisation function declaration was missing while its function body and event handlers remained in the script. This left orphaned statements at script scope and caused a JavaScript parse error. V2.73 restores the `setCockpitHudMinimised(minimised)` function declaration around the existing body. The complete inline JavaScript now passes a JavaScript syntax parse check. This is source-level validation; live browser interaction remains to be confirmed.
+
+
+## V2.96 — Direction-aware station platform and automatic passenger-door sequence
+
+V2.96 records the station passenger-exchange sequence and directional platform convention for the conceptual KUTS Blue Line journey.
+
+### Station approach, docking and door operation
+
+- The vehicle approaches the selected station under the illustrative SATO / ATC speed profile and stops at the station chainage.
+- Docking is confirmed and the simulated vehicle remains stationary.
+- In SATO mode, the platform-facing passenger doors open automatically on docking. The opposite-side doors remain locked.
+- The selected passenger dwell timer starts automatically with door opening. The default dwell remains **01:00**; the existing selectable presets are retained.
+- The countdown is displayed in the driver HMI. Door closure remains inhibited until the selected dwell has elapsed.
+- After dwell completion, the driver confirms the platform is clear and manually selects **CLOSE DOORS**.
+- The simulator confirms the doors CLOSED / SECURED and releases the simulated door interlock. The driver then applies the accelerator to continue the journey under the existing acknowledged movement authority.
+- Non-SATO modes retain the manual door-opening and passenger-exchange sequence.
+
+### Direction and platform-side convention
+
+| Journey direction | Platform-facing side | Destination |
+|---|---|---|
+| UP | RHS | Towards Hikmah Exchange |
+| DOWN | LHS | Towards Rembus Depot |
+
+The station-side selection logic is direction-aware. **Stutong (SM07)** is separately identified as a **central-island platform** station; its platform type is not represented as a side-platform arrangement. The conceptual driver-facing side follows the direction convention above.
+
+### Current implementation boundary
+
+The active route progression in this build remains the UP journey from Rembus Depot towards Hikmah Exchange. The DOWN-side mapping is defined in the station-side logic for the future return-journey increment, but a complete reverse route, reverse station progression, scenery progression and driver-selectable direction control are **not yet implemented**. The Stutong platform geometry and the directional door-side convention require confirmation against approved project drawings before being treated as actual infrastructure or operating rules.
+
+All automatic door opening, dwell timing, door proving, interlock release, ATC behaviour and platform-side selection are illustrative training logic only. They are not connected to an actual ART, ATC, CBTC, OCC or door-control system and are not validated operating instructions.
