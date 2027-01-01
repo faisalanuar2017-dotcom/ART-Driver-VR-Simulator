@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.18</title>
+<title>ART Driver Operational Simulator — Concept V2.19</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -31,6 +31,18 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 body.cockpit #hud{display:none}body.cockpit #showPanel{display:block}
 #disclaimer{font-size:9px;color:#a9bac6;line-height:1.35;margin-top:8px;border-top:1px solid #263e50;padding-top:7px}
 a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
+.speedTrack{height:6px;background:#243b47;border-radius:6px;overflow:hidden;margin-top:6px;border:1px solid #476173}
+#hmiSpeedFill{height:100%;width:0%;background:#43b99a;transition:width .18s linear}
+.speedScale{display:block;color:#90a8b8;font-size:8px;margin-top:3px}
+#radioComposer{border:1px solid #385368;border-radius:8px;background:#0d1b28;padding:8px;margin:8px 0}
+#radioComposer label{display:block;color:#9fd6eb;font-size:10px;font-weight:700;margin-bottom:5px}
+#radioDraft{display:block;width:100%;resize:vertical;min-height:54px;background:#172b3b;color:#edf5fa;border:1px solid #496477;border-radius:6px;padding:8px;font:12px Arial,Helvetica,sans-serif}
+#radioDraft::placeholder{color:#91a7b6}
+#radioComposer .actions{margin:7px 0}
+#radioComposer .actions button{min-height:38px}
+.phraseRow{display:flex;flex-wrap:wrap;gap:5px}
+.phraseRow button{font-size:9px;padding:7px}
+#radioVoiceHelp{font-size:9px;color:#9eb2c1;line-height:1.35;margin:7px 0 0}
 @media(max-width:600px){#hud{width:min(350px,calc(100vw - 20px));padding:10px}.actions button{padding:8px 5px;font-size:10px}#viewbar button{font-size:9px;padding:8px}}
 </style>
 </head>
@@ -39,7 +51,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.18 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.19 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -64,6 +76,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div id="hmi" class="page">
 <div class="grid">
 <div class="tile"><b>VEHICLE ID</b>ART-01</div><div class="tile"><b>OPERATING MODE</b><span id="mode">TRAINING / STATIONARY</span></div>
+<div class="tile"><b>SIMULATED SPEED</b><span id="hmiSpeedReadout" class="good">0.0 km/h</span><div class="speedTrack"><div id="hmiSpeedFill"></div></div><small class="speedScale">Training display scale: 0–35 km/h</small></div>
 <div class="tile"><b>HYDROGEN SYSTEM</b><span id="h2detail" class="pending">Standby — simulated</span></div>
 <div class="tile"><b>FUEL CELL</b><span id="fc" class="pending">Not started</span></div>
 <div class="tile"><b>PROPULSION</b><span id="driveReady" class="pending">Unavailable</span></div>
@@ -79,7 +92,26 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>RADIO LINK</b><span id="radioStatus" class="pending">DISCONNECTED</span></div>
 <div class="tile"><b>OCC RESPONSE</b><span id="occStatus" class="pending">STANDING BY</span></div>
 </div>
-<div id="occFeedback"><strong>OCC CONTROLLER — SIMULATED RESPONSE</strong><span id="occMessage">No movement request received. OCC standing by.</span></div><div class="actions"><button id="radioConnect" disabled>ESTABLISH RADIO LINK</button><button id="movementRequest" disabled>TRANSMIT MOVEMENT REQUEST</button><button id="occGrant" disabled>OCC GRANT (SIMULATED)</button><button id="occWithhold" class="danger" disabled>OCC WITHHOLD (SIMULATED)</button><button id="ack2" disabled>ACKNOWLEDGE INSTRUCTION</button></div>
+<div id="occFeedback"><strong>OCC CONTROLLER — SIMULATED RESPONSE</strong><span id="occMessage">No movement request received. OCC standing by.</span></div>
+<div class="grid">
+  <div class="tile"><b>VOICE CHANNEL</b><span id="voiceStatus" class="pending">RADIO DISCONNECTED</span></div>
+  <div class="tile"><b>MICROPHONE</b><span id="micStatus" class="pending">READY WHEN RADIO CONNECTED</span></div>
+</div>
+<div id="radioComposer">
+  <label for="radioDraft">DRIVER RADIO MESSAGE</label>
+  <textarea id="radioDraft" rows="2" placeholder="Type a training message, or use PUSH TO TALK to dictate it."></textarea>
+  <div class="actions">
+    <button id="pttButton" disabled>🎙 PUSH TO TALK</button>
+    <button id="transmitRadio" disabled>TRANSMIT TO OCC</button>
+    <button id="speakOcc" disabled>SPEAK OCC REPLY</button>
+  </div>
+  <div class="phraseRow">
+    <button type="button" data-radio-phrase="ART-01 to OCC, radio check.">RADIO CHECK PHRASE</button>
+    <button type="button" data-radio-phrase="ART-01 requesting simulated movement authority.">REQUEST AUTHORITY PHRASE</button>
+  </div>
+  <p id="radioVoiceHelp">Connect the radio first. Microphone access is optional; typed messages remain available if speech recognition is unsupported or permission is denied.</p>
+</div>
+<div class="actions"><button id="radioConnect" disabled>ESTABLISH RADIO LINK</button><button id="movementRequest" disabled>TRANSMIT MOVEMENT REQUEST</button><button id="occGrant" disabled>OCC GRANT (SIMULATED)</button><button id="occWithhold" class="danger" disabled>OCC WITHHOLD (SIMULATED)</button><button id="ack2" disabled>ACKNOWLEDGE INSTRUCTION</button></div>
 <p style="font-size:10px;color:#b8c9d3">OCC is a scripted training role. Authority is not granted automatically; the simulated OCC action is separate from the driver's request.</p>
 </div>
 <div id="drive" class="page">
@@ -97,7 +129,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:ambient;color:#ffffff;intensity:1.3"></a-entity>
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
-<!-- V2.18 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
+<!-- V2.19 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
 <a-box position="0 -.27 -80" width="110" height=".20" depth="166" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
 <a-box id="roadSurface" position="0 -.09 -80" width="8.6" height=".16" depth="160" color="#3d454a"></a-box>
@@ -174,7 +206,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box position="-2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="0 1.17 -4.08" width="5.9" height=".13" depth=".14" color="#71848c"></a-box>
-<!-- V2.18 slim, low-profile wraparound instrument binnacle -->
+<!-- V2.19 slim, low-profile wraparound instrument binnacle -->
 <a-box position="0 .91 -2.58" width="4.72" height=".50" depth=".98" color="#cbd2d0"></a-box>
 <a-box position="0 1.16 -2.58" width="4.76" height=".075" depth="1.0" color="#303a40"></a-box>
 <!-- Compact continuous fascia: lowered to preserve the forward road sightline -->
@@ -203,8 +235,10 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-plane position="0 0 .075" width="1.63" height=".34" color="#082f3d"></a-plane>
   <a-text value="ART-01 | DRIVER DISPLAY" position="-.75 .15 .09" width="3.3" color="#c4dbe5" scale=".21 .21 .21"></a-text>
   <a-ring id="speedRing" position="-.45 0 .095" radius-inner=".145" radius-outer=".177" color="#6c8c9c"></a-ring>
-  <a-text id="mainSpeedText" value="0.0" position="-.69 0 .11" width=".50" align="center" color="#ffffff" scale=".43 .43 .43"></a-text>
-  <a-text value="km/h" position="-.62 -.15 .11" width=".42" color="#a9c0cb" scale=".18 .18 .18"></a-text>
+  <a-text id="mainSpeedText" value="0.0" position="-.69 .005 .11" width=".50" align="center" color="#ffffff" scale=".58 .58 .58"></a-text>
+  <a-text value="km/h" position="-.62 -.13 .11" width=".42" color="#a9c0cb" scale=".20 .20 .20"></a-text>
+  <a-box id="speedBarTrack" position="-.50 -.157 .105" width=".58" height=".018" depth=".012" color="#29414c"></a-box>
+  <a-box id="speedBarFill" position="-.79 -.157 .12" width=".58" height=".012" depth=".014" scale=".001 1 1" color="#43b99a"></a-box>
   <a-text id="mainStatusText" value="H2 STBY&#10;FC OFF&#10;PROP WAIT&#10;GUIDE CHECK" position="-.07 .02 .10" width="2.35" color="#b4f1d3" scale=".235 .235 .235"></a-text>
   <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
   <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
@@ -309,7 +343,10 @@ const S={step:0,reported:false,inspected:false,started:false,checked:false,radio
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Establish radio communication with OCC.","Radio link established. Submit a movement request.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
-function log(t,who="SYSTEM"){let d=document.createElement("div");d.className="line";d.textContent=who+": "+t;$("radioLog").prepend(d);if(who==="OCC")radioBeep();else if(who==="DRIVER")tone(820,.055,.025)}
+let radioRecognition=null,radioListening=false;
+let latestOccMessage="No OCC response available yet.";
+function setVoiceStatus(message,cls="pending"){$("voiceStatus").textContent=message;$("voiceStatus").className=cls}
+function log(t,who="SYSTEM"){let d=document.createElement("div");d.className="line";d.textContent=who+": "+t;$("radioLog").prepend(d);if(who==="OCC"){latestOccMessage=t;radioBeep()}else if(who==="DRIVER")tone(820,.055,.025)}
 function set(id,t,cls="pending"){$(id).textContent=t;$(id).className=cls}
 function updateCockpitHmi(){
   const h2=S.started?"READY*":"STBY";
@@ -323,11 +360,15 @@ function updateCockpitHmi(){
   const systems="H2 / FC  "+h2+"\nPROPULSION "+prop+"\nGUIDANCE   "+guide+"\nSTEERING   "+(S.checked?"CHECKED":"WAIT")+"\nBRAKES     "+(S.checked?"CHECKED":"WAIT");
   const occ="RADIO    "+radio+"\nREQUEST  "+(S.requested?"SENT":"NONE")+"\nRESPONSE "+response+"\nAUTH     "+auth;
   if($("mainSpeedText"))$("mainSpeedText").setAttribute("value",S.speed.toFixed(1));
+  const speedRatio=Math.max(0,Math.min(1,S.speed/35));
+  const speedFill=$("speedBarFill");
+  if(speedFill&&speedFill.object3D){speedFill.object3D.scale.x=Math.max(.001,speedRatio);speedFill.object3D.position.x=-.79+.29*speedRatio;}
+  if($("speedBarFill"))$("speedBarFill").setAttribute("color",S.speed>=25?"#e5ac45":"#43b99a");
   if($("mainStatusText"))$("mainStatusText").setAttribute("value",mainStatus);
   if($("systemHmiText"))$("systemHmiText").setAttribute("value",systems);
   if($("occHmiText"))$("occHmiText").setAttribute("value",occ);
   const lamp=(id,color)=>{if($(id))$(id).setAttribute("color",color)};
-  lamp("speedRing",S.speed>0?"#43b99a":"#6c8c9c");
+  lamp("speedRing",S.speed>=25?"#e5ac45":S.speed>0?"#43b99a":"#6c8c9c");
   lamp("lampHydrogen",S.started?"#42b883":"#d0a044");
   lamp("lampPropulsion",S.started?"#42b883":"#d0a044");
   lamp("lampGuidance",S.checked?"#42b883":"#d0a044");
@@ -357,21 +398,120 @@ set("lidar",S.checked?"SIMULATED AVAILABLE":"NOT CHECKED",S.checked?"good":"pend
 set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):S.withheld?"WITHHELD":(S.requested?"PENDING":"NOT REQUESTED"),S.granted?"good":S.withheld?"fault":"pending");
 $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
 $("call").disabled=!S.checked||S.radio;$("request").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=!S.granted||S.acked;
-$("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;$("occGrant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("occWithhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack2").disabled=!S.granted||S.acked;
+$("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;
+$("pttButton").disabled=!S.radio;$("transmitRadio").disabled=!S.radio;$("speakOcc").disabled=!S.radio||!latestOccMessage;$("occGrant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("occWithhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack2").disabled=!S.granted||S.acked;
 $("radioStatus").textContent=S.radio?"CONNECTED":"DISCONNECTED";$("occStatus").textContent=S.granted?"GRANTED — ACK REQUIRED":S.withheld?"WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":"STANDING BY";$("occMessage").textContent=S.granted?"Simulated movement authority granted. Driver acknowledgement is required.":S.withheld?"Request withheld in this scenario. Remain stopped; a new request may be submitted after review.":S.requested?"Request received. Stand by while the simulated OCC controller reviews the request.":"No movement request received. OCC standing by.";
 $("h2detail").textContent=S.started?"Start-up state: simulated ready":"Standby — simulated";$("h2detail").className=S.started?"good":"pending";$("fc").textContent=S.started?"Simulated ON":"Not started";$("fc").className=S.started?"good":"pending";
 $("driveReady").textContent=S.started?"Simulated ready":"Unavailable";$("driveReady").className=S.started?"good":"pending";$("guideReady").textContent=S.checked?"Simulated available":"Not checked";$("guideReady").className=S.checked?"good":"pending";
 $("brakeReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("brakeReady").className=S.checked?"good":"pending";$("steerReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("steerReady").className=S.checked?"good":"pending";
 $("drivePermission").textContent=S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY";$("drivePermission").className=S.acked?"good":"pending";
 $("motionTest").disabled=!S.acked;$("motionState").textContent=S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.speed>0?"good":"pending";
-$("speed").textContent=S.speed.toFixed(1);$("speedTile").textContent=S.speed.toFixed(1)+" km/h";$("steerAngle").textContent=S.steer+"°";$("pedalState").textContent=S.pedal;
+$("speed").textContent=S.speed.toFixed(1);$("speedTile").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedReadout").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedFill").style.width=(Math.min(35,S.speed)/35*100)+"%";$("hmiSpeedFill").style.background=S.speed>=25?"#e5ac45":"#43b99a";$("steerAngle").textContent=S.steer+"°";$("pedalState").textContent=S.pedal;
 updateCockpitHmi();
 }
 function report(){S.reported=true;stage(1);log("Driver reporting recorded for ART-01.","DRIVER");refresh()}
 function inspect(){S.inspected=true;stage(2);log("Cabin inspection marked complete in the training scenario.","DRIVER");refresh()}
 function startup(){S.started=true;stage(3);log("Illustrative hydrogen fuel-cell and propulsion start-up state set to READY. No real system sequence is modelled.","DRIVER");refresh()}
 function checks(){S.checked=true;stage(4);log("Illustrative HMI review: propulsion, guidance, steering and braking status marked available for this scenario.","DRIVER");refresh()}
-function radio(){S.radio=true;stage(5);log("ART-01 to OCC: radio check. Requesting communication confirmation.","DRIVER");log("ART-01, OCC: radio communication established for training.","OCC");refresh()}
+function radio(){S.radio=true;stage(5);setVoiceStatus("RADIO VOICE CHANNEL READY","good");$("micStatus").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"MIC AVAILABLE":"TYPE-TO-SPEAK FALLBACK";$("micStatus").className="good";log("ART-01 to OCC: radio check. Requesting communication confirmation.","DRIVER");log("ART-01, OCC: radio communication established for training.","OCC");refresh()}
+function pushToTalk(){
+  if(!S.radio){setVoiceStatus("ESTABLISH RADIO LINK FIRST");return}
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){
+    $("micStatus").textContent="VOICE INPUT NOT SUPPORTED";
+    $("micStatus").className="pending";
+    $("radioVoiceHelp").textContent="This browser does not expose speech recognition. Type your message in the box, then select TRANSMIT TO OCC.";
+    setVoiceStatus("TYPE MESSAGE AND TRANSMIT","pending");
+    return;
+  }
+  if(radioListening&&radioRecognition){
+    radioRecognition.stop();
+    return;
+  }
+  try{
+    radioRecognition=new Recognition();
+    radioRecognition.lang="en-MY";
+    radioRecognition.continuous=false;
+    radioRecognition.interimResults=true;
+    radioRecognition.onstart=()=>{
+      radioListening=true;
+      $("pttButton").textContent="STOP LISTENING";
+      $("micStatus").textContent="LISTENING — SPEAK NOW";
+      $("micStatus").className="good";
+      setVoiceStatus("MICROPHONE ACTIVE","good");
+    };
+    radioRecognition.onresult=(event)=>{
+      const transcript=Array.from(event.results).map(item=>item[0].transcript).join(" ").trim();
+      if(transcript)$("radioDraft").value=transcript;
+      const finalResult=Array.from(event.results).some(item=>item.isFinal);
+      setVoiceStatus(finalResult?"VOICE CAPTURED — REVIEW THEN TRANSMIT":"LISTENING…",finalResult?"good":"pending");
+    };
+    radioRecognition.onerror=(event)=>{
+      radioListening=false;
+      $("pttButton").textContent="🎙 PUSH TO TALK";
+      const detail=event.error==="not-allowed"?"Microphone permission denied. Type your message instead.":"Voice capture unavailable ("+event.error+"). Type your message instead.";
+      $("micStatus").textContent="MICROPHONE UNAVAILABLE";
+      $("micStatus").className="pending";
+      setVoiceStatus("USE TEXT MESSAGE FALLBACK","pending");
+      $("radioVoiceHelp").textContent=detail;
+    };
+    radioRecognition.onend=()=>{
+      radioListening=false;
+      $("pttButton").textContent="🎙 PUSH TO TALK";
+      $("micStatus").textContent=$("radioDraft").value.trim()?"VOICE MESSAGE CAPTURED":"MIC READY";
+      $("micStatus").className=$("radioDraft").value.trim()?"good":"pending";
+      if($("radioDraft").value.trim())setVoiceStatus("REVIEW MESSAGE AND TRANSMIT","good");
+      else if(S.radio)setVoiceStatus("RADIO VOICE CHANNEL READY","good");
+    };
+    radioRecognition.start();
+  }catch(error){
+    radioListening=false;
+    $("pttButton").textContent="🎙 PUSH TO TALK";
+    setVoiceStatus("MIC NOT STARTED — TYPE MESSAGE");
+  }
+}
+function transmitRadioMessage(){
+  if(!S.radio){setVoiceStatus("ESTABLISH RADIO LINK FIRST");return}
+  const message=$("radioDraft").value.trim();
+  if(!message){setVoiceStatus("SPEAK OR TYPE A MESSAGE FIRST");return}
+  log(message,"DRIVER");
+  const normal=message.toLowerCase();
+  const isMovementRequest=(/request|requesting/.test(normal)&&/authority/.test(normal));
+  if(isMovementRequest){
+    if(S.granted&&!S.withheld){
+      log("OCC: A simulated movement authority is already active. Use the existing acknowledgement control if it is awaiting acknowledgement.","OCC");
+    }else{
+      S.requested=true;S.granted=false;S.withheld=false;S.acked=false;stage(6);
+      log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");
+    }
+  }else if(normal.includes("radio check")){
+    log("Radio check received, ART-01. OCC voice channel is clear for this training exercise.","OCC");
+  }else if(/acknowledge|acknowledgement|read back/.test(normal)){
+    log("Read-back received. Use the separate ACKNOWLEDGE INSTRUCTION control to confirm the simulated instruction.","OCC");
+  }else{
+    log("Message received, ART-01. Stand by.","OCC");
+  }
+  $("radioDraft").value="";
+  $("micStatus").textContent="READY";
+  setVoiceStatus("MESSAGE TRANSMITTED","good");
+  refresh();
+}
+function speakOccReply(){
+  if(!S.radio){setVoiceStatus("ESTABLISH RADIO LINK FIRST");return}
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+    setVoiceStatus("VOICE PLAYBACK NOT SUPPORTED — READ OCC TEXT");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(latestOccMessage||"OCC standing by.");
+  utterance.lang="en-MY";
+  utterance.rate=.94;
+  utterance.pitch=.92;
+  utterance.onstart=()=>setVoiceStatus("OCC VOICE REPLY PLAYING","good");
+  utterance.onend=()=>setVoiceStatus("OCC VOICE REPLY COMPLETE","good");
+  utterance.onerror=()=>setVoiceStatus("VOICE PLAYBACK UNAVAILABLE");
+  window.speechSynthesis.speak(utterance);
+}
 function request(){S.requested=true;S.granted=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
 function grant(){S.granted=true;S.withheld=false;stage(7);log("ART-01, OCC: simulated movement authority granted for this training scenario. Read back and acknowledge the instruction.","OCC");refresh()}
 function withhold(){S.granted=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Remain stopped. Review the instruction before making a new request.","OCC");refresh()}
@@ -428,10 +568,12 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
+$("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
+document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=()=>{$("radioDraft").value=button.dataset.radioPhrase;setVoiceStatus("PHRASE READY — SELECT TRANSMIT","good")});
 $("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("accelerate").onclick=accelerate;$("brake").onclick=brake;$("releasePedals").onclick=release;$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
