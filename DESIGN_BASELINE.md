@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.34
+# ART Driver Operational Simulator — Design Baseline V2.36
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.34  
+**Simulator version:** Concept Prototype V2.36  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1256,3 +1256,44 @@ The dashboard overlay is shown while the body is in Cockpit View. The OPEN OPERA
 
 ### 43.5 Retained behaviour and verification boundary
 The overlay does not replace the A-Frame cabin, lower driver HMI, speed display, trip distance, H2 simulation, driving controls or scenario state machine. OCC grant / withhold remains a separate simulated controller action, and driver acknowledgement remains enabled only after a grant. The updated HTML was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved DOM references, all dashboard status bindings, and the operations-navigation handler. Final screen placement and usability remain subject to visual checking on the HONOR Pad 9 and Meta Quest 3. This remains a training-only demonstrator with no live ART, vehicle or OCC connection.
+
+
+## 44. V2.35 — Concept CBTC train-control layer
+
+### 44.1 Purpose and architecture boundary
+V2.35 introduces a conceptual CBTC-oriented control layer to the ART driver-training demonstrator. It is an exploratory simulator configuration, not evidence that the actual ART/KUTS vehicle is controlled by CBTC. The LiDAR guidance function remains separately represented. The CBTC layer is displayed as an additional conceptual train-control and movement-supervision model.
+
+### 44.2 Functional status model
+The cockpit CBTC Train Control panel and Vehicle HMI show the following simulated functions:
+- **CBTC data link:** shown as not ready until the system-check action is completed; afterwards displayed as a simulated data link online.
+- **Train position:** displayed using the cumulative trip-distance counter as a trip reference. This is not a track-coordinate or absolute train-localisation solution.
+- **Movement Authority (MA):** not issued, awaiting OCC approval, issued / acknowledgement required, active / acknowledged, or not issued after an OCC withhold.
+- **ATP supervision:** standby before MA, armed while awaiting driver acknowledgement, and active after acknowledgement. The panel displays the prototype demonstration speed cap.
+- **Control mode:** GOA2 driver-present / supervised is used as the demonstrator's operating-mode assumption.
+
+### 44.3 OCC / ATS and CBTC interaction
+The driver-to-OCC voice-radio channel remains separate from the conceptual CBTC data link. The simplified training sequence is:
+1. Driver establishes the simulated OCC radio link.
+2. Driver submits a simulated movement-authority request.
+3. The simulated OCC controller grants or withholds the request.
+4. Following a grant, the simplified CBTC layer indicates that a conceptual MA has been issued.
+5. The driver separately acknowledges the simulated authority.
+6. The accelerator is enabled only after the CBTC system check, OCC grant, MA issue and driver acknowledgement have been completed.
+
+This is an intentionally simplified interface/state model. It does not implement or validate the real allocation of functions between OCC/ATS, interlocking, wayside/zone controller and onboard equipment. Route setting, interlocking conditions, safe train separation, communications availability, train localisation integrity and the safety case for MA generation are not modelled.
+
+## 45. V2.36 — CBTC supervision display refinement
+
+### 45.1 Cockpit and overview presentation
+The previous right-hand OCC Radio status card in the cockpit overlay is replaced by a CBTC Train Control card. It presents CBTC Data Link, Train Position, Movement Authority, ATP Supervision and Control Mode. The left-side OCC movement-authorisation workflow remains in place. The separate OCC Radio tab and lower OCC / Movement HMI remain available for voice communication and scripted OCC responses.
+
+The Overview and Vehicle HMI pages also contain CBTC status tiles. These, the cockpit panel, and the movement-permission logic are derived from the same scenario state.
+
+### 45.2 Simulated speed supervision
+The prototype uses a fixed `35 km/h` demonstration cap. The accelerator is clamped to this value, and the ATP display reports the current simulated speed against the cap after acknowledgement. This is a software demonstration limit, not a certified ATP curve, braking model, line speed, or approved ART operating restriction.
+
+### 45.3 Live position display
+The displayed train position is explicitly identified as a trip reference and updates from the cumulative trip-kilometre counter during motion. It is not presented as a CBTC absolute-position measurement.
+
+### 45.4 Verification and safety boundary
+The committed HTML was re-fetched and checked for JavaScript syntax, duplicate element IDs, unresolved JavaScript element references, dynamic CBTC status bindings, MA state handling, acknowledgement gating, speed-cap handling, reset behaviour and live trip-reference updates. These are source-level checks only. The simulator remains disconnected from all real ART, CBTC, LiDAR, radio, OCC and operational networks. The actual ART control architecture, approved operation mode and system terminology must be confirmed against authoritative project design documents before this concept is presented as an as-built system.
