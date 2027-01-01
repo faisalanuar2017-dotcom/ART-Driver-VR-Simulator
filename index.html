@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ART Driver Operational VR Simulator — Prototype V1.1</title>
+<title>ART Driver Operational VR Simulator — Prototype V1.2</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#eef4f8;background:#0b1420}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#9fb6c5}
@@ -13,17 +13,25 @@ h1{font-size:17px;margin:0 0 6px}.sub{font-size:11px;color:#a9bac8;margin-bottom
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}button{border:1px solid #57758a;background:#1a3449;color:#f5f8fa;padding:10px 8px;border-radius:7px;font-weight:bold;font-size:11px;cursor:pointer}button:hover{background:#24516c}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:#146b50;border-color:#2ca879}.warn{background:#76511c;border-color:#b7852d}
 #radio{background:#101e2c;border:1px solid #3c596e;border-radius:8px;padding:9px;margin-top:8px}#radio h2{font-size:12px;margin:0 0 6px}#log{height:120px;overflow:auto;font-size:11px;line-height:1.45;color:#d0dce5}.logline{border-bottom:1px solid #22384a;padding:4px 0}#notice{font-size:10px;color:#a8b9c5;line-height:1.4;margin-top:9px}#reset{width:100%;margin-top:8px;background:#293747}
 a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}a-scene canvas{display:block}
+#viewbar{position:fixed;z-index:30;top:12px;right:12px;display:flex;gap:8px}
+#viewbar button{font-size:12px;padding:10px 12px;background:rgba(9,19,30,.92);border:1px solid #7892a3}
+body.cockpit-mode #hud{display:none}
+body.cockpit-mode #showPanel{display:block}
+#showPanel{display:none;position:fixed;z-index:31;top:12px;left:12px;background:rgba(9,19,30,.94);border:1px solid #7892a3;color:#fff;padding:12px 14px;border-radius:8px;font-weight:bold}
+@media(max-width:600px){#viewbar{top:8px;right:8px}#viewbar button{font-size:10px;padding:9px 10px}}
 @media(max-width:600px){#hud{width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:11px}.controls{gap:5px}button{padding:9px 5px;font-size:10px}}
 </style>
 </head>
 <body>
+<div id="viewbar"><button id="cockpitBtn" type="button">COCKPIT VIEW</button><button id="fullBtn" type="button">FULL SCREEN</button></div>
+<button id="showPanel" type="button">SHOW OPERATIONS PANEL</button>
 <div id="hud">
-<h1>ART Driver Operational Simulator</h1><div class="sub">Prototype V1.1 · Scenario ART-001 · Driver perspective</div>
+<h1>ART Driver Operational Simulator</h1><div class="sub">Prototype V1.2 · Scenario ART-001 · Driver perspective</div>
 <div id="state">STATE S00 — VEHICLE ASSIGNED</div><div id="step">Begin by completing driver reporting.</div>
 <div id="statusgrid"><div class="ind"><b>PROPULSION</b><span id="prop" class="wait">STANDBY</span></div><div class="ind"><b>LiDAR GUIDANCE</b><span id="lidar" class="wait">NOT CHECKED</span></div><div class="ind"><b>COMMUNICATION</b><span id="comm" class="wait">NOT ESTABLISHED</span></div><div class="ind"><b>OCC AUTHORITY</b><span id="auth" class="wait">NOT REQUESTED</span></div></div>
 <div class="controls"><button id="report">1 · REPORT FOR DUTY</button><button id="inspect" disabled>2 · CABIN INSPECTION</button><button id="startup" disabled>3 · SIMULATED START-UP</button><button id="systems" disabled>4 · SYSTEM CHECK</button><button id="radioBtn" disabled>5 · CALL OCC</button><button id="request" class="warn" disabled>6 · REQUEST AUTHORITY</button><button id="ack" disabled>7 · ACKNOWLEDGE</button><button id="depart" class="primary" disabled>8 · DEPART</button><button id="revenue" class="primary" disabled>9 · CONFIRM REVENUE ENTRY</button><button id="reportBtn">VIEW ASSESSMENT</button></div>
 <div id="radio"><h2>OCC RADIO / EVENT LOG</h2><div id="log"><div class="logline">SYSTEM: Scenario loaded. Vehicle ART-01 assigned for training.</div></div></div>
-<button id="reset">RESET SCENARIO</button><div id="notice">Training demonstrator only. All vehicle states and OCC permissions are simulated. Not for real vehicle operation or operational decision-making. Replace illustrative procedures and terminology with approved project documentation before formal training use.</div>
+<button id="reset">RESET SCENARIO</button><button id="panelModeBtn" type="button">HIDE PANEL · COCKPIT VIEW</button><div id="notice">Training demonstrator only. All vehicle states and OCC permissions are simulated. Not for real vehicle operation or operational decision-making. Replace illustrative procedures and terminology with approved project documentation before formal training use.</div>
 </div>
 
 <a-scene embedded="false" background="color: #9fc4d5" renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: true" cursor="rayOrigin: mouse" raycaster="objects: .vr-click">
@@ -66,7 +74,14 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}a-sc
 <a-entity laser-controls="hand:left" raycaster="objects:.vr-click;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity><a-entity laser-controls="hand:right" raycaster="objects:.vr-click;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
 <script>
-const $=id=>document.getElementById(id);const state={n:0,inspected:false,started:false,systems:false,comm:false,requested:false,granted:false,acknowledged:false,departed:false,revenue:false};
+const $=id=>document.getElementById(id);
+function setCockpitMode(on){document.body.classList.toggle("cockpit-mode",on);$("cockpitBtn").textContent=on?"OPERATIONS VIEW":"COCKPIT VIEW";$("panelModeBtn").textContent=on?"SHOW OPERATIONS PANEL":"HIDE PANEL · COCKPIT VIEW";}
+$("cockpitBtn").addEventListener("click",()=>setCockpitMode(!document.body.classList.contains("cockpit-mode")));
+$("panelModeBtn").addEventListener("click",()=>setCockpitMode(true));
+$("showPanel").addEventListener("click",()=>setCockpitMode(false));
+$("fullBtn").addEventListener("click",async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();$("fullBtn").textContent="EXIT FULL SCREEN";}else{await document.exitFullscreen();$("fullBtn").textContent="FULL SCREEN";}}catch(e){alert("Full-screen mode is not available in this browser view. Use the browser menu to enter full screen if supported.");}});
+document.addEventListener("fullscreenchange",()=>{$("fullBtn").textContent=document.fullscreenElement?"EXIT FULL SCREEN":"FULL SCREEN";});
+const state={n:0,inspected:false,started:false,systems:false,comm:false,requested:false,granted:false,acknowledged:false,departed:false,revenue:false};
 const names=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — PRE-OPERATIONAL INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS VERIFIED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — DEPARTURE COMPLETED","S09 — REVENUE ENTRY CONFIRMED"];
 const descriptions=["Begin by completing driver reporting.","Driver reporting recorded. Conduct the cabin inspection.","Inspection recorded. Complete the simulated vehicle start-up.","Start-up simulated. Review the system readiness indications.","System checks complete. Establish communication with OCC.","Communication established. Submit the simulated movement request.","Request submitted. Await OCC decision and instruction.","Simulated authority granted. Read and acknowledge the instruction.","Instruction acknowledged. Complete the simulated departure action.","Revenue-line entry confirmed. Report completion to OCC."];
 function log(msg,who="SYSTEM"){const e=document.createElement("div");e.className="logline";e.textContent=who+": "+msg;$("log").prepend(e)}function setState(n){state.n=n;$("state").textContent=names[n];$("step").textContent=descriptions[n]}function status(id,t,c){$(id).textContent=t;$(id).className=c}
