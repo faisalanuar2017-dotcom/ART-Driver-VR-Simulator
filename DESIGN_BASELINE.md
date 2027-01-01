@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.28
+# ART Driver Operational Simulator — Design Baseline V2.29
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.28  
+**Simulator version:** Concept Prototype V2.29  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1113,3 +1113,21 @@ The cockpit panel locations and overall dashboard arrangement are retained. The 
 
 ### 37.4 Verification boundary
 The updated source was checked for JavaScript syntax, duplicate HTML IDs and unresolved JavaScript references. The committed file was fetched again to verify the HMI text scales and retained speed-gauge settings. Actual legibility, line fit and visual balance still require confirmation on the HONOR Pad 9 and Meta Quest 3. The prototype remains for training and research only, without live ART or OCC interfaces.
+
+
+## 38. V2.29 — Emphasised H2 and propulsion readiness text
+
+### 38.1 Design requirement
+The tablet cockpit screenshot review identified the H2 / fuel-cell readiness and propulsion readiness indications as difficult to read. V2.29 therefore enlarges these two key indications independently from the secondary system status text.
+
+### 38.2 HMI implementation
+- H2 / fuel-cell readiness: dedicated text element, scale `0.40 0.40 0.40`.
+- Propulsion readiness: dedicated text element, scale `0.40 0.40 0.40`.
+- Guidance and control status: retained as secondary information at scale `0.29 0.29 0.29`.
+- The two primary readiness values are updated dynamically from the existing simulated start-up state.
+
+### 38.3 Unchanged elements
+The left panel geometry and indicator lamps remain in place. The central speed numeral remains at scale `2.0 2.0 2.0`; the circular speed gauge retains inner and outer radii `0.095 / 0.112`. Right and central HMI panel layouts are unchanged.
+
+### 38.4 Verification boundary
+The HTML source was checked for JavaScript syntax, duplicate IDs and unresolved JavaScript element references. The committed source was fetched to verify the separate text elements, dynamic bindings and unchanged speed-gauge geometry. Final line fit and actual readability require visual confirmation on the HONOR Pad 9 and Meta Quest 3. This is a training/research prototype and has no live ART or OCC connection.
