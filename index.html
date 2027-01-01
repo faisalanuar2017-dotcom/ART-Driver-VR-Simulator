@@ -589,7 +589,7 @@ set("authority",S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.w
   put("cbtcSelectedModeStatus",selectedModeStatus,S.cbtcMode?"good":"pending");
   ["overviewCbtcModeSelect","cockpitCbtcModeSelect"].forEach(id=>{const select=$(id);if(select){select.value=S.cbtcMode||"";select.disabled=!S.checked||S.speed>0||S.moving;}})
   put("cbtcAuthorityStatus",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
-  put("cbtcAtpStatus",cbtcAtp,S.acked?"good":"pending");
+  put("cbtcAtpStatus",cbtcAtp,S.cbtcMode==="ATP-CutOut"?"fault":"pending");
   put("cbtcPositionStatus",cbtcPos,S.checked?"good":"pending");
   const mini=(valueId,markerId,message,state)=>{
     const value=$(valueId),marker=$(markerId);
@@ -599,14 +599,14 @@ set("authority",S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.w
   mini("cockpitCbtcLinkValue","cockpitCbtcLinkMarker",cbtcLink,S.checked?"good":"pending");
   mini("cockpitTrainPositionValue","cockpitTrainPositionMarker",S.checked?cbtcPos:"NOT LOCATED",S.checked?"good":"pending");
   mini("cockpitMaValue","cockpitMaMarker",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
-  mini("cockpitAtpValue","cockpitAtpMarker",cbtcAtp,S.acked?"good":"pending");
+  mini("cockpitAtpValue","cockpitAtpMarker",cbtcAtp,S.cbtcMode==="ATP-CutOut"?"fault":"pending");
   mini("cockpitModeValue","cockpitModeMarker",selectedModeStatus,S.cbtcMode?"good":"pending");
   const workflowStatus=(id,message,state)=>{
     const node=$(id);
     if(node){node.textContent=message;node.className="workflow-state "+state;}
   };
   workflowStatus("overviewCallState",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING — COMPLETE SYSTEM CHECK",S.radio?"good":"pending");
-  workflowStatus("overviewRequestState",S.acked?"REQUEST COMPLETED — ACKNOWLEDGED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REVIEW":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?"READY — REQUEST VIA OCC RADIO":"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending");
+  workflowStatus("overviewRequestState",S.acked?"REQUEST COMPLETED — ACKNOWLEDGED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REVIEW":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?(S.cbtcMode?"READY — REQUEST VIA OCC RADIO":"SELECT CBTC MODE FIRST"):"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending");
   workflowStatus("overviewOccDecisionState",S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO RADIO LINK",S.granted||S.acked?"good":S.withheld?"fault":"pending");
   workflowStatus("overviewAckState",S.acked?"DRIVER ACKNOWLEDGED":S.maIssued?"GRANTED — ACKNOWLEDGEMENT REQUIRED":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.acked?"good":S.maIssued?"pending":S.withheld?"fault":"pending");
   const cockpitStatus=(key,message,state,mark)=>{
@@ -616,7 +616,7 @@ set("authority",S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.w
     if(row)row.className="cockpit-flow-row "+state;
   };
   cockpitStatus("cockpitCall",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING FOR SYSTEM CHECK",S.radio?"good":"pending",S.radio?"✓":"○");
-  cockpitStatus("cockpitRequest",S.acked?"REQUEST COMPLETED":S.granted?"REQUEST SENT — GRANTED":S.withheld?"REQUEST WITHHELD":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?"READY TO REQUEST":"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending",S.acked||S.granted?"✓":S.withheld?"!":"○");
+  cockpitStatus("cockpitRequest",S.acked?"REQUEST COMPLETED":S.granted?"REQUEST SENT — GRANTED":S.withheld?"REQUEST WITHHELD":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?(S.cbtcMode?"READY TO REQUEST":"SELECT CBTC MODE FIRST"):"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending",S.acked||S.granted?"✓":S.withheld?"!":"○");
   cockpitStatus("cockpitDecision",S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO REQUEST RECEIVED",S.granted||S.acked?"good":S.withheld?"fault":"pending",S.granted||S.acked?"✓":S.withheld?"!":"○");
   cockpitStatus("cockpitAck",S.acked?"DRIVER ACKNOWLEDGED":S.granted?"WAITING FOR ACKNOWLEDGEMENT":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.acked?"good":S.withheld?"fault":"pending",S.acked?"✓":S.withheld?"!":"○");
   const cockpitMini=(valueId,markerId,message,state,mark)=>{
@@ -745,7 +745,7 @@ function speakOccReply(){
 function request(){if(!S.radio||!S.cbtcMode||!S.checked){log("Movement-authority request unavailable. Complete the system check, select a CBTC mode and establish the OCC radio link first.","SYSTEM");refresh();return}S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
 function grant(){if(!S.checked||!S.radio||!S.cbtcMode||!S.requested){log("CBTC MA not issued: complete simulated CBTC checks, establish OCC radio and submit a movement request first.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("OCC/ATS: simulated movement request approved. Concept CBTC layer: illustrative movement authority issued; route, interlocking and train-separation logic are not modelled.","OCC");refresh()}
 function withhold(){S.granted=false;S.maIssued=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Concept CBTC movement authority is not issued. Remain stopped and review the instruction.","OCC");refresh()}
-function ack(){if(!S.granted||!S.maIssued||!S.cbtcMode){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;stage(8);log("OCC, ART-01: simulated movement authority received and acknowledged. Concept ATP speed supervision is now active.","DRIVER");refresh()}
+function ack(){if(!S.granted||!S.maIssued||!S.cbtcMode){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;stage(8);log("OCC, ART-01: simulated movement authority for "+S.cbtcMode+" acknowledged. Mode-specific control and ATP behaviour are not modelled in this prototype.","DRIVER");refresh()}
 function animatePedal(which){
   const id=which==="brake"?"brake3d":"accelerator3d";
   const pedal=$(id);
