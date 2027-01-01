@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.5
+# ART Driver Operational Simulator — Concept Prototype V2.6
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.5  
+**Current version:** Concept V2.6  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -128,3 +128,17 @@ Changes:
 - Retained driver controls, live internal HMI state updates, radio/OCC workflow and optional synthetic audio.
 
 The revised rendering must still be checked on the target tablet. The road, markings, signals and buildings remain illustrative scenery rather than an actual route or approved guideway model.
+
+
+## V2.6 — Integrated cockpit and graphical HMI refinement
+
+V2.6 focuses on cockpit presentation and display readability.
+
+- Replaced the separate monitor-like arrangement with a continuous wraparound dashboard fascia.
+- Added a larger central driver display with a speed readout, simulated H2/fuel-cell, propulsion and guidance states, and status lamps.
+- Added a left-side subsystem display for hydrogen/fuel-cell, propulsion, guidance, steering and braking status.
+- Added a right-side OCC display for radio link, movement request, response and authority state.
+- Linked the display text and status lamps to the simulator's internal scenario state.
+- Retained the forward road scene, interactive steering wheel, pedals, dashboard controls, simulated OCC request/grant/withhold flow and optional sound.
+
+All displayed values and statuses remain illustrative software states, not live vehicle instrumentation.
