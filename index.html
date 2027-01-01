@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.14</title>
+<title>ART Driver Operational Simulator — Concept V2.15</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -39,7 +39,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.14 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.15 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -96,7 +96,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:ambient;color:#ffffff;intensity:1.3"></a-entity>
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
-<!-- V2.14 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
+<!-- V2.15 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
 <a-box position="0 -.27 -46" width="110" height=".20" depth="96" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
 <a-box id="roadSurface" position="0 -.09 -46" width="8.6" height=".16" depth="92" color="#3d454a"></a-box>
@@ -160,50 +160,50 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box position="-2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="0 1.17 -4.08" width="5.9" height=".13" depth=".14" color="#71848c"></a-box>
-<!-- V2.14 integrated wraparound dashboard / instrument binnacle -->
+<!-- V2.15 slim, low-profile wraparound instrument binnacle -->
 <a-box position="0 .91 -2.58" width="4.72" height=".50" depth=".98" color="#cbd2d0"></a-box>
 <a-box position="0 1.16 -2.58" width="4.76" height=".075" depth="1.0" color="#303a40"></a-box>
-<!-- Continuous upper instrument fascia behind all three HMI displays -->
-<a-box id="instrumentFascia" position="0 1.245 -2.205" width="4.42" height=".78" depth=".22" rotation="20 0 0" color="#26363e"></a-box>
-<a-box position="0 1.635 -2.16" width="4.42" height=".045" depth=".13" rotation="20 0 0" color="#829196"></a-box>
-<a-box position="0 .855 -2.20" width="4.38" height=".055" depth=".13" rotation="20 0 0" color="#869497"></a-box>
-<!-- Wraparound side wings blend the instrument fascia into the console -->
-<a-box position="-2.18 1.075 -2.48" width=".76" height=".57" depth=".82" rotation="0 15 0" color="#26363e"></a-box>
-<a-box position="2.18 1.075 -2.48" width=".76" height=".57" depth=".82" rotation="0 -15 0" color="#26363e"></a-box>
+<!-- Compact continuous fascia: lowered to preserve the forward road sightline -->
+<a-box id="instrumentFascia" position="0 1.19 -2.205" width="4.12" height=".50" depth=".20" rotation="24 0 0" color="#26363e"></a-box>
+<a-box position="0 1.435 -2.17" width="4.12" height=".035" depth=".12" rotation="24 0 0" color="#829196"></a-box>
+<a-box position="0 .945 -2.20" width="4.08" height=".04" depth=".12" rotation="24 0 0" color="#869497"></a-box>
+<!-- Shorter side wings blend into the console without forming tall blocks -->
+<a-box position="-2.04 1.055 -2.48" width=".54" height=".40" depth=".76" rotation="0 15 0" color="#26363e"></a-box>
+<a-box position="2.04 1.055 -2.48" width=".54" height=".40" depth=".76" rotation="0 -15 0" color="#26363e"></a-box>
 <a-box position="0 .65 -2.52" width="4.38" height=".10" depth=".84" color="#aab5b4"></a-box>
 
 <!-- LEFT HMI: angled inward toward driver -->
-<a-entity id="leftHmiAssembly" position="-1.52 1.25 -2.045" rotation="24 18 0">
-  <a-box position="0 0 0" width=".92" height=".46" depth=".12" color="#1a272d"></a-box>
-  <a-plane position="0 0 .068" width=".84" height=".38" color="#082f3d"></a-plane>
-  <a-text value="SYSTEM STATUS" position="-.37 .16 .09" width="2.8" color="#c4dbe5" scale=".225 .225 .225"></a-text>
-  <a-text id="systemHmiText" value="H2 / FC  STBY&#10;PROP     WAIT&#10;GUIDE    CHECK&#10;STEER    WAIT&#10;BRAKE    WAIT" position="-.36 -.01 .09" width="2.8" color="#e2edf1" scale=".225 .225 .225"></a-text>
-  <a-sphere id="lampHydrogen" position=".36 .11 .10" radius=".028" color="#d0a044"></a-sphere>
-  <a-sphere id="lampPropulsion" position=".36 0 .10" radius=".028" color="#d0a044"></a-sphere>
-  <a-sphere id="lampGuidance" position=".36 -.11 .10" radius=".028" color="#d0a044"></a-sphere>
+<a-entity id="leftHmiAssembly" position="-1.30 1.20 -2.045" rotation="24 18 0">
+  <a-box position="0 0 0" width=".84" height=".42" depth=".11" color="#1a272d"></a-box>
+  <a-plane position="0 0 .068" width=".76" height=".34" color="#082f3d"></a-plane>
+  <a-text value="SYSTEM STATUS" position="-.34 .14 .085" width="2.8" color="#c4dbe5" scale=".225 .225 .225"></a-text>
+  <a-text id="systemHmiText" value="H2 / FC  STBY&#10;PROP     WAIT&#10;GUIDE    CHECK&#10;STEER    WAIT&#10;BRAKE    WAIT" position="-.33 -.01 .085" width="2.8" color="#e2edf1" scale=".225 .225 .225"></a-text>
+  <a-sphere id="lampHydrogen" position=".32 .09 .095" radius=".028" color="#d0a044"></a-sphere>
+  <a-sphere id="lampPropulsion" position=".32 0 .095" radius=".028" color="#d0a044"></a-sphere>
+  <a-sphere id="lampGuidance" position=".32 -.09 .095" radius=".028" color="#d0a044"></a-sphere>
 </a-entity>
 
 <!-- CENTRAL DRIVER HMI: slightly reclined toward driver -->
-<a-entity id="centralHmiAssembly" position="0 1.25 -2.035" rotation="24 0 0">
-  <a-box position="0 0 0" width="1.82" height=".46" depth=".13" color="#1a272d"></a-box>
-  <a-plane position="0 0 .075" width="1.73" height=".38" color="#082f3d"></a-plane>
-  <a-text value="ART-01 | DRIVER DISPLAY" position="-.79 .17 .10" width="3.3" color="#c4dbe5" scale=".21 .21 .21"></a-text>
-  <a-ring id="speedRing" position="-.48 0 .105" radius-inner=".145" radius-outer=".177" color="#6c8c9c"></a-ring>
-  <a-text id="mainSpeedText" value="0.0" position="-.73 0 .12" width=".50" align="center" color="#ffffff" scale=".43 .43 .43"></a-text>
-  <a-text value="km/h" position="-.66 -.17 .12" width=".42" color="#a9c0cb" scale=".18 .18 .18"></a-text>
-  <a-text id="mainStatusText" value="H2 STBY&#10;FC OFF&#10;PROP WAIT&#10;GUIDE CHECK" position="-.08 .02 .11" width="2.35" color="#b4f1d3" scale=".235 .235 .235"></a-text>
-  <a-sphere id="lampSteering" position=".78 .11 .11" radius=".03" color="#d0a044"></a-sphere>
-  <a-sphere id="lampBrake" position=".78 -.07 .11" radius=".03" color="#d0a044"></a-sphere>
+<a-entity id="centralHmiAssembly" position="0 1.20 -2.035" rotation="24 0 0">
+  <a-box position="0 0 0" width="1.72" height=".42" depth=".12" color="#1a272d"></a-box>
+  <a-plane position="0 0 .075" width="1.63" height=".34" color="#082f3d"></a-plane>
+  <a-text value="ART-01 | DRIVER DISPLAY" position="-.75 .15 .09" width="3.3" color="#c4dbe5" scale=".21 .21 .21"></a-text>
+  <a-ring id="speedRing" position="-.45 0 .095" radius-inner=".145" radius-outer=".177" color="#6c8c9c"></a-ring>
+  <a-text id="mainSpeedText" value="0.0" position="-.69 0 .11" width=".50" align="center" color="#ffffff" scale=".43 .43 .43"></a-text>
+  <a-text value="km/h" position="-.62 -.15 .11" width=".42" color="#a9c0cb" scale=".18 .18 .18"></a-text>
+  <a-text id="mainStatusText" value="H2 STBY&#10;FC OFF&#10;PROP WAIT&#10;GUIDE CHECK" position="-.07 .02 .10" width="2.35" color="#b4f1d3" scale=".235 .235 .235"></a-text>
+  <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
+  <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
 </a-entity>
 
 <!-- RIGHT HMI: reclined and angled inward toward driver -->
-<a-entity id="rightHmiAssembly" position="1.52 1.25 -2.045" rotation="24 -18 0">
-  <a-box position="0 0 0" width=".92" height=".46" depth=".12" color="#1a272d"></a-box>
-  <a-plane position="0 0 .068" width=".84" height=".38" color="#082f3d"></a-plane>
-  <a-text value="OCC / MOVEMENT" position="-.37 .16 .09" width="2.8" color="#c4dbe5" scale=".205 .205 .205"></a-text>
-  <a-text id="occHmiText" value="RADIO OFFLINE&#10;REQUEST NONE&#10;RESPONSE --&#10;AUTH NONE" position="-.37 -.01 .09" width="2.8" color="#e2edf1" scale=".19 .19 .19"></a-text>
-  <a-sphere id="lampOCC" position=".36 .11 .10" radius=".028" color="#d0a044"></a-sphere>
-  <a-sphere id="lampAuthority" position=".36 -.07 .10" radius=".028" color="#627784"></a-sphere>
+<a-entity id="rightHmiAssembly" position="1.30 1.20 -2.045" rotation="24 -18 0">
+  <a-box position="0 0 0" width=".84" height=".42" depth=".11" color="#1a272d"></a-box>
+  <a-plane position="0 0 .068" width=".76" height=".34" color="#082f3d"></a-plane>
+  <a-text value="OCC / MOVEMENT" position="-.34 .14 .085" width="2.8" color="#c4dbe5" scale=".205 .205 .205"></a-text>
+  <a-text id="occHmiText" value="RADIO OFFLINE&#10;REQUEST NONE&#10;RESPONSE --&#10;AUTH NONE" position="-.33 -.01 .085" width="2.8" color="#e2edf1" scale=".19 .19 .19"></a-text>
+  <a-sphere id="lampOCC" position=".32 .09 .095" radius=".028" color="#d0a044"></a-sphere>
+  <a-sphere id="lampAuthority" position=".32 -.07 .095" radius=".028" color="#627784"></a-sphere>
 </a-entity>
 
 <!-- Dashboard buttons -->
@@ -248,7 +248,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="PRESS" position="-.16 -.10 .19" width=".65" color="#c3f1d9" scale=".25 .25 .25"></a-text>
 </a-entity>
 
-<a-text value="ART DRIVER CABIN | V2.14" position="0 3.16 -3.86" align="center" width="5.5" color="#ffffff"></a-text>
+<a-text value="ART DRIVER CABIN" position="0 2.92 -3.86" align="center" width="2.7" scale=".55 .55 .55" color="#dbe5e9"></a-text>
 <a-entity><a-camera position="0 1.76 -.38" rotation="-3 0 0" fov="70" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="false" raycaster="objects:.clickable"></a-cursor></a-camera></a-entity>
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
