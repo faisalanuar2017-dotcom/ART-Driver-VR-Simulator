@@ -1526,3 +1526,21 @@ The demonstrator has an 80 km/h absolute vehicle-model ceiling. The current trai
 Source-level checks cover JavaScript syntax, unique HTML IDs, resolved DOM references, 15 station records, route start and end chainages, station structure IDs, compressed visual route progression, 45 / 75 / 80 km/h speed profile, station arrival / passenger exchange sequence, terminal handling, route page live status and reset of 3D station positions. Browser and headset rendering still require user-side testing.
 
 This is a Blue Line-only schematic training model. The photographed drawing also contains provisional Green and Red Line routes, TSP crossings, depot connections, hydrogen refuelling locations, turnback / stabling areas and grade-separated / at-grade distinctions. Those items have not been fully reconstructed as operational 3D geometry in this release. All route distances and speed rules must be verified against approved project documents. No live ART route, CBTC or OCC connection is present.
+
+
+## 54. V2.45 — Vehicle HMI focus and SATO station-door sequence
+
+### 54.1 Display ownership
+Station names, station codes, kilometre chainages and route-progress information are assigned to the KUTS Blue Line route page and 3D station signage. The Overview and Vehicle HMI pages no longer display station names or route chainage. The cockpit train-position status is retained only as generic simulated position-data availability; it does not reveal the route kilometre or station name.
+
+The Vehicle HMI displays **Docking status** (DOCKED / NOT DOCKED) and **Passenger door status** (OPEN / CLOSED). The Driving control page presents the same two states instead of repeating route-station identity and chainage.
+
+### 54.2 SATO door operation
+When a station reference is reached, the route engine stops the training vehicle and sets the docked state. When the selected training mode is SATO, the simulator automatically changes passenger-door status to OPEN on docking. The driver is then required to select **CLOSE DOORS (DRIVER) / DEPART** manually after the passenger exchange. This command closes the simulated doors, clears the docked state and permits departure under the existing acknowledged movement authority.
+
+For non-SATO modes, the previous manual-open and passenger-exchange-complete controls remain available, followed by manual door closure. The door-close control is enabled only while the vehicle is docked, stationary and passenger doors are open. Normal station arrival does not clear the acknowledged movement authority and does not request an additional OCC grant.
+
+### 54.3 Verification boundary
+Source-level validation includes JavaScript syntax, unique element IDs, resolved DOM references, route-only station / chainage presentation, the two HMI state indicators, SATO auto-open on station arrival, manual close gating, non-SATO manual sequence, and docked-state reset after departure. Runtime state-machine checks were run against extracted station arrival and door-operation functions. Browser, tablet and Meta Quest presentation still require user testing.
+
+The SATO automatic opening behaviour is a user-directed training assumption. It is not a claim about validated ART SATO door control, platform-side selection, door interlocks, door proving, dwell logic or the approved operating procedure. The simulator remains disconnected from real ART and OCC equipment.
