@@ -1619,3 +1619,15 @@ Motor and rolling sound gain curves now use the square root of normalised speed 
 Source verification covers JavaScript syntax, unique HTML IDs, resolved DOM references, HMI selection-change binding, stale-selection clearing, 15 station scene positions, 28 TSP marker positions, extended roadway/terrain geometry, calculated motion rates at 20 / 30 / 75 km/h, and revised audio curve source checks. Tablet touch, browser audio levels and Meta Quest rendering remain subject to user testing.
 
 All visual dynamics and sound are training-only approximations, not calibrated ART vehicle performance or acoustic characteristics.
+
+
+## 58. V2.49 — Forward destination route selection correction
+
+### 58.1 Defect and correction
+Tablet testing showed that later stations were unavailable in the HMI destination selector. The V2.48 refresh function disabled options unless their value was exactly equal to S.stationIndex and cleared a selected option whenever it was not exactly equal. V2.49 disables an option only when its station index is less than the current station index. It clears a stale value only when that value is behind the current location. The route setter now validates destination index greater than or equal to the current station index, subject to station-array bounds and the terminal restriction.
+
+### 58.2 Route and stop behaviour
+From Rembus Depot (station index 0), any of the 15 Blue Line stations can be selected. After a completed station stop, previously served stations become unavailable, but the current and all forward stations remain selectable. When a farther destination is selected, route progression stops the vehicle at every intervening station; passenger docking, SATO door auto-open, dwell timer and manual door close remain in force. The route leg completes when the selected destination is reached and the door-close procedure is performed.
+
+### 58.3 Verification boundary
+The route-selection predicate is checked at depot index 0, Rembus index 1 and Universiti index 2. Past stations are disabled, current/future stations are enabled, and a future selected value survives refresh. Route setup, station stop sequencing and other vehicle states remain simulator-only.
