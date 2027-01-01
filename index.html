@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.12</title>
+<title>ART Driver Operational Simulator — Concept V3.13</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1365,6 +1365,8 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-box id="h2BarFill" position=".55 -.12 .12" width=".38" height=".018" depth=".014" scale="1 1 1" color="#43b99a"></a-box>
   <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
   <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
+  <a-text value="ODOMETER / TRIP" position=".35 .12 .12" width="1.35" color="#dceaf0" scale=".30 .30 .30"></a-text>
+  <a-text id="tripDistanceText" value="TRIP 0.000 KM" position=".35 -.045 .12" width="1.55" color="#ffffff" scale=".42 .42 .42"></a-text>
 </a-entity>
 
 <!-- RIGHT HMI: reclined and angled inward toward driver -->
@@ -1385,15 +1387,10 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-text value="OCC RADIO" position="1.61 .87 -1.89" width=".73" color="#ffffff" scale=".30 .30 .30"></a-text>
 
 <!-- V3.08 dedicated driver odometer display, mounted ahead/right of steering wheel -->
-<a-entity id="odometerDisplayAssembly" position=".98 1.30 -1.92" rotation="-45 -8 0" scale="1.8 1.25 1">
-  <a-box position="0 0 0" width=".86" height=".42" depth=".10" color="#172b35"></a-box>
-  <a-plane position="0 0 .058" width=".78" height=".34" color="#082f3d"></a-plane>
-  <a-text value="ODOMETER / TRIP" position="-.34 .105 .075" width="1.45" color="#dceaf0" scale=".40 .40 .40"></a-text>
-  <a-text id="tripDistanceText" value="ODO / TRIP 0.000 KM" position="-.34 -.045 .075" width="1.55" color="#ffffff" scale=".48 .48 .48"></a-text>
-</a-entity>
+
 
 <!-- Steering wheel below display cluster -->
-<a-entity id="wheelAssembly" position="0 1.02 -1.30" rotation="-12 0 0" scale="1.22 .88 1">
+<a-entity id="wheelAssembly" position="0 1.28 -1.48" rotation="0 0 0" scale="1 1 1">
   <!-- V3.11 bus-style steering wheel: thick rim, broad padded centre and three-spoke structure -->
   <a-torus id="wheel" position="0 0 0" radius=".32" radius-tubular=".045" color="#151b1f" material="roughness:.62;metalness:.12"></a-torus>
   <!-- Angled steering column and central boss -->
