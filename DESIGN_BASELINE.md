@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.15
+# ART Driver Operational Simulator — Design Baseline V2.16
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.15  
+**Simulator version:** Concept Prototype V2.16  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -774,3 +774,53 @@ Source validation confirmed JavaScript syntax, matching DOM IDs and retention of
 
 ### 28.7 Version history update
 - **V2.15:** Reduced and lowered the instrument fascia, shortened side wings, brought outer HMI displays inward, compacted the central display and reduced the 3D cabin title to improve the driver's forward view.
+
+
+## 29. V2.16 — Interactive accelerator and brake pedal movement
+
+### 29.1 Design objective
+V2.16 makes the two visible foot pedals respond when selected. A trainee should receive visual feedback that the pedal has been depressed, while the simulator's existing speed logic responds to the same action.
+
+### 29.2 Pedal visual animation
+A new `animatePedal(which)` function animates the relevant pedal plate:
+- Initial plate position remains at its neutral local position.
+- On selection, the pedal plate translates down by approximately 45 mm in the local model.
+- The plate rotates by approximately 8 degrees to suggest pedal depression.
+- The animation returns the pedal plate to neutral over a short transition.
+- The support blocks and pedal labels remain static to provide a fixed visual reference.
+- A new animation cancels an earlier animation of the same pedal to avoid overlapping motion.
+
+The animation operates on the existing `brake3d` and `accelerator3d` A-Frame elements. Their IDs are retained for event-handler compatibility.
+
+### 29.3 Simulated accelerator response
+When selected:
+1. Accelerator pedal animation runs.
+2. If simulated movement authority has not been acknowledged, the simulator logs an inhibition message and does not increase speed.
+3. If authority is acknowledged, simulated speed increases by a fixed training increment, capped at the prototype's configured maximum.
+4. The speed display and pedal-state indication refresh.
+
+This is a discrete training input, not a continuous pedal-throttle curve.
+
+### 29.4 Simulated brake response
+When selected:
+1. Brake pedal animation runs.
+2. Simulated speed decreases by a fixed training increment, with a lower limit of zero.
+3. The simulated moving flag clears when speed reaches zero.
+4. The speed display and pedal-state indication refresh.
+
+This is not a validated service-brake or emergency-brake model.
+
+### 29.5 Release and stop behaviour
+The release-pedals action cancels any pending visual pedal animation, restores both pedal plates to neutral and sets the displayed pedal state to RELEASED. The controlled-stop action triggers the brake animation and sets simulated speed to zero.
+
+### 29.6 Shared input pathways
+The existing operations-panel accelerator and brake buttons call the same functions as the 3D pedal selections. This keeps their visual and simulated responses consistent.
+
+### 29.7 Sound feedback
+If the trainee has explicitly enabled simulator sound, a short tone accompanies the pedal selection. No audio is played until the sound control is enabled.
+
+### 29.8 Verification boundary
+Source checks confirm JavaScript syntax, existing pedal DOM IDs, animation function references, speed increment / decrement logic, release reset and the simulated-authority gate. The animation and simulated speed response require live browser testing. No real pedal force, travel characteristic, propulsion dynamics, braking distance or vehicle control connection is represented.
+
+### 29.9 Version history update
+- **V2.16:** Added visual movement of the accelerator and brake plates, coupled to the existing simulated speed increment / decrement logic, with neutral return animation and optional sound feedback.
