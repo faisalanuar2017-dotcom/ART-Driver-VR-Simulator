@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.41</title>
+<title>ART Driver Operational Simulator — Concept V2.42</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -141,7 +141,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.41 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.42 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -231,13 +231,13 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>TRIP DISTANCE</b><span id="tripDistance">0.000 km</span></div>
 <div class="tile"><b>ACTIVE SPEED RESTRICTION</b><span id="driveSpeedLimitStatus" class="good">OPEN SECTION — 80 km/h</span></div>
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
-<p style="font-size:10px;color:#b8c9d3">Simulated route zones: Area A 0.150–0.300 km (30 km/h); Area B 0.450–0.600 km (60 km/h). Other sections: maximum 80 km/h.</p>
+<p style="font-size:10px;color:#b8c9d3">Simulated route zones: Building Area 0.150–0.300 km (45 km/h); Tangen Area 0.450–0.600 km (75 km/h). Other sections: maximum 80 km/h.</p>
 <div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · HOLD TO ACCELERATE</button><button id="brake" class="danger">BRAKE · HOLD TO SLOW</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
 <div class="tile"><b>VEHICLE MOTION</b><span id="motionState" class="pending">STOPPED — WAITING FOR ACKNOWLEDGEMENT</span></div>
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors the illustrative 30 / 60 km/h zones for SATO and RM; selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 80 km/h maximum and distance-based 30 / 60 km/h restriction zones are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors the illustrative 45 / 75 km/h zones at the Building Area and Tangen Area for SATO and RM; selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 80 km/h maximum and distance-based 45 / 75 km/h restriction zones are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:55;far:140;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -528,8 +528,8 @@ const S={step:0,reported:false,inspected:false,started:false,checked:false,radio
 const ART_SIM_MAX_SPEED_KMH=80; // Training-only maximum; not an approved ART operating speed.
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
 const SPEED_RESTRICTION_ZONES=[
-  {label:"RESTRICTED AREA A",limit:30,startKm:0.150,endKm:0.300},
-  {label:"RESTRICTED AREA B",limit:60,startKm:0.450,endKm:0.600}
+  {label:"BUILDING AREA",limit:45,startKm:0.150,endKm:0.300},
+  {label:"TANGEN AREA",limit:75,startKm:0.450,endKm:0.600}
 ];
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Submit a movement-authority request for the selected CBTC mode.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
