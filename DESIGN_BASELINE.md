@@ -1484,3 +1484,45 @@ With SATO or RM selected, the generic ATP layer supervises 75 km/h in open areas
 The HTML source was checked for JavaScript syntax, unique HTML IDs, resolved DOM references, correct open-area and station-approach limits, station references at 0.150 km and 0.200 km, station scene groups and road markings, station crossing detection, passenger exchange actions, authority retention on normal station departure, route reset geometry, and retained ATP / OCC re-authorisation behaviour. These are source-level checks only. Browser visual fit, tablet controls and Meta Quest presentation still need to be checked in the user's session.
 
 All distances, station geometry, passenger exchange, speed limits and stopping logic are illustrative software features. No actual ART route alignment, platform dimensions, passenger door controls, timetable, braking curves, statutory speed restrictions or operating procedures have been verified or implemented.
+
+
+## 53. V2.44 — Blue Line route model and station sequence
+
+### 53.1 Route reference
+The driver simulator route is revised from two invented short-distance station points to the provisional KUTS Blue Line schematic supplied by the user (drawing date 30.08.2023). The modelled direction is Rembus to Hikmah Exchange, from KM 0.2 to KM 27.0.
+
+### 53.2 Station chain transcribed from the schematic
+
+| Sequence | Code | Station | Chainage |
+|---:|---|---|---:|
+| 1 | SM00P | Rembus | 0.2 km |
+| 2 | SM01 | Universiti | 4.8 km |
+| 3 | SM02 | Melaban | 5.8 km |
+| 4 | SM03 | Sigitin | 7.8 km |
+| 5 | SM04 | Unimas | 9.1 km |
+| 6 | SM05 | Heart Centre | 10.0 km |
+| 7 | SM06 | Riveria | 13.5 km |
+| 8 | SM07 | Stutong | 15.6 km |
+| 9 | SM08 | Wan Alwi | 17.8 km |
+| 10 | SM09 | Viva City Mall | 19.1 km |
+| 11 | SM10/SR10 | Simpang Tiga | 20.9 km |
+| 12 | SM11 | The Spring | 21.6 km |
+| 13 | SM12 | Batu Lintang | 23.9 km |
+| 14 | SM13 | Sarawak General Hospital | 25.2 km |
+| 15 | SM14 | Hikmah Exchange | 27.0 km |
+
+The chainages are read from the photographed provisional schematic and should be checked against the latest approved alignment / station schedule before operational use.
+
+### 53.3 Route navigation and 3D scene
+A KUTS Blue Line navigation page provides the station chain, current route kilometre, last/current station, next station and active ATP speed zone. The 3D road corridor is extended and a platform / station sign group is placed at each Blue Line station reference. A visual compression factor of 30 scene metres per route kilometre keeps the 26.8 km route in a practical browser scene while the odometer and station chainages retain the schematic kilometre references. This is a visual representation only; it does not reproduce the exact scale or geographic alignment.
+
+### 53.4 Station stop sequence
+At each station reference, the software stops the simulated vehicle and holds acceleration until the driver performs open doors, passenger disembarkation complete and close doors / depart. The existing movement authority remains acknowledged for normal station departure; a new OCC grant is not automatically demanded by a routine station stop. Hikmah Exchange is treated as the route terminus; completing passenger exchange there marks the Blue Line run complete.
+
+### 53.5 ATP speed supervision
+The demonstrator has an 80 km/h absolute vehicle-model ceiling. The current training profile is 75 km/h on open sections and 45 km/h for the 300 m leading to each station. Overspeed intervention remains separate from normal station arrival: it stops the vehicle, cancels the authority state, and requires CBTC mode reset, mode re-registration, fresh OCC request, OCC grant and driver acknowledgement. ATP-CutOut disables the simulated ATP layer.
+
+### 53.6 Scope and verification boundary
+Source-level checks cover JavaScript syntax, unique HTML IDs, resolved DOM references, 15 station records, route start and end chainages, station structure IDs, compressed visual route progression, 45 / 75 / 80 km/h speed profile, station arrival / passenger exchange sequence, terminal handling, route page live status and reset of 3D station positions. Browser and headset rendering still require user-side testing.
+
+This is a Blue Line-only schematic training model. The photographed drawing also contains provisional Green and Red Line routes, TSP crossings, depot connections, hydrogen refuelling locations, turnback / stabling areas and grade-separated / at-grade distinctions. Those items have not been fully reconstructed as operational 3D geometry in this release. All route distances and speed rules must be verified against approved project documents. No live ART route, CBTC or OCC connection is present.
