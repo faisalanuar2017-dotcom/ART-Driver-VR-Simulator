@@ -1666,3 +1666,8 @@ The source has been updated and the previously identified malformed statements h
 
 ### 60.4 Operational boundary
 This remains a conceptual research and learning prototype. Speed profiles, signalling behaviour, authority logic, door interlocks, platform-side assumptions and abnormal recovery are illustrative and are not approved ART operating rules, safety evidence or a certified driver-training system.
+
+
+## 61. V2.73 JavaScript parse correction
+
+A source validation pass found an orphaned cockpit HUD minimisation function body: the function declaration was missing while its statements and event handlers remained. V2.73 restores the `setCockpitHudMinimised(minimised)` declaration. The full inline JavaScript passes a syntax parse check after this correction. This confirms syntactic validity only; runtime initialisation, DOM binding, pointer/touch behaviour and end-to-end control actions still require live browser verification.
