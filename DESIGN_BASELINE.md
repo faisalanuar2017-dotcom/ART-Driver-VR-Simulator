@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.29
+# ART Driver Operational Simulator — Design Baseline V2.30
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.29  
+**Simulator version:** Concept Prototype V2.30  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1131,3 +1131,21 @@ The left panel geometry and indicator lamps remain in place. The central speed n
 
 ### 38.4 Verification boundary
 The HTML source was checked for JavaScript syntax, duplicate IDs and unresolved JavaScript element references. The committed source was fetched to verify the separate text elements, dynamic bindings and unchanged speed-gauge geometry. Final line fit and actual readability require visual confirmation on the HONOR Pad 9 and Meta Quest 3. This is a training/research prototype and has no live ART or OCC connection.
+
+
+## 39. V2.30 — Stronger H2 / FC and propulsion readiness hierarchy
+
+### 39.1 Reason for revision
+The prior V2.29 typography increase was reported as not visibly changing the displayed result. V2.30 applies a more substantial increase and gives the H2 / fuel-cell and propulsion indications their own dedicated lines.
+
+### 39.2 Primary readiness text
+- H2 / FC readiness text: scale `0.52 0.52 0.52`, width `1.2`, positioned at `-.33 .055 .085`.
+- Propulsion readiness text: scale `0.52 0.52 0.52`, width `1.2`, positioned at `-.33 -.035 .085`.
+- Text values are updated dynamically as `H2 / FC` plus the simulated hydrogen/fuel-cell state and `PROPULSION` plus the simulated propulsion state.
+- Guidance availability and control status are consolidated into a secondary line at scale `0.24`.
+
+### 39.3 Retained settings
+The central speed numeral remains at scale `2.0 2.0 2.0`; the circular gauge remains at inner radius `0.095`, outer radius `0.112`, and position `-.45 0 .095`. No changes are made to scenario sequencing or simulated OCC authority handling.
+
+### 39.4 Verification boundary
+The updated source was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved JavaScript element references, dynamic text assignments and retained speed-gauge settings. These checks confirm the committed source but do not confirm GitHub Pages deployment or the user's rendered display. The live build should be opened with a fresh cache-busting URL and visually checked on the HONOR Pad 9 and Meta Quest 3. The prototype remains a training/research demonstrator only, with no live ART or OCC connection.
