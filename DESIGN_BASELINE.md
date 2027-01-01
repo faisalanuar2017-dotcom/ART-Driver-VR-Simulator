@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.38
+# ART Driver Operational Simulator — Design Baseline V2.39
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.38  
+**Simulator version:** Concept Prototype V2.39  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1346,3 +1346,27 @@ Completion of system check and CBTC mode registration are prerequisites for enab
 
 ### 47.5 Verification and architecture boundary
 The source was fetched after commit and checked for JavaScript syntax, duplicate element IDs, unresolved DOM references, shared mode selection state, dynamic Overview/OCC/cockpit mode indicators, system-check and mode-registration gates on the OCC connection control, request/grant/acknowledgement gates, mode-change invalidation and reset behaviour. These checks verify the source structure only. The mode-registration state is a conceptual UI/data-state simulation; it does not establish a real CBTC data link, send a real train-control message, or validate the actual ART control architecture. Confirm the real system's mode-selection procedure, interface ownership, data exchange and OCC awareness requirements against approved system design and operating documentation before using this as a procedural model.
+
+
+## 48. V2.39 — ART movement sound effect
+
+### 48.1 Design objective
+Provide an audible cue that the simulated ART vehicle is moving, complementing the visual road-scene movement, speed display and H2 / trip-distance changes.
+
+### 48.2 Sound character
+The generated sound combines:
+- A soft low-frequency, triangle-wave motor tone with two sine-wave harmonics.
+- A filtered noise layer representing smooth tyre / road rolling ambience.
+
+The sound is intentionally restrained for a hydrogen-electric transit concept. It is a synthesized interface effect, not a field recording or a validated acoustic representation of the ART vehicle.
+
+### 48.3 Speed response and operating behaviour
+The sound engine is initialised when the user enables the existing SOUND ON control. While the simulator is moving above zero speed and sound is enabled, the motor tone and rolling layer fade in. Oscillator pitch and filter frequencies increase with simulated speed, and the sound level rises progressively with speed. When speed returns to zero, simulated movement stops, or SOUND OFF is selected, the sound gain ramps down smoothly.
+
+The movement sound is updated from the shared simulator state and does not introduce a new movement command, override, or authority path. The existing CBTC mode selection, simulated OCC grant, MA issue, driver acknowledgement, accelerator gating, braking and stop controls remain unchanged.
+
+### 48.4 Audio permission and user operation
+Browsers generally require an explicit user interaction before Web Audio playback. The existing SOUND ON/OFF button is therefore retained as the audio-enabling control. Users should enable sound before starting the movement sequence. Sound remains muted when the button is OFF.
+
+### 48.5 Verification boundary
+The updated HTML was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved DOM references, movement-sound creation and update functions, speed-responsive oscillator pitch and gain behaviour, stop / mute fade-out conditions, and the refresh-state hook. These are source-level checks only. Actual loudness, audible frequency balance and perceived realism must be assessed on the HONOR Pad 9 and Meta Quest 3 speakers / headphones. The sound is illustrative and is not measured or approved as the real ART acoustic signature.
