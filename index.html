@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.30</title>
+<title>ART Driver Operational Simulator — Concept V2.31</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -52,7 +52,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.30 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.31 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -242,7 +242,10 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="km/h" position="-.45 -.155 .115" width=".43" align="center" color="#ffffff" scale=".36 .36 .36"></a-text>
   <a-box id="speedBarTrack" position="-.45 -.205 .105" width=".70" height=".026" depth=".012" color="#29414c"></a-box>
   <a-box id="speedBarFill" position="-.80 -.205 .12" width=".70" height=".018" depth=".014" scale=".001 1 1" color="#43b99a"></a-box>
-  <a-text id="mainStatusText" value="H2 / FC STBY&#10;PROP WAIT&#10;GUIDE CHECK" position=".10 .005 .10" width="1.34" color="#ffffff" scale=".34 .34 .34"></a-text>
+  <a-text id="mainStatusText" value="FC STBY&#10;PROP WAIT&#10;GUIDE CHECK" position=".10 .035 .10" width="1.75" color="#ffffff" scale=".22 .22 .22"></a-text>
+  <a-text id="h2LevelText" value="H2 100.0%" position=".10 -.115 .11" width=".80" color="#ffffff" scale=".25 .25 .25"></a-text>
+  <a-box id="h2BarTrack" position=".55 -.12 .105" width=".38" height=".026" depth=".012" color="#29414c"></a-box>
+  <a-box id="h2BarFill" position=".55 -.12 .12" width=".38" height=".018" depth=".014" scale="1 1 1" color="#43b99a"></a-box>
   <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
   <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
 </a-entity>
@@ -342,7 +345,7 @@ async function toggleSound(){
   else log("Audio muted.","SYSTEM");
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,h2Level:100,steer:0,pedal:"RELEASED",moving:false};
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Establish radio communication with OCC.","Radio link established. Submit a movement request.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
@@ -351,6 +354,21 @@ let latestOccMessage="No OCC response available yet.";
 function setVoiceStatus(message,cls="pending"){$("voiceStatus").textContent=message;$("voiceStatus").className=cls}
 function log(t,who="SYSTEM"){let d=document.createElement("div");d.className="line";d.textContent=who+": "+t;$("radioLog").prepend(d);if(who==="OCC"){latestOccMessage=t;radioBeep()}else if(who==="DRIVER")tone(820,.055,.025)}
 function set(id,t,cls="pending"){$(id).textContent=t;$(id).className=cls}
+function updateH2Hmi(){
+  const level=Math.max(0,Math.min(100,S.h2Level));
+  const label=$("h2LevelText");
+  const fill=$("h2BarFill");
+  if(label){
+    label.setAttribute("value","H2 "+level.toFixed(1)+"%");
+    label.setAttribute("color",level<=20?"#ff8585":level<=50?"#ffd166":"#ffffff");
+  }
+  if(fill&&fill.object3D){
+    const ratio=level/100;
+    fill.object3D.scale.x=Math.max(.001,ratio);
+    fill.object3D.position.x=.36+(.19*ratio);
+    fill.setAttribute("color",level<=20?"#d95c63":level<=50?"#e5ac45":"#43b99a");
+  }
+}
 function updateCockpitHmi(){
   const h2=S.started?"READY*":"STBY";
 
@@ -374,6 +392,7 @@ function updateCockpitHmi(){
   if($("occHmiText"))$("occHmiText").setAttribute("value",occ);
   const lamp=(id,color)=>{if($(id))$(id).setAttribute("color",color)};
   lamp("speedRing",S.speed>=25?"#e5ac45":S.speed>0?"#43b99a":"#6c8c9c");
+  updateH2Hmi();
   lamp("lampHydrogen",S.started?"#42b883":"#d0a044");
   lamp("lampPropulsion",S.started?"#42b883":"#d0a044");
   lamp("lampGuidance",S.checked?"#42b883":"#d0a044");
@@ -388,6 +407,7 @@ function roadMotionFrame(now){
   roadMotionLastFrame=now;
   if(S.moving&&S.speed>.05&&dt>0){
     const travel=(S.speed/3.6)*dt;
+    if(S.started){S.h2Level=Math.max(0,S.h2Level-(S.speed*.001*dt));updateH2Hmi();}
     roadMotionIds.forEach(id=>{
       const el=$(id);
       if(!el||!el.object3D)return;
@@ -573,7 +593,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,h2Level:100,steer:0,pedal:"RELEASED",moving:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
