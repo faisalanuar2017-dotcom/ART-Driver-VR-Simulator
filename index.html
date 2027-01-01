@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.2</title>
+<title>ART Driver Operational Simulator — Concept V2.3</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -21,6 +21,8 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 .tile b{display:block;color:#9db3c1;font-size:9px;margin-bottom:4px}.good{color:#7de0a8}.pending{color:#ffd166}.fault{color:#ff8585}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
 #radioLog{height:100px;overflow:auto;background:#0d1b28;border:1px solid #385368;border-radius:7px;padding:7px;font-size:10px;line-height:1.4}
+#occFeedback{border:1px solid #5a7486;background:#102b3a;border-radius:8px;padding:9px;margin:8px 0;font-size:11px;line-height:1.4}
+#occFeedback strong{display:block;color:#9fd6eb;margin-bottom:4px}
 .line{padding:3px 0;border-bottom:1px solid #20384a}
 #drivebox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:8px 0}
 .metric{background:#142838;border:1px solid #344f61;border-radius:7px;text-align:center;padding:7px}.metric strong{display:block;font-size:18px;color:#eaf6ff}.metric span{font-size:9px;color:#9db3c1}
@@ -37,7 +39,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.2 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.3 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -55,7 +57,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="report">1 · REPORT FOR DUTY</button><button id="inspect" disabled>2 · CABIN INSPECTION</button>
 <button id="startup" disabled>3 · START-UP SIMULATION</button><button id="systems" disabled>4 · SYSTEM CHECK</button>
 <button id="call" disabled>5 · CALL OCC</button><button id="request" class="warn" disabled>6 · REQUEST AUTHORITY</button>
-<button id="ack" disabled>7 · ACKNOWLEDGE</button><button id="grant" class="warn" disabled>OCC · GRANT AUTHORITY</button>
+<button id="ack" disabled>7 · ACKNOWLEDGE</button><button id="grant" class="warn" disabled>OCC · GRANT</button><button id="withhold" class="danger" disabled>OCC · WITHHOLD</button>
 </div>
 <div id="radioLog"><div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div></div>
 </div>
@@ -77,7 +79,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>RADIO LINK</b><span id="radioStatus" class="pending">DISCONNECTED</span></div>
 <div class="tile"><b>OCC RESPONSE</b><span id="occStatus" class="pending">STANDING BY</span></div>
 </div>
-<div class="actions"><button id="radioConnect" disabled>ESTABLISH RADIO LINK</button><button id="movementRequest" disabled>TRANSMIT MOVEMENT REQUEST</button><button id="occGrant" disabled>OCC GRANT (SIMULATED)</button><button id="ack2" disabled>ACKNOWLEDGE INSTRUCTION</button></div>
+<div id="occFeedback"><strong>OCC CONTROLLER — SIMULATED RESPONSE</strong><span id="occMessage">No movement request received. OCC standing by.</span></div><div class="actions"><button id="radioConnect" disabled>ESTABLISH RADIO LINK</button><button id="movementRequest" disabled>TRANSMIT MOVEMENT REQUEST</button><button id="occGrant" disabled>OCC GRANT (SIMULATED)</button><button id="occWithhold" class="danger" disabled>OCC WITHHOLD (SIMULATED)</button><button id="ack2" disabled>ACKNOWLEDGE INSTRUCTION</button></div>
 <p style="font-size:10px;color:#b8c9d3">OCC is a scripted training role. Authority is not granted automatically; the simulated OCC action is separate from the driver's request.</p>
 </div>
 <div id="drive" class="page">
@@ -89,84 +91,47 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. Movement supervision is represented generically; CBTC is not assumed to be the ART control technology. Validate all procedures, system terminology, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
-<a-scene background="color:#a8c4d2" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor="rayOrigin:mouse" raycaster="objects:.clickable">
-<a-sky color="#a8c4d2"></a-sky>
-<a-entity light="type:ambient;color:#ffffff;intensity:1.15"></a-entity>
-<a-entity light="type:directional;color:#ffffff;intensity:0.85" position="-2 8 5"></a-entity>
-<a-plane rotation="-90 0 0" position="0 -.24 -45" width="100" height="100" color="#708675"></a-plane>
-<a-plane rotation="-90 0 0" position="0 -.23 -45" width="10" height="100" color="#8b9b88"></a-plane>
-<a-plane rotation="-90 0 0" position="0 0 0" width="6.2" height="8" color="#263944"></a-plane>
-<a-box position="-3 1.65 -1" width=".16" height="3.3" depth="8" color="#344c57"></a-box><a-box position="3 1.65 -1" width=".16" height="3.3" depth="8" color="#344c57"></a-box>
-<a-plane rotation="90 0 0" position="0 3.25 -1" width="6" height="8" color="#26343d"></a-plane>
-<a-box position="0 2.95 -4.05" width="5.9" height=".15" depth=".18" color="#718995"></a-box><a-box position="-2.88 2.0 -4.05" width=".15" height="2" depth=".18" color="#718995"></a-box><a-box position="2.88 2.0 -4.05" width=".15" height="2" depth=".18" color="#718995"></a-box><a-box position="0 1.05 -4.05" width="5.9" height=".12" depth=".18" color="#718995"></a-box>
-<a-box position="0 .98 -2.45" width="5.8" height=".54" depth=".9" color="#172630"></a-box><a-box position="0 1.27 -2.45" width="5.82" height=".07" depth=".92" color="#667e8a"></a-box>
-<a-box position="0 1.92 -2.08" width="2.85" height="1.36" depth=".1" color="#050c12"></a-box><a-plane position="0 1.92 -2.015" width="2.72" height="1.23" color="#062d3c"></a-plane>
-<a-text id="mainHmiText" value="ART-01 | VEHICLE HMI&#10;H2 / FUEL CELL  STANDBY&#10;PROPULSION      NOT READY&#10;LiDAR / GUIDE   NOT CHECKED&#10;OCC LINK        DISCONNECTED&#10;MOVEMENT AUTH   NONE" position="-1.22 2.39 -1.95" width="5.8" color="#a8f1d0" font="monospace" scale=".32 .32 .32"></a-text>
-<a-box position="-2.05 1.92 -2.08" width="1.25" height="1.36" depth=".1" color="#0d1a23"></a-box><a-text id="systemHmiText" value="SYSTEMS&#10;H2: STANDBY&#10;FC: OFF&#10;PROP: WAIT&#10;GUIDE: CHECK" position="-2.55 2.33 -1.95" width="4.5" color="#dceaf2" scale=".25 .25 .25" font="monospace"></a-text>
-<a-cylinder class="clickable" id="hmiStart3d" position="-2.32 1.55 -1.95" radius=".13" height=".08" rotation="90 0 0" color="#c68a31"></a-cylinder><a-cylinder class="clickable" id="hmiCheck3d" position="-1.75 1.55 -1.95" radius=".13" height=".08" rotation="90 0 0" color="#2587b9"></a-cylinder><a-text value="START     CHECK" position="-2.55 1.34 -1.94" width="1.7" color="#fff"></a-text>
-<a-box position="2.05 1.92 -2.08" width="1.25" height="1.36" depth=".1" color="#0d1a23"></a-box><a-text id="occHmiText" value="OCC RADIO&#10;LINK: OFF&#10;REQUEST: NONE&#10;AUTH: NONE" position="1.58 2.33 -1.95" width="4.5" color="#dceaf2" scale=".25 .25 .25" font="monospace"></a-text><a-box class="clickable" id="radio3d" position="2.05 1.55 -1.95" width=".5" height=".18" depth=".08" color="#168c67"></a-box><a-text value="CALL OCC" position="1.8 1.34 -1.94" width="1.0" color="#fff"></a-text>
-<a-torus id="wheel" position="0 1.12 -1.38" radius=".34" radius-tubular=".045" color="#11191e"></a-torus><a-box position="0 .9 -1.38" width=".12" height=".3" depth=".14" color="#11191e"></a-box>
-<a-box position="0 .72 .65" width="1.05" height=".18" depth=".9" color="#294554"></a-box><a-box position="0 1.38 1.05" width="1.05" height="1.2" depth=".2" color="#294554"></a-box>
-<a-box position="-.42 .32 -.85" width=".38" height=".12" depth=".48" color="#384c57"></a-box><a-box position=".42 .32 -.85" width=".38" height=".12" depth=".48" color="#384c57"></a-box>
-<a-box class="clickable" id="brake3d" position="-.42 .42 -.85" width=".30" height=".07" depth=".30" color="#b74b4b"></a-box><a-box class="clickable" id="accelerator3d" position=".42 .42 -.85" width=".30" height=".07" depth=".30" color="#27966f"></a-box>
-<a-text value="BRAKE" position="-.66 .55 -1.08" width=".7" color="#fff"></a-text><a-text value="ACCEL" position=".2 .55 -1.08" width=".7" color="#fff"></a-text><a-text value="SIMULATED ART DRIVER CABIN · V2.0" position="0 3.04 -3.82" align="center" width="4.6" color="#fff"></a-text>
-<a-entity id="roadEnvironment">
-  <!-- High-contrast conceptual ART road / guideway, deliberately placed directly beyond the windscreen -->
-  <a-plane rotation="-90 0 0" position="0 -.015 -50" width="8.4" height="90" color="#343c42"></a-plane>
-  <a-box position="-4.05 .035 -50" width=".16" height=".07" depth="90" color="#f0eee2"></a-box>
-  <a-box position="4.05 .035 -50" width=".16" height=".07" depth="90" color="#f0eee2"></a-box>
-  <!-- Repeating road centre markings -->
-  <a-box position="0 .035 -8" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -14" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -20" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -38" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -44" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -50" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -62" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -68" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <a-box position="0 .035 -74" width=".15" height=".04" depth="2.5" color="#f5f1dc"></a-box>
-  <!-- Conceptual guidance-corridor markers, visual only -->
-  <a-box position="-1.75 .025 -30" width=".055" height=".035" depth="60" color="#c9a65c"></a-box>
-  <a-box position="1.75 .025 -30" width=".055" height=".035" depth="60" color="#c9a65c"></a-box>
-  <!-- Junction and crossing markings -->
-  <a-box position="0 .015 -29" width="8.4" height=".035" depth="4.2" color="#3a4248"></a-box>
-  <a-box position="-3.0 .055 -29" width=".20" height=".03" depth="3.7" color="#f4f1e6"></a-box>
-  <a-box position="-2.0 .055 -29" width=".20" height=".03" depth="3.7" color="#f4f1e6"></a-box>
-  <a-box position="-1.0 .055 -29" width=".20" height=".03" depth="3.7" color="#f4f1e6"></a-box>
-  <a-box position="0 .055 -29" width=".20" height=".03" depth="3.7" color="#f4f1e6"></a-box>
-  <a-box position="1.0 .055 -29" width=".20" height=".03" depth="3.7" color="#f4f1e6"></a-box>
-  <a-box position="2.0 .055 -29" width=".20" height=".03" depth="3.7" color="#f4f1e6"></a-box>
-  <a-box position="3.0 .055 -29" width=".20" height=".03" depth="3.7" color="#f4f1e6"></a-box>
-  <!-- Illustrative traffic signal heads -->
-  <a-cylinder position="-4.9 2.1 -28" radius=".075" height="3.8" color="#59656a"></a-cylinder>
-  <a-box position="-4.9 3.45 -28" width=".48" height=".9" depth=".3" color="#202a30"></a-box>
-  <a-sphere position="-4.9 3.72 -27.82" radius=".095" color="#b64040"></a-sphere>
-  <a-sphere position="-4.9 3.45 -27.82" radius=".095" color="#c49a35"></a-sphere>
-  <a-sphere position="-4.9 3.18 -27.82" radius=".095" color="#378b57"></a-sphere>
-  <a-cylinder position="4.9 2.1 -28" radius=".075" height="3.8" color="#59656a"></a-cylinder>
-  <a-box position="4.9 3.45 -28" width=".48" height=".9" depth=".3" color="#202a30"></a-box>
-  <a-sphere position="4.9 3.72 -27.82" radius=".095" color="#b64040"></a-sphere>
-  <a-sphere position="4.9 3.45 -27.82" radius=".095" color="#c49a35"></a-sphere>
-  <a-sphere position="4.9 3.18 -27.82" radius=".095" color="#378b57"></a-sphere>
-  <!-- Bright roadside barriers and visual depth cues -->
-  <a-box position="-4.55 .48 -18" width=".18" height=".95" depth="24" color="#8a9b9c"></a-box>
-  <a-box position="4.55 .48 -18" width=".18" height=".95" depth="24" color="#8a9b9c"></a-box>
-  <a-cylinder position="-6 .9 -11" radius=".17" height="1.8" color="#70513b"></a-cylinder><a-cone position="-6 2.2 -11" radius-bottom="1.0" radius-top=".08" height="2.5" color="#397b50"></a-cone>
-  <a-cylinder position="6 .9 -11" radius=".17" height="1.8" color="#70513b"></a-cylinder><a-cone position="6 2.2 -11" radius-bottom="1.0" radius-top=".08" height="2.5" color="#397b50"></a-cone>
-  <a-cylinder position="-6 .9 -20" radius=".17" height="1.8" color="#70513b"></a-cylinder><a-cone position="-6 2.2 -20" radius-bottom="1.0" radius-top=".08" height="2.5" color="#397b50"></a-cone>
-  <a-cylinder position="6 .9 -20" radius=".17" height="1.8" color="#70513b"></a-cylinder><a-cone position="6 2.2 -20" radius-bottom="1.0" radius-top=".08" height="2.5" color="#397b50"></a-cone>
-  <a-cylinder position="-6 .9 -39" radius=".17" height="1.8" color="#70513b"></a-cylinder><a-cone position="-6 2.2 -39" radius-bottom="1.0" radius-top=".08" height="2.5" color="#397b50"></a-cone>
-  <a-cylinder position="6 .9 -39" radius=".17" height="1.8" color="#70513b"></a-cylinder><a-cone position="6 2.2 -39" radius-bottom="1.0" radius-top=".08" height="2.5" color="#397b50"></a-cone>
-  <a-box position="-9 2.25 -33" width="3.8" height="4.5" depth="5.5" color="#98a4a0"></a-box>
-  <a-box position="9 2.65 -40" width="4.4" height="5.3" depth="6" color="#b0aa92"></a-box>
-  <a-box position="-10 1.9 -49" width="4.5" height="3.8" depth="5.5" color="#859b92"></a-box>
-  <a-box position="10 2.0 -54" width="4.5" height="4.0" depth="5.5" color="#8c9c99"></a-box>
-  <a-text value="SIMULATED ART ROAD / GUIDEWAY" position="0 4.4 -70" align="center" width="9" color="#ffffff"></a-text>
-</a-entity>
-<a-entity><a-camera position="0 1.74 .25" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="false" raycaster="objects:.clickable"></a-cursor></a-camera></a-entity>
+<a-scene background="color:#b8d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor="rayOrigin:mouse" raycaster="objects:.clickable">
+<a-sky color="#b8d0d8"></a-sky>
+<a-entity light="type:ambient;color:#ffffff;intensity:1.2"></a-entity><a-entity light="type:directional;color:#ffffff;intensity:0.95" position="-3 8 5"></a-entity>
+<!-- Conceptual road directly beyond windscreen -->
+<a-plane rotation="-90 0 0" position="0 -.10 -35" width="90" height="90" color="#728d78"></a-plane>
+<a-plane rotation="-90 0 0" position="0 -.045 -36" width="8.5" height="64" color="#343b40"></a-plane>
+<a-box position="-4.16 .018 -36" width=".16" height=".07" depth="64" color="#f1eee0"></a-box><a-box position="4.16 .018 -36" width=".16" height=".07" depth="64" color="#f1eee0"></a-box>
+<a-box position="-3.5 .025 -36" width=".08" height=".04" depth="64" color="#c5a45e"></a-box><a-box position="3.5 .025 -36" width=".08" height=".04" depth="64" color="#c5a45e"></a-box>
+<a-box position="0 .02 -9" width=".16" height=".04" depth="2.3" color="#f7f2df"></a-box><a-box position="0 .02 -15" width=".16" height=".04" depth="2.3" color="#f7f2df"></a-box><a-box position="0 .02 -21" width=".16" height=".04" depth="2.3" color="#f7f2df"></a-box><a-box position="0 .02 -39" width=".16" height=".04" depth="2.3" color="#f7f2df"></a-box><a-box position="0 .02 -45" width=".16" height=".04" depth="2.3" color="#f7f2df"></a-box><a-box position="0 .02 -51" width=".16" height=".04" depth="2.3" color="#f7f2df"></a-box>
+<a-box position="0 -.005 -30" width="8.5" height=".035" depth="4.5" color="#41494e"></a-box>
+<a-box position="-3.1 .035 -30" width=".22" height=".025" depth="3.9" color="#f2efe3"></a-box><a-box position="-2.05 .035 -30" width=".22" height=".025" depth="3.9" color="#f2efe3"></a-box><a-box position="-1 .035 -30" width=".22" height=".025" depth="3.9" color="#f2efe3"></a-box><a-box position="0 .035 -30" width=".22" height=".025" depth="3.9" color="#f2efe3"></a-box><a-box position="1 .035 -30" width=".22" height=".025" depth="3.9" color="#f2efe3"></a-box><a-box position="2.05 .035 -30" width=".22" height=".025" depth="3.9" color="#f2efe3"></a-box><a-box position="3.1 .035 -30" width=".22" height=".025" depth="3.9" color="#f2efe3"></a-box>
+<a-cylinder position="-4.9 1.9 -29" radius=".07" height="3.6" color="#5c686b"></a-cylinder><a-box position="-4.9 3.2 -29" width=".42" height=".82" depth=".26" color="#1d282d"></a-box><a-sphere position="-4.9 3.43 -28.82" radius=".08" color="#bd4640"></a-sphere><a-sphere position="-4.9 3.2 -28.82" radius=".08" color="#d0a13d"></a-sphere><a-sphere position="-4.9 2.97 -28.82" radius=".08" color="#4a985e"></a-sphere>
+<a-cylinder position="4.9 1.9 -29" radius=".07" height="3.6" color="#5c686b"></a-cylinder><a-box position="4.9 3.2 -29" width=".42" height=".82" depth=".26" color="#1d282d"></a-box><a-sphere position="4.9 3.43 -28.82" radius=".08" color="#bd4640"></a-sphere><a-sphere position="4.9 3.2 -28.82" radius=".08" color="#d0a13d"></a-sphere><a-sphere position="4.9 2.97 -28.82" radius=".08" color="#4a985e"></a-sphere>
+<a-cylinder position="-7 .85 -12" radius=".16" height="1.7" color="#70543c"></a-cylinder><a-cone position="-7 2 -12" radius-bottom=".95" radius-top=".08" height="2.3" color="#438257"></a-cone><a-cylinder position="7 .85 -12" radius=".16" height="1.7" color="#70543c"></a-cylinder><a-cone position="7 2 -12" radius-bottom=".95" radius-top=".08" height="2.3" color="#438257"></a-cone>
+<a-cylinder position="-7 .85 -22" radius=".16" height="1.7" color="#70543c"></a-cylinder><a-cone position="-7 2 -22" radius-bottom=".95" radius-top=".08" height="2.3" color="#438257"></a-cone><a-cylinder position="7 .85 -22" radius=".16" height="1.7" color="#70543c"></a-cylinder><a-cone position="7 2 -22" radius-bottom=".95" radius-top=".08" height="2.3" color="#438257"></a-cone>
+<a-box position="-10 2 -37" width="4.2" height="4" depth="5" color="#a4aaa1"></a-box><a-box position="10 2.5 -43" width="4.6" height="5" depth="6" color="#b3ad99"></a-box><a-box position="-10 1.8 -52" width="4.3" height="3.6" depth="5.4" color="#8fa49a"></a-box><a-box position="10 2 -57" width="4.4" height="4" depth="5.5" color="#9aa9a2"></a-box>
+<!-- Cabin shell -->
+<a-plane rotation="-90 0 0" position="0 0 0" width="6.4" height="8" color="#303d44"></a-plane><a-box position="-3.12 1.62 -1" width=".16" height="3.25" depth="8" color="#3c5059"></a-box><a-box position="3.12 1.62 -1" width=".16" height="3.25" depth="8" color="#3c5059"></a-box><a-plane rotation="90 0 0" position="0 3.28 -1" width="6.2" height="8" color="#26343d"></a-plane>
+<!-- Panoramic windscreen -->
+<a-box position="0 3.05 -4.08" width="5.9" height=".16" depth=".18" color="#768d98"></a-box><a-box position="-2.95 2.08 -4.08" width=".16" height="1.95" depth=".18" color="#768d98"></a-box><a-box position="2.95 2.08 -4.08" width=".16" height="1.95" depth=".18" color="#768d98"></a-box><a-box position="0 1.12 -4.08" width="5.9" height=".15" depth=".18" color="#768d98"></a-box>
+<a-plane position="0 2.08 -4.16" width="5.68" height="1.78" material="color:#8ec5d8;opacity:0.06;transparent:true;side:double"></a-plane>
+<!-- Wraparound console -->
+<a-box position="0 .98 -2.55" width="4.55" height=".62" depth=".96" color="#e0e4e2"></a-box><a-box position="0 1.32 -2.55" width="4.62" height=".09" depth="1.0" color="#303a40"></a-box><a-box position="-2.48 1.18 -2.48" width="1.45" height=".62" depth=".9" rotation="0 15 0" color="#222e35"></a-box><a-box position="2.48 1.18 -2.48" width="1.45" height=".62" depth=".9" rotation="0 -15 0" color="#222e35"></a-box>
+<!-- Central HMI display -->
+<a-box position="0 1.90 -2.04" width="2.42" height="1.24" depth=".14" color="#050b10"></a-box><a-plane position="0 1.90 -1.958" width="2.30" height="1.12" color="#062b3b"></a-plane>
+<a-text id="mainHmiText" value="ART-01 | DRIVER HMI&#10;HYDROGEN / FUEL CELL: STANDBY&#10;PROPULSION: NOT READY&#10;GUIDANCE: NOT CHECKED&#10;OCC LINK: DISCONNECTED&#10;MOVEMENT AUTHORITY: NONE" position="-1.04 2.32 -1.925" width="4.5" color="#a9f3d0" font="monospace" scale=".47 .47 .47"></a-text>
+<!-- Left system display -->
+<a-box position="-2.06 1.90 -2.03" width="1.22" height="1.18" depth=".14" color="#050c12"></a-box><a-plane position="-2.06 1.90 -1.948" width="1.10" height="1.06" color="#0a2633"></a-plane>
+<a-text id="systemHmiText" value="SYSTEM STATUS&#10;H2: STANDBY&#10;FUEL CELL: OFF&#10;PROP: NOT READY&#10;GUIDE: CHECK" position="-2.54 2.24 -1.91" width="3.9" color="#d6e7ef" font="monospace" scale=".33 .33 .33"></a-text>
+<!-- Right OCC panel -->
+<a-box position="2.06 1.90 -2.03" width="1.22" height="1.18" depth=".14" color="#050c12"></a-box><a-plane position="2.06 1.90 -1.948" width="1.10" height="1.06" color="#0a2633"></a-plane>
+<a-text id="occHmiText" value="OCC RADIO&#10;LINK: DISCONNECTED&#10;REQUEST: NONE&#10;RESPONSE: NONE&#10;AUTHORITY: NONE" position="1.58 2.24 -1.91" width="3.9" color="#d6e7ef" font="monospace" scale=".33 .33 .33"></a-text>
+<a-sphere position="-2.45 1.48 -2.00" radius=".09" color="#c48b35"></a-sphere><a-sphere position="-2.08 1.48 -2.00" radius=".09" color="#3996bc"></a-sphere><a-sphere position="2.00 1.48 -2.00" radius=".09" color="#2a9b70"></a-sphere><a-sphere position="2.38 1.48 -2.00" radius=".09" color="#c24949"></a-sphere>
+<!-- Steering wheel and interactive grips -->
+<a-entity id="wheelAssembly" position="0 .91 -1.43"><a-torus id="wheel" position="0 0 0" radius=".43" radius-tubular=".055" color="#11191e" material="roughness:.55;metalness:.15"></a-torus><a-cylinder position="0 0 .01" radius=".15" height=".12" rotation="90 0 0" color="#202a30"></a-cylinder><a-box position="0 .23 .015" width=".075" height=".32" depth=".10" color="#202a30"></a-box><a-box position="-.22 -.08 .015" width=".31" height=".07" depth=".10" rotation="0 0 -25" color="#202a30"></a-box><a-box position=".22 -.08 .015" width=".31" height=".07" depth=".10" rotation="0 0 25" color="#202a30"></a-box><a-box class="clickable" id="wheelLeftGrip" position="-.39 .02 .02" width=".17" height=".18" depth=".12" color="#2c5965"></a-box><a-box class="clickable" id="wheelRightGrip" position=".39 .02 .02" width=".17" height=".18" depth=".12" color="#2c5965"></a-box></a-entity>
+<a-box position="0 .63 .72" width="1.12" height=".2" depth=".92" color="#344e5b"></a-box><a-box position="0 1.27 1.08" width="1.12" height="1.22" depth=".22" color="#344e5b"></a-box>
+<a-box position="-.43 .27 -.80" width=".40" height=".12" depth=".48" color="#3e505a"></a-box><a-box position=".43 .27 -.80" width=".40" height=".12" depth=".48" color="#3e505a"></a-box><a-box class="clickable" id="brake3d" position="-.43 .37 -.80" width=".31" height=".075" depth=".30" color="#bd5050"></a-box><a-box class="clickable" id="accelerator3d" position=".43 .37 -.80" width=".31" height=".075" depth=".30" color="#25956d"></a-box>
+<a-text value="BRAKE" position="-.69 .49 -1.02" width=".8" color="#fff"></a-text><a-text value="ACCELERATOR" position=".12 .49 -1.02" width="1.2" color="#fff"></a-text><a-text value="CONCEPTUAL ART DRIVER CABIN · V2.3" position="0 3.16 -3.86" align="center" width="5.5" color="#fff"></a-text>
+<a-entity><a-camera position="0 1.68 .30" fov="74" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="false" raycaster="objects:.clickable"></a-cursor></a-camera></a-entity>
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity><a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
-</a-scene>
-<script>
+</a-scene><script>
 const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false;
 function makeAudio(){
@@ -201,7 +166,7 @@ async function toggleSound(){
   else log("Audio muted.","SYSTEM");
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false};
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Establish radio communication with OCC.","Radio link established. Submit a movement request.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
@@ -213,10 +178,10 @@ function updateCockpitHmi(){
   const prop=S.started?"READY*":"NOT READY";
   const guide=S.checked?"AVAILABLE*":"NOT CHECKED";
   const radio=S.radio?"CONNECTED":"DISCONNECTED";
-  const auth=S.acked?"ACKNOWLEDGED":S.granted?"GRANTED":S.requested?"PENDING":"NONE";
-  const main="ART-01  |  VEHICLE HMI\nH2 / FUEL CELL  "+h2+"\nPROPULSION      "+prop+"\nLiDAR / GUIDE   "+guide+"\nOCC LINK        "+radio+"\nMOVEMENT AUTH   "+auth;
-  const systems="SYSTEMS\nH2: "+h2+"\nFUEL CELL: "+fuel+"\nPROP: "+prop+"\nGUIDE: "+guide;
-  const occ="OCC RADIO\nLINK: "+radio+"\nREQUEST: "+(S.requested?"SENT":"NONE")+"\nAUTH: "+auth;
+  const auth=S.acked?"ACKNOWLEDGED":S.granted?"GRANTED":S.withheld?"WITHHELD":S.requested?"PENDING":"NONE";
+  const main="ART-01 | DRIVER HMI\nHYDROGEN / FUEL CELL: "+h2+"\nPROPULSION: "+prop+"\nGUIDANCE: "+guide+"\nOCC LINK: "+radio+"\nAUTHORITY: "+auth+"\nSPEED: "+S.speed.toFixed(1)+" km/h";
+  const systems="SYSTEM STATUS\nH2: "+h2+"\nFUEL CELL: "+fuel+"\nPROP: "+prop+"\nGUIDE: "+guide;
+  const occ="OCC RADIO\nLINK: "+radio+"\nREQUEST: "+(S.requested?"SENT":"NONE")+"\nRESPONSE: "+(S.granted?"GRANTED":S.withheld?"WITHHELD":S.requested?"STAND BY":"NONE")+"\nAUTHORITY: "+auth;
   if($("mainHmiText"))$("mainHmiText").setAttribute("value",main);
   if($("systemHmiText"))$("systemHmiText").setAttribute("value",systems);
   if($("occHmiText"))$("occHmiText").setAttribute("value",occ);
@@ -224,11 +189,11 @@ function updateCockpitHmi(){
 function refresh(){
 set("hydrogen",S.started?"SIMULATED READY":"STANDBY",S.started?"good":"pending");set("prop",S.started?"SIMULATED READY":"NOT READY",S.started?"good":"pending");
 set("lidar",S.checked?"SIMULATED AVAILABLE":"NOT CHECKED",S.checked?"good":"pending");set("comm",S.radio?"CONNECTED":"NOT ESTABLISHED",S.radio?"good":"pending");
-set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):(S.requested?"PENDING":"NOT REQUESTED"),S.granted?"good":"pending");
+set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):S.withheld?"WITHHELD":(S.requested?"PENDING":"NOT REQUESTED"),S.granted?"good":S.withheld?"fault":"pending");
 $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
-$("call").disabled=!S.checked||S.radio;$("request").disabled=!S.radio||S.requested;$("grant").disabled=!S.requested||S.granted;$("ack").disabled=!S.granted||S.acked;
-$("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=!S.radio||S.requested;$("occGrant").disabled=!S.requested||S.granted;$("ack2").disabled=!S.granted||S.acked;
-$("radioStatus").textContent=S.radio?"CONNECTED":"DISCONNECTED";$("occStatus").textContent=S.granted?"AUTHORITY GRANTED":S.requested?"REQUEST RECEIVED":"STANDING BY";
+$("call").disabled=!S.checked||S.radio;$("request").disabled=!S.radio||(S.requested&&!S.withheld&&!S.granted);$("grant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=!S.granted||S.acked;
+$("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=!S.radio||(S.requested&&!S.withheld&&!S.granted);$("occGrant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("occWithhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack2").disabled=!S.granted||S.acked;
+$("radioStatus").textContent=S.radio?"CONNECTED":"DISCONNECTED";$("occStatus").textContent=S.granted?"GRANTED — ACK REQUIRED":S.withheld?"WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":"STANDING BY";$("occMessage").textContent=S.granted?"Simulated movement authority granted. Driver acknowledgement is required.":S.withheld?"Request withheld in this scenario. Remain stopped; a new request may be submitted after review.":S.requested?"Request received. Stand by while the simulated OCC controller reviews the request.":"No movement request received. OCC standing by.";
 $("h2detail").textContent=S.started?"Start-up state: simulated ready":"Standby — simulated";$("h2detail").className=S.started?"good":"pending";$("fc").textContent=S.started?"Simulated ON":"Not started";$("fc").className=S.started?"good":"pending";
 $("driveReady").textContent=S.started?"Simulated ready":"Unavailable";$("driveReady").className=S.started?"good":"pending";$("guideReady").textContent=S.checked?"Simulated available":"Not checked";$("guideReady").className=S.checked?"good":"pending";
 $("brakeReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("brakeReady").className=S.checked?"good":"pending";$("steerReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("steerReady").className=S.checked?"good":"pending";
@@ -241,20 +206,21 @@ function inspect(){S.inspected=true;stage(2);log("Cabin inspection marked comple
 function startup(){S.started=true;stage(3);log("Illustrative hydrogen fuel-cell and propulsion start-up state set to READY. No real system sequence is modelled.","DRIVER");refresh()}
 function checks(){S.checked=true;stage(4);log("Illustrative HMI review: propulsion, guidance, steering and braking status marked available for this scenario.","DRIVER");refresh()}
 function radio(){S.radio=true;stage(5);log("ART-01 to OCC: radio check. Requesting communication confirmation.","DRIVER");log("ART-01, OCC: radio communication established for training.","OCC");refresh()}
-function request(){S.requested=true;stage(6);log("ART-01 to OCC: requesting simulated movement authority. Awaiting decision.","DRIVER");refresh()}
-function grant(){S.granted=true;stage(7);log("ART-01, OCC: simulated movement authority granted for this training scenario. Acknowledge the instruction.","OCC");refresh()}
+function request(){S.requested=true;S.granted=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
+function grant(){S.granted=true;S.withheld=false;stage(7);log("ART-01, OCC: simulated movement authority granted for this training scenario. Read back and acknowledge the instruction.","OCC");refresh()}
+function withhold(){S.granted=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Remain stopped. Review the instruction before making a new request.","OCC");refresh()}
 function ack(){S.acked=true;stage(8);log("OCC, ART-01: simulated instruction acknowledged.","DRIVER");refresh()}
 function steer(delta){if(!S.acked)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheel").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
 function accelerate(){if(!S.acked){log("Driving input inhibited: simulated authority has not been acknowledged.","SYSTEM");return}S.pedal="PRESSED";S.speed=Math.min(35,S.speed+1.5);S.moving=true;refresh()}
 function brake(){S.pedal="BRAKE";S.speed=Math.max(0,S.speed-4);if(S.speed===0)S.moving=false;refresh()}
 function release(){S.pedal="RELEASED";refresh()}
 function stop(){S.speed=0;S.moving=false;S.pedal="BRAKE";refresh();log("Training vehicle brought to a simulated stop.","DRIVER")}
-function reset(){Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheel").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheel").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
-$("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("ack").onclick=ack;
-$("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
+$("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
+$("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
 $("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("accelerate").onclick=accelerate;$("brake").onclick=brake;$("releasePedals").onclick=release;$("stopVehicle").onclick=stop;$("reset").onclick=reset;
-$("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);
+$("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
 $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
 $("fullBtn").onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert("Use the browser menu to enter full screen if needed.")}};
