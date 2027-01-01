@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.97
+# ART Driver Operational Simulator — Concept Prototype V2.98
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.97  
+**Current version:** Concept V2.98  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -773,3 +773,28 @@ V2.97 corrects a station-arrival condition in the SATO / ATC movement loop. The 
 The station-arrival detector now uses a **5 m conceptual docking capture window**. When the next selected station is within this window, the route position is snapped to the station reference and the existing station-arrival function is called. The established arrival sequence then stops the vehicle, sets DOCKED status, selects the platform-facing side and, in SATO mode, opens the simulated platform-side doors and starts the dwell timer. The opposite-side doors remain locked.
 
 The 5 m capture window is a software tolerance for this demonstrator, not a real ART stopping tolerance, platform alignment criterion or validated docking accuracy. Browser-level testing is still required to confirm station arrival, visible HMI updates, door-side indication and dwell countdown in the deployed site.
+
+
+## V2.98 — Visual fidelity and ART cockpit design baseline
+
+V2.98 begins a visual-fidelity workstream for the road environment and driver station.
+
+### Road environment
+- Retains the two-way, trackless ART corridor with one continuous white virtual guidance line centred in each ART directional lane.
+- Retains slim, low-profile NJB separators between the ART corridor and the public traffic lanes.
+- Provides public-road traffic on both outer sides of the ART corridor, with cars and motorcycles outside the NJB.
+- Refines the illustrative car and motorcycle geometry with additional body, glazing, wheel, lighting and material details.
+- Applies material roughness / metallic settings to improve the appearance of the road and barrier surfaces.
+
+### ART driver cockpit
+The design direction is to evolve the generic conceptual cabin into a more convincing ART-inspired driver station: integrated instrument fascia, recessed driver-facing HMI, realistic material finishes, coherent steering and pedal placement, and a clear forward windscreen view. Existing interaction IDs and simulator workflows are to be preserved during visual redesign.
+
+The current cockpit remains a conceptual design. It is not a measured reproduction of the actual SMSB ART cab. A photorealistic, vehicle-specific cockpit requires verified cab photographs or drawings, dimensions, equipment locations and approved human-factors information. Until those references are available, new cockpit geometry must be labelled ART-inspired and provisional.
+
+### Asset and realism roadmap
+The current V2.98 update is a procedural 3D geometry/material refinement, not a completed photorealistic asset replacement. A subsequent asset phase should introduce suitable licensed / original high-quality 3D models and PBR textures for road vehicles, NJB, road surfaces and cabin components. Asset loading must preserve browser performance and WebXR compatibility.
+
+### Verification
+Check the road from the driver viewpoint, both public traffic lanes, the slim NJB profile, ART guide-line centring, vehicle visibility and movement, cockpit sightlines, HMI readability, steering / pedal interactions and responsive desktop / tablet / VR rendering. GitHub source checks alone do not establish photorealistic quality or live runtime performance.
+
+The scene remains illustrative and must not be treated as an approved road cross-section, barrier specification, ART vehicle geometry, operational training device or safety-validated simulator.
