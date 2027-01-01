@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.0
+# ART Driver Operational Simulator — Design Baseline V2.1
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.0  
+**Simulator version:** Concept Prototype V2.1  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -217,3 +217,28 @@ The simulator must not be used for real vehicle operation, operational decision-
 - **V1.1:** Corrected the 3D cabin view and windscreen visibility.
 - **V1.2:** Added operations-panel and cockpit viewing modes.
 - **V2.0:** Introduced the conceptual steering/accelerator/brake arrangement, illustrative hydrogen/fuel-cell HMI, OCC request/grant/acknowledgement workflow and generic movement-supervision concept.
+
+
+## 14. V2.1 — Forward environment and sound design
+
+### 14.1 Forward road scene
+V2.1 extends the conceptual exterior environment ahead of the front windscreen. It includes:
+- A longer simulated road/guideway surface.
+- Visible road-edge markings and broken centre markings.
+- A conceptual junction with cross markings.
+- Illustrative roadside traffic-signal heads.
+- Simple roadside barriers, trees and low-rise buildings.
+- A distant "SIMULATED GUIDEWAY" marker.
+
+These objects are scenery for visualisation and are not a survey-accurate road, approved ART guideway, traffic-signal design, TSP arrangement or route representation.
+
+### 14.2 Sound design
+V2.1 adds a user-controlled SOUND ON/OFF function:
+- Low-level synthetic cabin ambience.
+- Short interface feedback tones.
+- Short radio-style tones when simulated OCC messages are logged.
+
+Audio uses browser-generated tones/oscillators; it is not recorded vehicle sound, a real hydrogen fuel-cell sound signature, actual radio audio or approved OCC voice protocol. The user must enable sound through a button because browser audio policies generally require a user gesture. Device/browser support and volume behaviour must be tested.
+
+### 14.3 Version history update
+- **V2.1:** Extended forward road/guideway scenery and added optional synthetic cabin ambience and interface/radio audio cues.
