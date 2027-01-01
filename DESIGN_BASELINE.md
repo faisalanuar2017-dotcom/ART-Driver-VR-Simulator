@@ -1831,3 +1831,24 @@ A successful source update or syntax check is not evidence of photorealistic qua
 ### 64.8 Assurance boundary
 
 This remains a conceptual research and learning prototype. The NJB geometry, road cross-section, public traffic models, ART model, driver-cab geometry, HMI layout, controls and all simulated behaviours are illustrative. They are not approved civil / vehicle designs, safety evidence, a certified driver-training simulator or an operational control system.
+
+
+## 65. V2.99 — Seated eye-level panoramic driver viewpoint
+
+### 65.1 Camera and sightlines
+- Driver camera identifier: `driverEyeCamera`.
+- Conceptual camera position: x=0, y=1.72 m, z=-0.38 m.
+- Initial forward pitch: -3 degrees; field of view: 78 degrees.
+- Preserve a forward sightline through the panoramic windscreen to the ART corridor and road ahead.
+- The left / front / right view controls remain available for deliberate side inspection.
+
+### 65.2 Side glazing
+- Replace the previous continuous opaque side-wall blocks with lower kick panels, upper cabin structure, slim vertical pillars and transparent, lightly tinted side glazing.
+- Provide side glazing on both the left and right sides so the driver can inspect adjacent road context while seated.
+- Retain the existing cabin footprint, dashboard, HMI, steering wheel, pedals and interaction IDs.
+- Check glass transparency, reflections, frame obstruction and outside-scene visibility in the deployed browser.
+
+### 65.3 Visual review and regression
+Review the driver-eye perspective with the HMI, cockpit controls, dashboard, forward road and both side views visible in the same seated context. Confirm that the dashboard does not unnecessarily obscure the forward corridor, that HMI text remains readable, and that side pillars do not create excessive blind areas. Check the left / front / right camera controls, driving interaction, road-motion scenery and HUD behaviour after the change.
+
+The 1.72 m camera height and 78-degree field of view are provisional visual settings only. They are not measured ART cab dimensions or validated ergonomic / human-factors values. This update does not establish photorealism or actual vehicle fidelity.
