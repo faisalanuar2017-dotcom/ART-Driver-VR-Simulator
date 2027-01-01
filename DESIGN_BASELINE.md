@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.5
+# ART Driver Operational Simulator — Design Baseline V2.6
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.5  
+**Simulator version:** Concept Prototype V2.6  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -374,3 +374,50 @@ The HTML source and DOM element references were checked after the V2.5 update. T
 
 ### 18.5 Version history update
 - **V2.5:** Reduced and lowered HMI displays, removed the generic monospace font setting, improved road contrast and adjusted the driver camera pitch to improve the forward sightline.
+
+
+## 19. V2.6 — Integrated dashboard and graphical HMI
+
+### 19.1 Dashboard design
+V2.6 replaces the detached-looking display arrangement with a continuous conceptual wraparound fascia and a more coherent central instrument area. The HMI modules are positioned as integrated dashboard instruments rather than separate monitor panels.
+
+### 19.2 Central driver display
+The central display provides:
+- Simulated speed in km/h.
+- Hydrogen / fuel-cell state.
+- Propulsion readiness.
+- Guidance availability.
+- Graphical status lamps for selected system groups.
+
+### 19.3 Left system display
+The left display presents concise status for:
+- Hydrogen / fuel cell.
+- Propulsion.
+- Guidance.
+- Steering.
+- Braking.
+
+### 19.4 Right OCC display
+The right display presents:
+- Radio-link status.
+- Movement request status.
+- Simulated OCC response.
+- Movement-authority state.
+
+### 19.5 Dynamic HMI linkage
+Display text and indicator-lamp colours are updated from the local JavaScript scenario state. The HMI is not connected to a real vehicle network or diagnostic source. A green indication means only that the relevant illustrative state has been set by the prototype workflow.
+
+### 19.6 Existing interaction retained
+V2.6 retains:
+- Steering-wheel left/right grip interactions.
+- Simplified accelerator and brake controls.
+- Driver reporting, cabin inspection, simulated start-up and system review.
+- Simulated OCC radio link, request receipt, grant/withhold decision and driver acknowledgement.
+- Optional synthetic cabin ambience and interface/radio tones.
+- Roadside visual environment through the windscreen.
+
+### 19.7 Verification boundary
+The source includes the new dashboard geometry, HMI text elements, indicator lamps and state-update logic. The visual layout and text legibility require confirmation on the HONOR Pad 9 and, later, Meta Quest 3. No actual cab dimensions, display ergonomics, control positions or ART subsystem data have been validated.
+
+### 19.8 Version history update
+- **V2.6:** Replaced the monitor-like layout with a continuous conceptual dashboard, added a central speed/status display, left subsystem display, right OCC display, and state-linked indicator lamps.
