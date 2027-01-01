@@ -214,9 +214,9 @@ function updateCockpitHmi(){
   const guide=S.checked?"AVAILABLE*":"NOT CHECKED";
   const radio=S.radio?"CONNECTED":"DISCONNECTED";
   const auth=S.acked?"ACKNOWLEDGED":S.granted?"GRANTED":S.requested?"PENDING":"NONE";
-  const main="ART-01  |  VEHICLE HMI\\nH2 / FUEL CELL  "+h2+"\\nPROPULSION      "+prop+"\\nLiDAR / GUIDE   "+guide+"\\nOCC LINK        "+radio+"\\nMOVEMENT AUTH   "+auth;
-  const systems="SYSTEMS\\nH2: "+h2+"\\nFUEL CELL: "+fuel+"\\nPROP: "+prop+"\\nGUIDE: "+guide;
-  const occ="OCC RADIO\\nLINK: "+radio+"\\nREQUEST: "+(S.requested?"SENT":"NONE")+"\\nAUTH: "+auth;
+  const main="ART-01  |  VEHICLE HMI\nH2 / FUEL CELL  "+h2+"\nPROPULSION      "+prop+"\nLiDAR / GUIDE   "+guide+"\nOCC LINK        "+radio+"\nMOVEMENT AUTH   "+auth;
+  const systems="SYSTEMS\nH2: "+h2+"\nFUEL CELL: "+fuel+"\nPROP: "+prop+"\nGUIDE: "+guide;
+  const occ="OCC RADIO\nLINK: "+radio+"\nREQUEST: "+(S.requested?"SENT":"NONE")+"\nAUTH: "+auth;
   if($("mainHmiText"))$("mainHmiText").setAttribute("value",main);
   if($("systemHmiText"))$("systemHmiText").setAttribute("value",systems);
   if($("occHmiText"))$("occHmiText").setAttribute("value",occ);
