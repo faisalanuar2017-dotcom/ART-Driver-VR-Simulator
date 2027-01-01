@@ -1,6 +1,6 @@
 # ART Driver Operational Simulator — Project Documentation
 
-**Baseline:** Concept V2.72  
+**Baseline:** Concept V2.73  
 **Repository:** `faisalanuar2017-dotcom/ART-Driver-VR-Simulator`  
 **Deployment:** GitHub Pages  
 **Scenario:** ART-001  
@@ -87,10 +87,15 @@ If many unrelated controls are unresponsive at the same time, investigate a page
 - Review the browser Console after deployment.
 - Keep README and design baseline aligned with the version in `index.html`.
 
-## 8. V2.72 change note
+## 8. V2.73 change note
 
-V2.72 corrects the malformed JavaScript expression in the driver station-side readout by using `textContent` rather than an HTML string containing unescaped quotation marks. The V2.71 correction to malformed escaped line breaks in the EB recovery update is retained. These corrections address identified source-level blockers, but do not constitute end-to-end browser testing. Live control interaction must still be verified after deployment.
+V2.73 corrects the malformed JavaScript expression in the driver station-side readout by using `textContent` rather than an HTML string containing unescaped quotation marks. The V2.71 correction to malformed escaped line breaks in the EB recovery update is retained. These corrections address identified source-level blockers, but do not constitute end-to-end browser testing. Live control interaction must still be verified after deployment.
 
 ## 9. Safety and validation boundary
 
 All vehicle dynamics, speed limits, station approach behaviour, CBTC modes, movement authority, OCC actions, emergency-brake recovery, platform-side assignments and door logic are illustrative. They must not be treated as approved KUTS operating requirements or used to train or assess operational drivers without formal engineering validation, hazard analysis, stakeholder approval and controlled verification against authoritative project documents.
+
+
+## V2.73 correction note
+
+A missing `setCockpitHudMinimised(minimised)` function declaration left its body orphaned and caused a script parse failure. The declaration has been restored. The complete inline JavaScript passes syntax parsing. This does not replace browser testing of all controls.
