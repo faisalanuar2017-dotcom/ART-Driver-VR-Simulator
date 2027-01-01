@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.17</title>
+<title>ART Driver Operational Simulator — Concept V3.18</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -831,6 +831,9 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-box position="-.72 1.05 4.30" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box>
   <a-box position=".72 1.05 4.30" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box>
   <a-box position="-.72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
+  <!-- LHS platform-side passenger door: visual-only sliding panel, opened only while ART-02 is stopped -->
+  <a-box id="art02PlatformDoor" position="-1.19 1.55 .32" width=".055" height="1.35" depth="1.15" color="#173b4a" material="metalness:.22;roughness:.38"></a-box>
+  <a-box position="-1.205 1.55 .32" width=".035" height="1.48" depth="1.28" color="#7fc4d5" material="transparent:true;opacity:.28"></a-box>
   <a-box position=".72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
   <a-text value="ART-02" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".55 .55 .55"></a-text>
 </a-entity>
@@ -1480,7 +1483,7 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","opposingArt02","publicCarLeft","publicMotorcycleLeft","publicCarRight","publicMotorcycleRight","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","publicCarLeft","publicMotorcycleLeft","publicCarRight","publicMotorcycleRight","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
 const initialRouteObjects={};
 roadMotionIds.forEach(id=>{const el=$(id);if(el&&el.object3D){const p=el.object3D.position;initialRouteObjects[id]={x:p.x,y:p.y,z:p.z,visible:el.object3D.visible};}});
 function resetRouteScene(){roadMotionIds.forEach(id=>{const el=$(id),p=initialRouteObjects[id];if(el&&el.object3D&&p){el.object3D.position.set(p.x,p.y,p.z);el.object3D.visible=p.visible;}});}
@@ -1580,7 +1583,7 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={travelDirection:"UP",cbtcLinkReady:false,positionConfirmed:false,commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,deadmanHeld:true,deadmanReleaseElapsedSec:0,deadmanReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
+const S={travelDirection:"UP",cbtcLinkReady:false,positionConfirmed:false,commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,deadmanHeld:true,deadmanReleaseElapsedSec:0,deadmanReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,art02AtPlatform:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
 const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
@@ -1727,6 +1730,7 @@ function setStationDwellSetting(){
  S.stationDwellSettingSec=selected;log("Passenger dwell set to "+formatDwellTime(selected)+" for the next station stop.","DRIVER");refresh();
 }
 function arriveAtStation(station){
+ S.art02AtPlatform=false;
  S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.stationArrived=true;S.stationDocked=true;S.stationPlatformSide=getStationPlatformSide(station);S.stationDoorsOpen=S.cbtcMode==="SATO";S.doorMotion=S.stationDoorsOpen?"OPEN":"CLOSED";S.passengersDisembarked=false;S.stationDwellStartMs=S.stationDoorsOpen?Date.now():0;S.stationDwellCompletionAnnounced=false;
  S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");
  if(S.cbtcMode==="SATO")log("SATO / ATC: "+S.stationPlatformSide+" platform-side passenger doors opened automatically on docking at "+station.name+". "+(getStationPlatformType(station)==="CENTRAL_ISLAND"?"Central-island platform arrangement. ":"")+"Opposite-side doors remain locked. Passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" started.","SYSTEM");else log("Passenger doors remain closed. "+S.stationPlatformSide+" is the configured platform side at "+station.name+"; opposite-side doors remain locked. Select OPEN DOORS to start dwell.","SYSTEM");
@@ -1904,12 +1908,32 @@ function roadMotionFrame(now){
     if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
     if(S.speed<0.05){S.speed=0;S.moving=false;}
   }
-  // Independent opposing-direction ART-02 visual traffic. It moves towards ART-01 while a route is active; this is scenery only, not a traffic-control or headway model.
-  if(S.started&&S.routeSet&&dt>0){
-    const opposing=$("opposingArt02");
-    if(opposing&&opposing.object3D){
-      opposing.object3D.position.z+=(45*dt/3600)*ROUTE_VISUAL_METRES_PER_KM;
-      if(opposing.object3D.position.z>18)opposing.object3D.position.z=-150;
+  // ART-02 visual stop-and-dwell scenario. It remains on the DOWN virtual lane,
+  // stops clear of the ART-01 cab at a platform, and never passes through the cockpit.
+  const opposing=$("opposingArt02");
+  if(opposing&&opposing.object3D){
+    const art02Door=$("art02PlatformDoor");
+    if(S.stationDocked){
+      if(!S.art02AtPlatform){
+        opposing.object3D.position.set(2.15,0,-28);
+        S.art02AtPlatform=true;
+      }
+      opposing.object3D.visible=true;
+      if(art02Door)art02Door.setAttribute("position","-1.19 1.55 0");
+    }else{
+      if(S.art02AtPlatform){
+        S.art02AtPlatform=false;
+        if(art02Door)art02Door.setAttribute("position","-1.19 1.55 0.32");
+      }
+      if(S.started&&S.routeSet&&dt>0){
+        opposing.object3D.position.z+=(45*dt/3600)*ROUTE_VISUAL_METRES_PER_KM;
+        if(opposing.object3D.position.z>-18){
+          opposing.object3D.visible=false;
+          opposing.object3D.position.z=-150;
+        }else{
+          opposing.object3D.visible=true;
+        }
+      }
     }
   }
   if(S.moving&&S.speed>.05&&dt>0){
