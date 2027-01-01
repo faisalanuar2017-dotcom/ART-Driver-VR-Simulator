@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.19
+# ART Driver Operational Simulator — Design Baseline V2.20
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.19  
+**Simulator version:** Concept Prototype V2.20  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -996,3 +996,37 @@ The implementation has not been live-tested on the user's HONOR Pad 9. Speech re
 
 ### 32.9 Version history update
 - **V2.19:** Added a larger live central HMI speed readout and progress bar, a matching Vehicle HMI speed tile, browser-based push-to-talk speech capture with typed fallback, quick radio phrase shortcuts, driver-to-OCC message transmission, and controlled voice playback of OCC responses.
+
+
+## 33. V2.20 — HMI speed-number legibility improvement
+
+### 33.1 Design review input
+The user review found that the speed number on the central 3D HMI was too small for comfortable reading from the simulated driver position.
+
+### 33.2 Central 3D HMI
+V2.20 makes the speed value the primary numerical element within the circular speed-ring:
+- Text scale increased from 0.58 to 0.96.
+- Numeric text repositioned from the left-offset location to the centre of the speed ring.
+- Text width increased to 0.66 model units.
+- Digital value remains updated from the simulator's `S.speed` state.
+- The km/h label is enlarged to 0.25 scale and centred directly beneath the numeric value.
+- The horizontal speed bar is widened and moved beneath the ring / unit so the three elements form one coherent speed-indication group.
+- The fill animation is recalibrated to the new track width and left-edge origin.
+
+### 33.3 2D Vehicle HMI
+The speed readout in the operations Vehicle HMI panel is increased to 23 px, bold, and given a slightly taller progress bar. It continues to display the same `S.speed` value used by the cockpit HMI and road-motion loop.
+
+### 33.4 Retained functions
+V2.20 retains:
+- Speed-driven road scenery motion.
+- Simulated accelerator and brake response.
+- Movement-authority grant and acknowledgement gate.
+- Driver radio push-to-talk and typed fallback.
+- OCC speech playback.
+- Existing HMI system-status, hydrogen / fuel-cell, propulsion, guidance and authority indications.
+
+### 33.5 Verification boundary
+Source checks confirm JavaScript syntax, no duplicate HTML IDs, all JavaScript DOM references present, and preserved speed-state bindings, road-motion loop and radio functions. The larger speed indication must still be viewed on the HONOR Pad 9 and assessed from the actual driver perspective. The visual scale is a prototype value, not a human-factors compliance claim.
+
+### 33.6 Version history update
+- **V2.20:** Enlarged and centred the central HMI speed number, enlarged the km/h label, recalibrated the progress bar and increased the 2D Vehicle HMI speed readout.
