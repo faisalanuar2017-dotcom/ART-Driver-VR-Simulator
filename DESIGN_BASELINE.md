@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.18
+# ART Driver Operational Simulator — Design Baseline V2.19
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.18  
+**Simulator version:** Concept Prototype V2.19  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -937,3 +937,62 @@ Live testing on the HONOR Pad 9 is still required. No real ART vehicle, OCC or m
 
 ### 31.7 Version history update
 - **V2.18:** Added a gated 15 km/h motion test, visible movement status, larger speed steps, more frequent centre-line dashes and explicit moving-state control in the road-motion loop.
+
+
+## 32. V2.19 — Live HMI speed indication and radio voice controls
+
+### 32.1 Design objective
+V2.19 adds more direct driver feedback by presenting the current simulated speed in the central 3D HMI and the 2D Vehicle HMI page. It also introduces a user-controlled simulated radio speaking function.
+
+### 32.2 Central HMI speed indicator
+The central driver display retains the circular speed-ring graphic and digital numeric value. V2.19:
+- Enlarges the digital speed readout.
+- Adds a horizontal speed bar underneath the numeric / unit area.
+- Scales the bar against a visualisation range of 0 to 35 km/h.
+- Changes the ring and bar colour to amber near the upper portion of the illustrative range.
+- Updates the number and bar from the same `S.speed` variable used by the simulated road-motion loop.
+
+The speed display represents only the prototype's software state. It is not sourced from a vehicle speed sensor or any real train / ART control network.
+
+### 32.3 Vehicle HMI panel speed display
+The 2D Vehicle HMI operations panel includes a matching numerical speed readout and progress bar. This enables the trainer / trainee to cross-check the value shown in the 3D cockpit display.
+
+### 32.4 Driver push-to-talk
+The OCC RADIO panel includes a push-to-talk function:
+- Uses the browser SpeechRecognition or webkitSpeechRecognition interface when available.
+- Starts speech capture only after the user selects PUSH TO TALK.
+- Presents the captured transcript in the radio message field for review before transmission.
+- Provides a typed-message alternative if speech recognition is not supported or microphone permission is denied.
+- Displays microphone and voice-channel status.
+
+Speech input availability depends on the browser, secure HTTPS context, device microphone, network requirements of the browser speech service and the user's permission settings.
+
+### 32.5 Driver-to-OCC message transmission
+The driver can:
+- Enter or dictate a message.
+- Select TRANSMIT TO OCC.
+- Review the message in the event log.
+- Use generic training phrase shortcuts for radio check and movement-authority request.
+
+A message requesting movement authority sets the scenario to request submitted and produces a simulated OCC stand-by response. It does not grant authority automatically.
+
+A phrase containing acknowledgement terminology does not set the driver's acknowledged state. The separate ACKNOWLEDGE INSTRUCTION control remains the explicit action for the training workflow.
+
+### 32.6 OCC voice response
+A SPEAK OCC REPLY control uses browser speech synthesis to read the latest scripted OCC response. The user activates playback explicitly. If speech synthesis is unavailable, the textual OCC response remains visible in the panel and event log.
+
+### 32.7 Retained workflow and movement behaviour
+V2.19 retains:
+- Driver reporting, cabin inspection, simulated start-up and system status review.
+- Radio connection, request, separate OCC grant / withhold and driver acknowledgement.
+- Simulated accelerator / brake pedal response and speed updates.
+- Road-motion animation driven by simulated speed.
+- Steering and cockpit / operations panel controls.
+
+### 32.8 Verification boundary
+Source validation confirms JavaScript syntax, unique element IDs, all referenced DOM IDs, speed display update references, radio control event bindings, speech-recognition fallback, speech-synthesis playback, and retention of the movement-authority gate and road-motion loop.
+
+The implementation has not been live-tested on the user's HONOR Pad 9. Speech recognition and synthesis depend on browser support, permissions and device configuration. Voice phrases are generic training examples and are not approved operational phraseology.
+
+### 32.9 Version history update
+- **V2.19:** Added a larger live central HMI speed readout and progress bar, a matching Vehicle HMI speed tile, browser-based push-to-talk speech capture with typed fallback, quick radio phrase shortcuts, driver-to-OCC message transmission, and controlled voice playback of OCC responses.
