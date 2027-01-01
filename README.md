@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.34
+# ART Driver Operational Simulator — Concept Prototype V2.36
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.34  
+**Current version:** Concept V2.36  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -510,3 +510,19 @@ V2.34 introduces a cockpit-mode dashboard overlay based on the approved visual r
 - The overlay appears in Cockpit View and is hidden in Operations View; the underlying A-Frame cabin, driving controls, H2/trip display, and scenario logic are retained.
 
 This is a browser-based interface overlay for the training demonstrator. It does not connect to a live ART vehicle or OCC system. Final placement and responsive fit should be checked on the HONOR Pad 9 and Meta Quest 3.
+
+
+## V2.35–V2.36 — Concept CBTC train-control layer
+
+The cockpit dashboard now includes a conceptual CBTC train-control panel alongside the separate OCC movement-authorisation workflow.
+
+- CBTC data-link status: shown as simulated/not-ready until the system-check activity is completed.
+- Train position: shown as a simulated trip-reference distance, using the existing cumulative trip kilometre counter. It is not an absolute track location.
+- Movement authority: shown as not issued, awaiting OCC approval, issued / acknowledgement required, acknowledged, or withheld.
+- ATP supervision: shown as standby, armed pending driver acknowledgement, or active with the prototype's 35 km/h demonstration cap.
+- Control mode: shown as a GOA2 driver-present / supervised concept for this demonstrator.
+- OCC radio remains a separate voice-communication channel; it is not the CBTC data link.
+- The simulated OCC approval leads to a simplified CBTC MA indication. Driver acknowledgement is still a separate action, and the accelerator remains inhibited until the simulated CBTC system check, OCC approval, MA issue and acknowledgement are complete.
+- The CBTC panel, Overview tiles and Vehicle HMI statuses use the same scenario state. The train-position readout follows the trip-distance counter while moving.
+
+**Architecture caveat:** This is a conceptual CBTC training layer requested for simulator experimentation. It is not confirmation that the actual ART/KUTS vehicle uses CBTC. LiDAR guidance remains a separate function in the model. Real route setting, interlocking, train separation, radio/data communications, train localisation and safety-certified ATP/ATO functions are not implemented. The 35 km/h cap is a prototype value, not an approved ART speed limit.
