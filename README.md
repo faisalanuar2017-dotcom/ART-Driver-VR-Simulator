@@ -568,3 +568,18 @@ V2.39 adds a generated, speed-responsive propulsion / rolling sound to the exist
 - Existing radio tones, cockpit ambience and CBTC / OCC workflow are retained.
 
 The sound is synthesised for training feedback. It is not a recording, acoustic measurement or verified sound profile of an actual ART vehicle.
+
+
+## V2.40 — 80 km/h maximum, 30 / 60 km/h zones and ATP intervention workflow
+
+V2.40 expands the illustrative route speed envelope to a maximum of **80 km/h** and introduces two distance-referenced speed-restriction areas:
+
+- **Restricted Area A:** trip reference 0.150 km to 0.300 km, maximum 30 km/h.
+- **Restricted Area B:** trip reference 0.450 km to 0.600 km, maximum 60 km/h.
+- **Other route sections:** maximum 80 km/h.
+
+When SATO or RM is selected in this concept simulator, crossing into a restricted area above its displayed limit triggers a simplified ATP intervention. The simulated vehicle automatically stops at the zone boundary, cancels the prior request / OCC grant / MA / driver acknowledgement and latches the ATP event. The driver must use **RESET CBTC MODE**, select and register a mode again, submit a fresh movement-authority request, obtain an explicit simulated OCC grant, and separately acknowledge the new authority before the accelerator is enabled.
+
+The OCC radio link remains available after the stop. The OCC panel reports the intervention and explains the reset / re-authorisation sequence. Selecting **ATP-CutOut** disables this demonstrator's automatic ATP intervention, consistent with the existing display that ATP is not active in that mode.
+
+**Training-only boundary:** the route distances, 30 / 60 / 80 km/h values, automatic stop, mode reset and OCC exchange are software demonstration parameters. They are not approved ART speed restrictions, a validated ATP braking curve, a safety-certified ATP function, a real route map or a live OCC / CBTC interface. The simplified stop is immediate; no physical braking distance, jerk, adhesion, gradient, train dynamics or safety response timing is represented. Confirm actual ART operating limits, ATP architecture and reset / authority procedures from approved project documentation before using this concept for operational instruction.
