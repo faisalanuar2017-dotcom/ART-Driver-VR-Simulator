@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.0</title>
+<title>ART Driver Operational Simulator — Concept V2.1</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -33,11 +33,11 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </style>
 </head>
 <body>
-<div id="viewbar"><button id="cockpitBtn">COCKPIT VIEW</button><button id="fullBtn">FULL SCREEN</button></div>
+<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="fullBtn">FULL SCREEN</button></div>
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.0 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.1 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -110,16 +110,101 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box position="-.42 .32 -.85" width=".38" height=".12" depth=".48" color="#384c57"></a-box><a-box position=".42 .32 -.85" width=".38" height=".12" depth=".48" color="#384c57"></a-box>
 <a-box class="clickable" id="brake3d" position="-.42 .42 -.85" width=".30" height=".07" depth=".30" color="#b74b4b"></a-box><a-box class="clickable" id="accelerator3d" position=".42 .42 -.85" width=".30" height=".07" depth=".30" color="#27966f"></a-box>
 <a-text value="BRAKE" position="-.66 .55 -1.08" width=".7" color="#fff"></a-text><a-text value="ACCEL" position=".2 .55 -1.08" width=".7" color="#fff"></a-text><a-text value="SIMULATED ART DRIVER CABIN · V2.0" position="0 3.04 -3.82" align="center" width="4.6" color="#fff"></a-text>
+<a-entity id="roadEnvironment">
+  <!-- Extended conceptual dedicated-road scene visible through the front windscreen -->
+  <a-plane rotation="-90 0 0" position="0 -.005 -45" width="7.2" height="80" color="#343f45"></a-plane>
+  <a-box position="-3.35 .035 -45" width=".13" height=".07" depth="80" color="#e8e5d6"></a-box>
+  <a-box position="3.35 .035 -45" width=".13" height=".07" depth="80" color="#e8e5d6"></a-box>
+  <a-box position="0 .035 -10" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <a-box position="0 .035 -16" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <a-box position="0 .035 -22" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <a-box position="0 .035 -34" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <a-box position="0 .035 -40" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <a-box position="0 .035 -46" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <a-box position="0 .035 -58" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <a-box position="0 .035 -64" width=".10" height=".035" depth="2.2" color="#d8d6c8"></a-box>
+  <!-- Illustrative cross-road / junction ahead -->
+  <a-box position="0 .025 -29" width="16" height=".045" depth="3.8" color="#424b50"></a-box>
+  <a-box position="-2.7 .055 -29" width=".16" height=".025" depth="3.4" color="#f2f0e6"></a-box>
+  <a-box position="-1.8 .055 -29" width=".16" height=".025" depth="3.4" color="#f2f0e6"></a-box>
+  <a-box position="-.9 .055 -29" width=".16" height=".025" depth="3.4" color="#f2f0e6"></a-box>
+  <a-box position="0 .055 -29" width=".16" height=".025" depth="3.4" color="#f2f0e6"></a-box>
+  <a-box position=".9 .055 -29" width=".16" height=".025" depth="3.4" color="#f2f0e6"></a-box>
+  <a-box position="1.8 .055 -29" width=".16" height=".025" depth="3.4" color="#f2f0e6"></a-box>
+  <a-box position="2.7 .055 -29" width=".16" height=".025" depth="3.4" color="#f2f0e6"></a-box>
+  <!-- Traffic signal heads, illustrative only -->
+  <a-cylinder position="-4.6 2.15 -28.5" radius=".07" height="3.7" color="#59656a"></a-cylinder>
+  <a-box position="-4.6 3.45 -28.5" width=".42" height=".82" depth=".28" color="#202a30"></a-box>
+  <a-sphere position="-4.6 3.69 -28.32" radius=".085" color="#a53d3d"></a-sphere>
+  <a-sphere position="-4.6 3.46 -28.32" radius=".085" color="#b58b34"></a-sphere>
+  <a-sphere position="-4.6 3.23 -28.32" radius=".085" color="#348d59"></a-sphere>
+  <a-cylinder position="4.6 2.15 -28.5" radius=".07" height="3.7" color="#59656a"></a-cylinder>
+  <a-box position="4.6 3.45 -28.5" width=".42" height=".82" depth=".28" color="#202a30"></a-box>
+  <a-sphere position="4.6 3.69 -28.32" radius=".085" color="#a53d3d"></a-sphere>
+  <a-sphere position="4.6 3.46 -28.32" radius=".085" color="#b58b34"></a-sphere>
+  <a-sphere position="4.6 3.23 -28.32" radius=".085" color="#348d59"></a-sphere>
+  <!-- Roadside barriers -->
+  <a-box position="-4.1 .48 -18" width=".16" height=".9" depth="28" color="#667b83"></a-box>
+  <a-box position="4.1 .48 -18" width=".16" height=".9" depth="28" color="#667b83"></a-box>
+  <!-- Simple roadside trees -->
+  <a-cylinder position="-6 .9 -14" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="-6 2.1 -14" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <a-cylinder position="6 .9 -14" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="6 2.1 -14" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <a-cylinder position="-6 .9 -24" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="-6 2.1 -24" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <a-cylinder position="6 .9 -24" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="6 2.1 -24" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <a-cylinder position="-6 .9 -38" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="-6 2.1 -38" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <a-cylinder position="6 .9 -38" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="6 2.1 -38" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <a-cylinder position="-6 .9 -52" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="-6 2.1 -52" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <a-cylinder position="6 .9 -52" radius=".16" height="1.8" color="#66503a"></a-cylinder><a-cone position="6 2.1 -52" radius-bottom=".85" radius-top=".08" height="2.3" color="#397451"></a-cone>
+  <!-- Conceptual low-rise roadside buildings -->
+  <a-box position="-9 2.2 -32" width="3.5" height="4.4" depth="5" color="#87989a"></a-box>
+  <a-box position="9 2.7 -38" width="4.2" height="5.4" depth="5.8" color="#9b9a88"></a-box>
+  <a-box position="-10 1.8 -48" width="4.4" height="3.6" depth="5.5" color="#728b8b"></a-box>
+  <a-box position="10 2 -53" width="4.2" height="4" depth="5.2" color="#7f9292"></a-box>
+  <a-text value="SIMULATED GUIDEWAY" position="0 4.5 -65" align="center" width="8" color="#ffffff"></a-text>
+</a-entity>
 <a-entity><a-camera position="0 1.62 .25" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="false" raycaster="objects:.clickable"></a-cursor></a-camera></a-entity>
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity><a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
 <script>
 const $=id=>document.getElementById(id);
+let audioContext=null, ambientGain=null, soundEnabled=false;
+function makeAudio(){
+  if(audioContext) return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return;
+  audioContext=new AC();
+  ambientGain=audioContext.createGain();
+  ambientGain.gain.value=0;
+  ambientGain.connect(audioContext.destination);
+  const filter=audioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=260;
+  filter.connect(ambientGain);
+  [52,104].forEach((hz,i)=>{const o=audioContext.createOscillator();const g=audioContext.createGain();o.type="sine";o.frequency.value=hz;g.gain.value=i===0?.028:.012;o.connect(g);g.connect(filter);o.start()});
+}
+function tone(freq=780,duration=.09,peak=.035){
+  if(!soundEnabled||!audioContext)return;
+  const o=audioContext.createOscillator(),g=audioContext.createGain();
+  o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.0001,audioContext.currentTime);
+  g.gain.linearRampToValueAtTime(peak,audioContext.currentTime+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+duration);
+  o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration+.02);
+}
+function radioBeep(){tone(980,.075,.045);setTimeout(()=>tone(730,.095,.04),105)}
+async function toggleSound(){
+  makeAudio();if(!audioContext){$("soundBtn").textContent="AUDIO NOT SUPPORTED";return}
+  try{await audioContext.resume()}catch(e){}
+  soundEnabled=!soundEnabled;
+  if(ambientGain)ambientGain.gain.setTargetAtTime(soundEnabled?.45:0,audioContext.currentTime,.18);
+  $("soundBtn").textContent=soundEnabled?"SOUND ON":"SOUND OFF";
+  $("soundBtn").classList.toggle("active",soundEnabled);
+  if(soundEnabled){radioBeep();log("Audio enabled: low cabin ambience and interface/radio tones are active.","SYSTEM")}
+  else log("Audio muted.","SYSTEM");
+}
+
 const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false};
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Establish radio communication with OCC.","Radio link established. Submit a movement request.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
-function log(t,who="SYSTEM"){let d=document.createElement("div");d.className="line";d.textContent=who+": "+t;$("radioLog").prepend(d)}
+function log(t,who="SYSTEM"){let d=document.createElement("div");d.className="line";d.textContent=who+": "+t;$("radioLog").prepend(d);if(who==="OCC")radioBeep();else if(who==="DRIVER")tone(820,.055,.025)}
 function set(id,t,cls="pending"){$(id).textContent=t;$(id).className=cls}
 function refresh(){
 set("hydrogen",S.started?"SIMULATED READY":"STANDBY",S.started?"good":"pending");set("prop",S.started?"SIMULATED READY":"NOT READY",S.started?"good":"pending");
@@ -150,7 +235,7 @@ function release(){S.pedal="RELEASED";refresh()}
 function stop(){S.speed=0;S.moving=false;S.pedal="BRAKE";refresh();log("Training vehicle brought to a simulated stop.","DRIVER")}
 function reset(){Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheel").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
-$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("ack").onclick=ack;
+$("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
 $("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("accelerate").onclick=accelerate;$("brake").onclick=brake;$("releasePedals").onclick=release;$("stopVehicle").onclick=stop;$("reset").onclick=reset;
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);
@@ -159,6 +244,8 @@ $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpit
 $("fullBtn").onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert("Use the browser menu to enter full screen if needed.")}};
 document.addEventListener("fullscreenchange",()=>{$("fullBtn").textContent=document.fullscreenElement?"EXIT FULL SCREEN":"FULL SCREEN"});
 stage(0);refresh();
+// Audio is intentionally activated only after the user taps SOUND ON.
+
 </script>
 </body>
 </html>
