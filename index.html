@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.15</title>
+<title>ART Driver Operational Simulator — Concept V3.16</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1365,8 +1365,16 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-box id="h2BarFill" position=".55 -.12 .12" width=".38" height=".018" depth=".014" scale="1 1 1" color="#43b99a"></a-box>
   <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
   <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
-  <a-text value="ODOMETER" position=".35 .105 .12" width="1.35" color="#dceaf0" scale=".38 .38 .38"></a-text>
-  <a-text id="tripDistanceText" value="TRIP KM 0.000" position=".35 -.055 .12" width="1.55" color="#ffffff" scale=".46 .46 .46"></a-text>
+  
+  
+</a-entity>
+
+<!-- V3.16 central odometer / trip readout, centred ahead of driver -->
+<a-entity id="odometerDisplayAssembly" position="0 1.20 -1.98" rotation="-45 0 0">
+  <a-box position="0 0 0" width=".92" height=".34" depth=".075" color="#172b35"></a-box>
+  <a-plane position="0 0 .043" width=".84" height=".27" color="#082f3d"></a-plane>
+  <a-text value="ODOMETER" position="0 .075 .06" width="1.35" align="center" color="#dceaf0" scale=".36 .36 .36"></a-text>
+  <a-text id="tripDistanceText" value="TRIP KM 0.000" position="0 -.055 .06" width="1.55" align="center" color="#ffffff" scale=".43 .43 .43"></a-text>
 </a-entity>
 
 <!-- RIGHT HMI: reclined and angled inward toward driver -->
