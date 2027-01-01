@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.40</title>
+<title>ART Driver Operational Simulator — Concept V2.41</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -141,7 +141,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.40 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.41 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -227,15 +227,15 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <p style="font-size:10px;color:#b8c9d3">OCC is a scripted training role. Authority is not granted automatically; the simulated OCC action is separate from the driver's request.</p>
 </div>
 <div id="drive" class="page">
-<div id="drivebox"><div class="metric"><strong id="speed">0</strong><span>km/h · SIMULATED</span></div><div class="metric"><strong id="steerAngle">0°</strong><span>STEERING INPUT</span></div><div class="metric"><strong id="pedalState">RELEASED</strong><span>ACCELERATOR</span></div></div>
+<div id="drivebox"><div class="metric"><strong id="speed">0</strong><span>km/h · SIMULATED (MAX 80)</span></div><div class="metric"><strong id="steerAngle">0°</strong><span>STEERING INPUT</span></div><div class="metric"><strong id="pedalState">RELEASED</strong><span>ACCELERATOR</span></div></div>
 <div class="tile"><b>TRIP DISTANCE</b><span id="tripDistance">0.000 km</span></div>
 <div class="tile"><b>ACTIVE SPEED RESTRICTION</b><span id="driveSpeedLimitStatus" class="good">OPEN SECTION — 80 km/h</span></div>
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Simulated route zones: Area A 0.150–0.300 km (30 km/h); Area B 0.450–0.600 km (60 km/h). Other sections: maximum 80 km/h.</p>
-<div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · PRESS</button><button id="brake" class="danger">BRAKE · PRESS</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
+<div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · HOLD TO ACCELERATE</button><button id="brake" class="danger">BRAKE · HOLD TO SLOW</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
 <div class="tile"><b>VEHICLE MOTION</b><span id="motionState" class="pending">STOPPED — WAITING FOR ACKNOWLEDGEMENT</span></div>
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
-<p style="font-size:10px;color:#b8c9d3">Pedal and steering inputs are simplified keyboard/mouse/controller training interactions. They do not model actual ART dynamics or approved driving technique.</p>
+<p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
 </div>
 <div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors the illustrative 30 / 60 km/h zones for SATO and RM; selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 80 km/h maximum and distance-based 30 / 60 km/h restriction zones are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
@@ -524,7 +524,7 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Training-only maximum; not an approved ART operating speed.
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
 const SPEED_RESTRICTION_ZONES=[
@@ -540,7 +540,7 @@ function atpEnforcementActive(){return !!S.cbtcMode&&S.cbtcMode!=="ATP-CutOut";}
 function triggerAtpIntervention(zone,positionKm=S.tripKm){
   if(S.atpTripLatched||!atpEnforcementActive())return;
   S.atpTripLatched=true;S.atpTripZone=zone.label;S.atpTripKm=positionKm;S.atpTripLimit=zone.limit;S.atpTripCount++;
-  S.speed=0;S.moving=false;S.pedal="ATP AUTOMATIC STOP";
+  S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.pedal="ATP AUTOMATIC STOP";
   S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
   stage(S.radio?5:4);
   log("ATP intervention: simulated speed exceeded "+zone.limit+" km/h at "+zone.label+". The training vehicle has automatically stopped at trip reference "+positionKm.toFixed(3)+" km. Movement authority and driver acknowledgement have been cancelled. Reset CBTC mode before requesting movement again.","SYSTEM");
@@ -660,6 +660,19 @@ function roadMotionFrame(now){
   if(!roadMotionLastFrame)roadMotionLastFrame=now;
   const dt=Math.min(.05,Math.max(0,(now-roadMotionLastFrame)/1000));
   roadMotionLastFrame=now;
+  if(dt>0&&(S.acceleratorHeld||S.brakeHeld)){
+    if(S.acceleratorHeld){
+      const activeZone=getSpeedZone();
+      S.speed=Math.min(ART_SIM_MAX_SPEED_KMH,S.speed+(8*dt));
+      if(atpEnforcementActive()&&S.speed>activeZone.limit){
+        triggerAtpIntervention(activeZone,S.tripKm);
+      }
+    }else if(S.brakeHeld){
+      S.speed=Math.max(0,S.speed-(14*dt));
+      if(S.speed<=0.05){S.speed=0;S.moving=false;}
+    }
+    if(!S.atpTripLatched){S.moving=S.speed>.05;refresh();}
+  }
   if(S.moving&&S.speed>.05&&dt>0){
     const previousKm=S.tripKm;
     const previousZoneLabel=getSpeedZone(previousKm).label;
@@ -914,8 +927,23 @@ function animatePedal(which){
 }
 
 function steer(delta){if(!S.acked||!S.maIssued||!S.cbtcMode)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
-function accelerate(){animatePedal("accelerator");if(S.atpTripLatched||!S.acked||!S.maIssued||!S.checked||!S.cbtcMode||!S.cbtcModeRegistered){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and simulated movement authority, then acknowledge it.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(ART_SIM_MAX_SPEED_KMH,S.speed+10);const activeZone=getSpeedZone();if(atpEnforcementActive()&&S.speed>activeZone.limit){triggerAtpIntervention(activeZone,S.tripKm);return;}S.moving=S.speed>0;log("Accelerator input registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Active training limit: "+activeZone.limit+" km/h ("+activeZone.label+"). Road-motion simulation active.","DRIVER");refresh()}
-function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-10);if(S.speed===0)S.moving=false;log("Brake input registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
+function canDriverMove(){return !S.atpTripLatched&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
+function setAcceleratorHeld(held){
+  if(!held){if(S.acceleratorHeld){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="RELEASED";refresh();}return;}
+  if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
+  if(S.acceleratorHeld)return;
+  S.brakeHeld=false;S.acceleratorHeld=true;S.pedal="ACCELERATOR HELD";
+  log("Accelerator held. Speed will increase progressively toward the active section limit, up to 80 km/h in an open section.","DRIVER");refresh();
+}
+function setBrakeHeld(held){
+  if(!held){if(S.brakeHeld){S.brakeHeld=false;if(S.pedal==="BRAKE HELD")S.pedal="RELEASED";refresh();}return;}
+  if(S.brakeHeld)return;
+  S.acceleratorHeld=false;S.brakeHeld=true;S.pedal="BRAKE HELD";
+  log("Brake held. Simulated speed will reduce progressively.","DRIVER");refresh();
+}
+function accelerate(){animatePedal("accelerator");if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and acknowledge the movement authority first.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(ART_SIM_MAX_SPEED_KMH,S.speed+10);const activeZone=getSpeedZone();if(atpEnforcementActive()&&S.speed>activeZone.limit){triggerAtpIntervention(activeZone,S.tripKm);return;}S.moving=S.speed>0;log("Accelerator tap registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Active training limit: "+activeZone.limit+" km/h ("+activeZone.label+").","DRIVER");refresh()}
+function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-10);if(S.speed===0)S.moving=false;log("Brake tap registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
+function releaseDriverInputs(){setAcceleratorHeld(false);setBrakeHeld(false);}
 function motionTest(){
   if(S.atpTripLatched||!S.acked||!S.maIssued||!S.checked||!S.cbtcMode||!S.cbtcModeRegistered){
     log("Motion test unavailable. Complete CBTC system check, obtain OCC approval and simulated movement authority, then acknowledge it.","SYSTEM");
@@ -929,8 +957,8 @@ function motionTest(){
   refresh();
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
-function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
@@ -939,7 +967,14 @@ $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclic
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
 $("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
 document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=()=>{$("radioDraft").value=button.dataset.radioPhrase;setVoiceStatus("PHRASE READY — SELECT TRANSMIT","good")});
-$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("resetCbtcMode").onclick=resetCbtcMode;$("accelerate").onclick=accelerate;$("brake").onclick=brake;$("releasePedals").onclick=release;$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
+$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("resetCbtcMode").onclick=resetCbtcMode;
+const acceleratorButton=$("accelerate"),brakeButton=$("brake");
+acceleratorButton.addEventListener("pointerdown",event=>{event.preventDefault();acceleratorButton.setPointerCapture?.(event.pointerId);setAcceleratorHeld(true)});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>acceleratorButton.addEventListener(type,()=>setAcceleratorHeld(false)));
+brakeButton.addEventListener("pointerdown",event=>{event.preventDefault();brakeButton.setPointerCapture?.(event.pointerId);setBrakeHeld(true)});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>brakeButton.addEventListener(type,()=>setBrakeHeld(false)));
+window.addEventListener("pointerup",releaseDriverInputs);window.addEventListener("blur",releaseDriverInputs);
+$("releasePedals").onclick=()=>{releaseDriverInputs();release()};$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
 $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
