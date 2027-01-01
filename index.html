@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.63</title>
+<title>ART Driver Operational Simulator — Concept V2.64</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -235,6 +235,7 @@ body.cockpit #cockpitRouteMap{display:block}
         <div class="door-side"><b>LEFT SIDE</b><span id="cockpitLeftDoorStatus" class="door-lamp">CLOSED</span></div>
         <div class="door-side"><b>RIGHT SIDE</b><span id="cockpitRightDoorStatus" class="door-lamp">CLOSED</span></div>
       </div>
+      <div id="cockpitDoorSideLabel" style="font-size:9px;text-align:center;color:#b8c9d3">PLATFORM SIDE: —</div>
       <div id="cockpitDoorGraphic" class="door-graphic"><div class="door-leaf left"></div><div class="door-leaf right"></div><div class="door-centre"></div></div>
       <div><div class="door-timer" id="cockpitDwellTimer">01:00</div><div id="cockpitDwellLabel" style="text-align:center;font-size:9px;color:#b8c9d3">DEFAULT DWELL · NOT AT STATION</div></div>
       <div>
@@ -1118,12 +1119,16 @@ const ART_SIM_ATC_STAGE_3_END_KM=1.000; // Provisional chainage boundary: 40 km/
 const ART_SIM_RM_SPEED_LIMIT_KMH=30; // Conservative restricted-manual training ceiling.
 const ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH=20; // Conservative degraded-mode training ceiling; ATP is unavailable.
 const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Provisional SATO target while approaching mapped TSP crossings.
-const ART_SIM_STATION_APPROACH_LIMIT_KMH=20; // Provisional low-speed station approach.
+const ART_SIM_STATION_APPROACH_LIMIT_KMH=30; // Provisional station approach target from 200 m; staged reductions apply closer to the platform.
 const TSP_APPROACH_DISTANCE_KM=0.150; // 150 m before each TSP crossing.
-const STATION_APPROACH_DISTANCE_KM=0.200; // Final 200 m before station docking.
+const STATION_APPROACH_DISTANCE_KM=0.200; // Station approach begins 200 m before the platform stopping point.
+const STATION_APPROACH_STAGE_2_KM=0.100; // 100 m: reduce to 20 km/h.
+const STATION_APPROACH_STAGE_3_KM=0.020; // 20 m: reduce to 15 km/h; then proportionally brake to zero at the stop point.
 const DEPOT_DEPARTURE_DISTANCE_KM=0.300; // Initial 300 m from Rembus Depot.
 const BUILT_UP_SPEED_ZONES=[{startKm:4.0,endKm:5.6,label:"BUILT-UP CORRIDOR"},{startKm:7.0,endKm:10.5,label:"BUILT-UP CORRIDOR"},{startKm:13.0,endKm:16.2,label:"BUILT-UP CORRIDOR"},{startKm:18.5,endKm:27.0,label:"BUILT-UP CORRIDOR"}]; // Provisional visual zoning; replace with verified route chainage.
 const STATION_DWELL_DEFAULT_SEC=60; // Default dwell; driver may select a different preset on Vehicle HMI.
+const STATION_PLATFORM_SIDE={"SM01":"LHS","SM02":"LHS","SM07":"LHS"}; // User-provided island-platform examples; other stations provisionally use RHS pending verification.
+function getStationPlatformSide(station){return STATION_PLATFORM_SIDE[station.code]||"RHS";}
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
 const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
 const ROUTE_START_KM=0.0;
@@ -1155,12 +1160,17 @@ function getSpeedZone(distanceKm=S.tripKm){
  return activeZones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
 }
 function getAtcTargetSpeed(distanceKm=S.tripKm){
- const current=getSpeedZone(distanceKm);
- // Predict mapped restrictions ahead so ATC reduces speed before the boundary,
- // preventing a normal speed-profile transition from becoming a false ATP trip.
- const lookAheadKm=0.250;
+ const current=getSpeedZone(distanceKm),lookAheadKm=0.250;
  const ahead=getSpeedZone(Math.min(ROUTE_END_KM,distanceKm+lookAheadKm));
- return Math.min(current.limit,ahead.limit);
+ let target=Math.min(current.limit,ahead.limit);
+ const nextStation=ART_STATIONS[S.stationIndex]||null;
+ if(S.routeSet&&!S.routeLegComplete&&nextStation&&S.stationIndex<=S.routeDestinationIndex){
+  const remainingKm=Math.max(0,nextStation.distanceKm-distanceKm);
+  if(remainingKm<=STATION_APPROACH_STAGE_3_KM)target=Math.min(target,15*(remainingKm/STATION_APPROACH_STAGE_3_KM));
+  else if(remainingKm<=STATION_APPROACH_STAGE_2_KM)target=Math.min(target,20);
+  else if(remainingKm<=STATION_APPROACH_DISTANCE_KM)target=Math.min(target,30);
+ }
+ return Math.max(0,target);
 }
 function routeStationLabel(index){return index<0?"REMBUS DEPOT":(ART_STATIONS[index]?ART_STATIONS[index].code+" "+ART_STATIONS[index].name:"UNKNOWN LOCATION");}
 function setHmiRoute(){
@@ -1212,24 +1222,24 @@ function setStationDwellSetting(){
  S.stationDwellSettingSec=selected;log("Passenger dwell set to "+formatDwellTime(selected)+" for the next station stop.","DRIVER");refresh();
 }
 function arriveAtStation(station){
- S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.stationArrived=true;S.stationDocked=true;S.stationDoorsOpen=S.cbtcMode==="SATO";S.doorMotion=S.stationDoorsOpen?"OPEN":"CLOSED";S.passengersDisembarked=false;S.stationDwellStartMs=S.stationDoorsOpen?Date.now():0;S.stationDwellCompletionAnnounced=false;
+ S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.stationArrived=true;S.stationDocked=true;S.stationPlatformSide=getStationPlatformSide(station);S.stationDoorsOpen=S.cbtcMode==="SATO";S.doorMotion=S.stationDoorsOpen?"OPEN":"CLOSED";S.passengersDisembarked=false;S.stationDwellStartMs=S.stationDoorsOpen?Date.now():0;S.stationDwellCompletionAnnounced=false;
  S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");
- if(S.cbtcMode==="SATO")log("SATO: passenger doors opened automatically on docking. Passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" started; driver CLOSE DOORS unlocks when the selected dwell is complete.","SYSTEM");else log("Passenger doors remain closed in this non-SATO mode. Select OPEN DOORS to start the selected dwell of "+formatDwellTime(S.stationDwellSettingSec)+".","SYSTEM");
+ if(S.cbtcMode==="SATO")log("SATO: "+S.stationPlatformSide+" platform-side passenger doors opened automatically on docking at "+station.name+". Opposite-side doors remain locked. Passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" started.","SYSTEM");else log("Passenger doors remain closed. "+S.stationPlatformSide+" is the configured platform side at "+station.name+"; opposite-side doors remain locked. Select OPEN DOORS to start dwell.","SYSTEM");
  log("OCC: station docking reported. Vehicle stopped; passenger exchange and driver door closure are required before the next movement request.","OCC");refresh();
 }
 function openStationDoors(){
   if(S.cbtcMode==="SATO"){log("SATO door opening is automatic on docking. The driver is required to select CLOSE DOORS manually after passenger exchange.","SYSTEM");refresh();return;}
   if(!S.stationDocked||!S.stationArrived||S.speed>0||S.stationDoorsOpen){log("Manual door opening is available only when the vehicle is docked and stationary.","SYSTEM");refresh();return;}
-  S.doorMotion="OPENING";S.stationDoorsOpen=true;S.doorMotion="OPEN";S.stationDwellStartMs=Date.now();S.stationDwellCompletionAnnounced=false;S.pedal="DOORS OPENING";refresh();log(S.currentStationName+": both-side passenger door opening animation initiated. Selected dwell "+formatDwellTime(S.stationDwellSettingSec)+" started.","DRIVER");setTimeout(()=>{if(S.stationDocked&&S.stationDoorsOpen){S.doorMotion="OPEN";S.pedal="DOORS OPEN";refresh();}},800);
+  S.doorMotion="OPENING";S.stationDoorsOpen=true;S.doorMotion="OPEN";S.stationDwellStartMs=Date.now();S.stationDwellCompletionAnnounced=false;S.pedal="DOORS OPENING";refresh();log(S.currentStationName+": "+S.stationPlatformSide+" platform-side passenger doors opening. Opposite-side doors remain locked. Selected dwell "+formatDwellTime(S.stationDwellSettingSec)+" started.","DRIVER");setTimeout(()=>{if(S.stationDocked&&S.stationDoorsOpen){S.doorMotion="OPEN";S.pedal="DOORS OPEN";refresh();}},800);
 }
 function completePassengerExchange(){
   if(S.cbtcMode==="SATO"){log("SATO passenger exchange proceeds with doors open. Select CLOSE DOORS manually when ready to depart.","SYSTEM");refresh();return;}
   if(!S.stationDocked||!S.stationDoorsOpen||S.passengersDisembarked){log("Complete passenger disembarkation only while the vehicle is docked with doors open.","SYSTEM");refresh();return;}
-  S.passengersDisembarked=true;S.pedal="PASSENGER EXCHANGE COMPLETE";log(S.currentStationName+": passenger disembarkation completed in the training scenario. Confirm the platform is clear, then close the doors.","SYSTEM");refresh();
+  S.passengersDisembarked=true;S.pedal="PASSENGER EXCHANGE COMPLETE";log(S.currentStationName+": passenger exchange completed on the "+S.stationPlatformSide+" platform side. Opposite-side doors remain locked. Confirm the platform is clear, then close the doors.","SYSTEM");refresh();
 }
 function finishDoorDeparture(){
   const station=ART_STATIONS.find(item=>item.name===S.currentStationName);const stationIndex=ART_STATIONS.findIndex(item=>item.name===S.currentStationName);
-  log(S.currentStationName+": both passenger door sides confirmed CLOSED and SECURED. Door interlock released.","SYSTEM");
+  log(S.currentStationName+": "+(S.stationPlatformSide||"PLATFORM")+" passenger doors confirmed CLOSED and SECURED; opposite-side doors remained locked. Door interlock released.","SYSTEM");
   if(station){const group=$(station.id);if(group&&group.object3D)group.object3D.visible=false;}
   if(stationIndex===S.routeDestinationIndex){
     S.routeSet=false;S.routeLegComplete=true;S.routeOriginIndex=stationIndex;
@@ -1250,7 +1260,7 @@ function closeDoorsAndDepart(){
   S.stationDoorsOpen=false;
   S.pedal="DOORS CLOSING";
   refresh();
-  log(S.currentStationName+": both-side door closing animation initiated. Traction remains inhibited until both sides indicate CLOSED and SECURED.","DRIVER");
+  log(S.currentStationName+": "+S.stationPlatformSide+" platform-side doors closing. Opposite-side doors remain locked. Traction remains inhibited until the selected platform-side doors indicate CLOSED and SECURED.","DRIVER");
   setTimeout(()=>{
     if(S.doorMotion!=="CLOSING")return;
     S.doorMotion="CLOSED";
@@ -1539,7 +1549,9 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   const dwellClass=S.stationDocked&&S.stationDoorsOpen&&dwellRemaining===0?"good":"pending";
   const doorState=S.doorMotion|| (S.stationDoorsOpen?"OPEN":"CLOSED");
   const sideText=doorState==="OPEN"?"OPEN":doorState==="CLOSED"?"CLOSED":doorState;
-  ["cockpitLeftDoorStatus","cockpitRightDoorStatus"].forEach(id=>{const el=$(id);if(el){el.textContent=sideText;el.className="door-lamp"+(doorState==="OPEN"?" open":doorState==="CLOSED"?"":" moving");}});
+  const platformSide=S.stationPlatformSide||"—";
+  [["cockpitLeftDoorStatus","LHS"],["cockpitRightDoorStatus","RHS"]].forEach(([id,side])=>{const el=$(id);if(el){const selected=side===platformSide;el.textContent=selected?sideText:(doorState==="CLOSED"?"LOCKED / CLOSED":"LOCKED");el.className="door-lamp"+(selected&&doorState==="OPEN"?" open":selected&&doorState!=="CLOSED"?" moving":"");}});
+  put("cockpitDoorSideLabel",S.stationDocked?"PLATFORM SIDE: "+platformSide+" · OPPOSITE SIDE LOCKED":"PLATFORM SIDE: —");
   const doorGraphic=$("cockpitDoorGraphic");if(doorGraphic)doorGraphic.classList.toggle("open",doorState==="OPEN");
   put("cockpitDwellTimer",formatDwellTime(dwellRemaining),dwellRemaining===0&&S.stationDocked?"good":"pending");
   put("cockpitDwellLabel",S.stationDocked?"DWELL COUNTDOWN · "+(dwellRemaining===0?"COMPLETE":"IN PROGRESS"):"DEFAULT DWELL · "+formatDwellTime(S.stationDwellSettingSec));
