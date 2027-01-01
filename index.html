@@ -219,13 +219,12 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <div class="route-stats">
     <div class="tile"><b>ROUTE PROGRESS</b><span id="routeProgressText">KM 0.0 / 27.0</span><div class="route-progress-track"><div id="routeProgressFill"></div></div></div>
     <div class="tile"><b>LAST / CURRENT LOCATION</b><span id="routeCurrentStation">REMBUS DEPOT</span></div>
-    <div class="tile"><b>NEXT STATION</b><span id="routeNextStation">SM00P REMBUS — KM 0.2</span></div>
+    <div class="tile"><b>NEXT STATION</b><span id="routeNextStation">SM01 UNIVERSITI — KM 4.8</span></div>
     <div class="tile"><b>ACTIVE DRIVER ROUTE</b><span id="routeJourneyText">ROUTE NOT SET — SELECT ON VEHICLE HMI</span></div>
     <div class="tile"><b>ACTIVE ATP LIMIT</b><span id="routeActiveLimit">STATION APPROACH — 45 km/h</span></div>
   </div>
   <div class="route-direction"><span>START · REMBUS DEPOT (KM 0.0)</span><span>BLUE LINE · 27.0 KM CHAINAGE</span><span>TERMINUS · HIKMAH EXCHANGE (KM 27.0)</span></div>
-  <div id="routeStationList" class="route-station-list"><div class="route-station" data-route-index="0"><span class="route-station-code">SM00P</span><span class="route-station-name">Rembus</span><span class="route-station-km">KM 0.2</span><span class="route-station-state">UPCOMING</span></div>
-<div class="route-station" data-route-index="1"><span class="route-station-code">SM01</span><span class="route-station-name">Universiti</span><span class="route-station-km">KM 4.8</span><span class="route-station-state">UPCOMING</span></div>
+  <div id="routeStationList" class="route-station-list"><div class="route-station" data-route-index="1"><span class="route-station-code">SM01</span><span class="route-station-name">Universiti</span><span class="route-station-km">KM 4.8</span><span class="route-station-state">UPCOMING</span></div>
 <div class="route-station" data-route-index="2"><span class="route-station-code">SM02</span><span class="route-station-name">Melaban</span><span class="route-station-km">KM 5.8</span><span class="route-station-state">UPCOMING</span></div>
 <div class="route-station" data-route-index="3"><span class="route-station-code">SM03</span><span class="route-station-name">Sigitin</span><span class="route-station-km">KM 7.8</span><span class="route-station-state">UPCOMING</span></div>
 <div class="route-station" data-route-index="4"><span class="route-station-code">SM04</span><span class="route-station-name">Unimas</span><span class="route-station-km">KM 9.1</span><span class="route-station-state">UPCOMING</span></div>
@@ -303,8 +302,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
     <div class="tile"><b>TO / DESTINATION STATION</b>
       <select id="hmiRouteDestination" class="overview-mode-select">
         <option value="">SELECT DESTINATION</option>
-        <option value="0">SM00P — Rembus (KM 0.2)</option>
-<option value="1">SM01 — Universiti (KM 4.8)</option>
+        <option value="0">SM01 — Universiti (KM 4.8)</option>
 <option value="2">SM02 — Melaban (KM 5.8)</option>
 <option value="3">SM03 — Sigitin (KM 7.8)</option>
 <option value="4">SM04 — Unimas (KM 9.1)</option>
@@ -620,20 +618,6 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </a-entity>
 
 <!-- KUTS Blue Line station scene, compressed from the provisional KM chain. -->
-<a-entity id="station_SM00P" position="0 0 -180.0">
-  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
-  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
-  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
-  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
-  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
-  <a-text value="SM00P · REMBUS" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
-  <a-text value="KM 0.2" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
-  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
-</a-entity>
 <a-entity id="station_SM01" position="0 0 -4320.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
@@ -946,7 +930,7 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station_SM00P","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
 const initialRouteObjects={};
 roadMotionIds.forEach(id=>{const el=$(id);if(el&&el.object3D){const p=el.object3D.position;initialRouteObjects[id]={x:p.x,y:p.y,z:p.z,visible:el.object3D.visible};}});
 function resetRouteScene(){roadMotionIds.forEach(id=>{const el=$(id),p=initialRouteObjects[id];if(el&&el.object3D&&p){el.object3D.position.set(p.x,p.y,p.z);el.object3D.visible=p.visible;}});}
@@ -1059,7 +1043,7 @@ const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for 
 const ROUTE_START_KM=0.0;
 const ROUTE_END_KM=27.0;
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
-const ART_STATIONS=[{"id":"station_SM00P","code":"SM00P","name":"Rembus","distanceKm":0.2,"terminal":false},{"id":"station_SM01","code":"SM01","name":"Universiti","distanceKm":4.8,"terminal":false},{"id":"station_SM02","code":"SM02","name":"Melaban","distanceKm":5.8,"terminal":false},{"id":"station_SM03","code":"SM03","name":"Sigitin","distanceKm":7.8,"terminal":false},{"id":"station_SM04","code":"SM04","name":"Unimas","distanceKm":9.1,"terminal":false},{"id":"station_SM05","code":"SM05","name":"Heart Centre","distanceKm":10,"terminal":false},{"id":"station_SM06","code":"SM06","name":"Riveria","distanceKm":13.5,"terminal":false},{"id":"station_SM07","code":"SM07","name":"Stutong","distanceKm":15.6,"terminal":false},{"id":"station_SM08","code":"SM08","name":"Wan Alwi","distanceKm":17.8,"terminal":false},{"id":"station_SM09","code":"SM09","name":"Viva City Mall","distanceKm":19.1,"terminal":false},{"id":"station_SM10SR10","code":"SM10/SR10","name":"Simpang Tiga","distanceKm":20.9,"terminal":false},{"id":"station_SM11","code":"SM11","name":"The Spring","distanceKm":21.6,"terminal":false},{"id":"station_SM12","code":"SM12","name":"Batu Lintang","distanceKm":23.9,"terminal":false},{"id":"station_SM13","code":"SM13","name":"Sarawak General Hospital","distanceKm":25.2,"terminal":false},{"id":"station_SM14","code":"SM14","name":"Hikmah Exchange","distanceKm":27,"terminal":true}];
+const ART_STATIONS=[{"id":"station_SM01","code":"SM01","name":"Universiti","distanceKm":4.8,"terminal":false},{"id":"station_SM02","code":"SM02","name":"Melaban","distanceKm":5.8,"terminal":false},{"id":"station_SM03","code":"SM03","name":"Sigitin","distanceKm":7.8,"terminal":false},{"id":"station_SM04","code":"SM04","name":"Unimas","distanceKm":9.1,"terminal":false},{"id":"station_SM05","code":"SM05","name":"Heart Centre","distanceKm":10,"terminal":false},{"id":"station_SM06","code":"SM06","name":"Riveria","distanceKm":13.5,"terminal":false},{"id":"station_SM07","code":"SM07","name":"Stutong","distanceKm":15.6,"terminal":false},{"id":"station_SM08","code":"SM08","name":"Wan Alwi","distanceKm":17.8,"terminal":false},{"id":"station_SM09","code":"SM09","name":"Viva City Mall","distanceKm":19.1,"terminal":false},{"id":"station_SM10SR10","code":"SM10/SR10","name":"Simpang Tiga","distanceKm":20.9,"terminal":false},{"id":"station_SM11","code":"SM11","name":"The Spring","distanceKm":21.6,"terminal":false},{"id":"station_SM12","code":"SM12","name":"Batu Lintang","distanceKm":23.9,"terminal":false},{"id":"station_SM13","code":"SM13","name":"Sarawak General Hospital","distanceKm":25.2,"terminal":false},{"id":"station_SM14","code":"SM14","name":"Hikmah Exchange","distanceKm":27,"terminal":true}];
 const SPEED_RESTRICTION_ZONES=[
  ...TSP_CROSSINGS_KM.map((km,index)=>({id:"TSP-"+(index+1),label:"TSP APPROACH KM "+km.toFixed(1),limit:ART_SIM_TSP_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,km-TSP_APPROACH_DISTANCE_KM),endKm:km,type:"TSP"})),
  ...ART_STATIONS.map(station=>({id:"STATION-"+station.code,label:station.name.toUpperCase()+" STATION APPROACH",limit:ART_SIM_STATION_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,station.distanceKm-STATION_APPROACH_DISTANCE_KM),endKm:station.distanceKm,type:"STATION"}))
