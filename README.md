@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.2
+# ART Driver Operational Simulator — Concept Prototype V2.3
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.0  
+**Current version:** Concept V2.3  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -85,3 +85,16 @@ Any later use for formal training would require validation of the vehicle geomet
 - Added live cockpit HMI text on the central, system and OCC displays. The display updates when simulated hydrogen/fuel-cell start-up, propulsion readiness, guidance review, OCC communication, movement request, authority grant and acknowledgement states change.
 
 The road scene remains illustrative scenery and does not represent a surveyed route or actual approved guideway layout. HMI values are illustrative simulator states only.
+
+
+## V2.3 features
+
+- Reworked the conceptual cabin using a broad windscreen, wraparound instrument console, central driver HMI, left system-status display and right OCC display.
+- Added a visible conceptual steering wheel with clickable left and right grip areas that rotate the complete wheel assembly in small increments.
+- Retained simplified accelerator and brake pedal interactions.
+- Added dashboard-mounted simulated start-up, system-check and OCC-call touch controls.
+- Expanded the OCC request workflow: after the driver submits a request, OCC immediately returns a simulated "request received / stand by" message. The simulated OCC role then makes a separate grant or withhold decision. Driver acknowledgement is required after a grant.
+- Added an explicit withheld state and a re-request path after a simulated withhold decision.
+- Updated cockpit HMI text to show hydrogen/fuel-cell, propulsion, guidance, OCC-link, movement-authority and speed states.
+
+The cabin layout is inspired by a modern transit driver's console but is an original conceptual model, not a reproduction or measured model of a specific ART vehicle. OCC messages are illustrative and are not approved radio phraseology.
