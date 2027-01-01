@@ -160,6 +160,24 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 .door-interlock.secured{border-color:#168b4b;background:#0b3924;color:#9affbd}
 @media(max-width:800px){#cockpitDashboardHud{grid-template-columns:minmax(0,1.6fr) minmax(135px,.75fr) minmax(160px,.9fr);height:min(38vh,270px)}}
 @media(max-width:560px){#cockpitDashboardHud{grid-template-columns:1fr 1fr;overflow:auto}.door-cockpit-card{grid-column:1/-1}.door-hmi{grid-template-columns:1fr 1fr;height:auto}.door-controls{grid-column:1/-1}}
+
+/* Cockpit route overview strip */
+#cockpitRouteMap{display:none;position:fixed;z-index:24;left:3vw;right:3vw;bottom:12px;height:112px;padding:9px 14px;background:rgba(3,25,37,.94);border:2px solid #2586a4;border-radius:14px;box-shadow:0 8px 24px #00121c99;color:#f4f8fb;pointer-events:none}
+body.cockpit #cockpitRouteMap{display:block}
+.cockpit-map-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:900;letter-spacing:.45px;color:#dff7ff}
+.cockpit-map-meta{font-size:10px;color:#9ed8e9;font-weight:700;white-space:nowrap}
+.cockpit-map-track{position:relative;height:67px;margin:3px 10px 0}
+.cockpit-map-line{position:absolute;left:0;right:0;top:22px;height:4px;border-radius:4px;background:#416274}
+.cockpit-map-progress{position:absolute;left:0;top:22px;height:4px;width:0;background:#28d5a0;border-radius:4px;box-shadow:0 0 8px #28d5a0}
+.cockpit-map-stop{position:absolute;top:15px;transform:translateX(-50%);width:17px;height:17px;border:2px solid #93adbb;border-radius:50%;background:#173849;z-index:2}
+.cockpit-map-stop.depot{border-radius:4px;border-color:#f0c45d;background:#57451d}
+.cockpit-map-stop.served{background:#087b48;border-color:#4de69a}
+.cockpit-map-stop.current{background:#f0c45d;border-color:#fff2b8;box-shadow:0 0 10px #f0c45d}
+.cockpit-map-stop-label{position:absolute;top:36px;transform:translateX(-50%);width:64px;text-align:center;font-size:8px;line-height:1.12;color:#b9d0dc;font-weight:800;white-space:normal}
+.cockpit-map-stop-label.current{color:#ffe39a}.cockpit-map-stop-label.served{color:#83e8b5}
+#cockpitTrainMarker{position:absolute;z-index:4;top:5px;left:0;transform:translateX(-50%);font-size:18px;line-height:18px;filter:drop-shadow(0 0 4px #54dcff);transition:left .25s linear}
+@media(max-width:800px){#cockpitRouteMap{left:8px;right:8px;bottom:8px;height:105px;padding:7px 8px}.cockpit-map-track{margin-left:4px;margin-right:4px}.cockpit-map-stop-label{font-size:7px;width:48px}}
+@media(max-width:560px){#cockpitRouteMap{height:92px}.cockpit-map-track{height:55px}.cockpit-map-stop-label{top:34px;font-size:6px;width:38px}.cockpit-map-stop{width:13px;height:13px;top:17px}.cockpit-map-line,.cockpit-map-progress{top:21px}.cockpit-map-head{font-size:9px}.cockpit-map-meta{font-size:8px}}
 </style>
 </head>
 <body>
@@ -201,6 +219,29 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
         <div class="door-controls"><button id="cockpitOpenDoors" type="button">OPEN BOTH</button><button id="cockpitCloseDoors" type="button" class="warn">CLOSE BOTH</button></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="cockpitRouteMap" aria-label="KUTS Blue Line journey map">
+  <div class="cockpit-map-head"><span>▰ KUTS BLUE LINE · ART JOURNEY</span><span class="cockpit-map-meta" id="cockpitMapPosition">REMBUS DEPOT · KM 0.0</span></div>
+  <div class="cockpit-map-track" id="cockpitMapTrack">
+    <div class="cockpit-map-line"></div><div class="cockpit-map-progress" id="cockpitMapProgress"></div>
+    <div class="cockpit-map-stop depot" style="left:0%" title="Rembus Depot · KM 0.0"></div><div class="cockpit-map-stop-label" style="left:0%">DEPOT</div>
+    <div class="cockpit-map-stop" data-map-km="4.8" style="left:17.78%" title="SM01 Universiti · KM 4.8"></div><div class="cockpit-map-stop-label" style="left:17.78%">SM01<br>UNIVERSITI</div>
+    <div class="cockpit-map-stop" data-map-km="5.8" style="left:21.48%" title="SM02 Melaban · KM 5.8"></div><div class="cockpit-map-stop-label" style="left:21.48%">SM02<br>MELABAN</div>
+    <div class="cockpit-map-stop" data-map-km="7.8" style="left:28.89%" title="SM03 Sigitin · KM 7.8"></div><div class="cockpit-map-stop-label" style="left:28.89%">SM03<br>SIGITIN</div>
+    <div class="cockpit-map-stop" data-map-km="9.1" style="left:33.70%" title="SM04 Unimas · KM 9.1"></div><div class="cockpit-map-stop-label" style="left:33.70%">SM04<br>UNIMAS</div>
+    <div class="cockpit-map-stop" data-map-km="10" style="left:37.04%" title="SM05 Heart Centre · KM 10.0"></div><div class="cockpit-map-stop-label" style="left:37.04%">SM05<br>HEART CTR</div>
+    <div class="cockpit-map-stop" data-map-km="13.5" style="left:50%" title="SM06 Riveria · KM 13.5"></div><div class="cockpit-map-stop-label" style="left:50%">SM06<br>RIVERIA</div>
+    <div class="cockpit-map-stop" data-map-km="15.6" style="left:57.78%" title="SM07 Stutong · KM 15.6"></div><div class="cockpit-map-stop-label" style="left:57.78%">SM07<br>STUTONG</div>
+    <div class="cockpit-map-stop" data-map-km="17.8" style="left:65.93%" title="SM08 Wan Alwi · KM 17.8"></div><div class="cockpit-map-stop-label" style="left:65.93%">SM08<br>WAN ALWI</div>
+    <div class="cockpit-map-stop" data-map-km="19.1" style="left:70.74%" title="SM09 Viva City Mall · KM 19.1"></div><div class="cockpit-map-stop-label" style="left:70.74%">SM09<br>VIVA CITY</div>
+    <div class="cockpit-map-stop" data-map-km="20.9" style="left:77.41%" title="SM10/SR10 Simpang Tiga · KM 20.9"></div><div class="cockpit-map-stop-label" style="left:77.41%">SM10<br>SIMPANG 3</div>
+    <div class="cockpit-map-stop" data-map-km="21.6" style="left:80%" title="SM11 The Spring · KM 21.6"></div><div class="cockpit-map-stop-label" style="left:80%">SM11<br>THE SPRING</div>
+    <div class="cockpit-map-stop" data-map-km="23.9" style="left:88.52%" title="SM12 Batu Lintang · KM 23.9"></div><div class="cockpit-map-stop-label" style="left:88.52%">SM12<br>BATU LINTANG</div>
+    <div class="cockpit-map-stop" data-map-km="25.2" style="left:93.33%" title="SM13 Sarawak General Hospital · KM 25.2"></div><div class="cockpit-map-stop-label" style="left:93.33%">SM13<br>SGH</div>
+    <div class="cockpit-map-stop" data-map-km="27" style="left:100%" title="SM14 Hikmah Exchange · KM 27.0"></div><div class="cockpit-map-stop-label" style="left:100%">SM14<br>HIKMAH</div>
+    <div id="cockpitTrainMarker" aria-label="ART current position">◆</div>
   </div>
 </section>
 <section id="hud">
@@ -1290,7 +1331,21 @@ function roadMotionFrame(now){
   }
   requestAnimationFrame(roadMotionFrame);
 }
+function updateCockpitRouteMap(){
+  const position=Math.max(0,Math.min(ROUTE_END_KM,S.tripKm||0));
+  const pct=(position/ROUTE_END_KM)*100;
+  const marker=$("cockpitTrainMarker");const progress=$("cockpitMapProgress");const meta=$("cockpitMapPosition");
+  if(marker)marker.style.left=pct+"%";
+  if(progress)progress.style.width=pct+"%";
+  if(meta){const station=S.stationArrived?S.currentStationName:(S.lastStationServed||"REMBUS DEPOT");meta.textContent=station+" · KM "+position.toFixed(1)+" / "+ROUTE_END_KM.toFixed(1);}
+  document.querySelectorAll(".cockpit-map-stop[data-map-km]").forEach(stop=>{
+    const km=Number(stop.dataset.mapKm);const served=position>=km-0.001;const current=!!(S.stationArrived&&Math.abs(position-km)<0.02);
+    stop.classList.toggle("served",served&&!current);stop.classList.toggle("current",current);
+    const label=stop.nextElementSibling;if(label){label.classList.toggle("served",served&&!current);label.classList.toggle("current",current);}
+  });
+}
 function refresh(){
+updateCockpitRouteMap();
 set("hydrogen",S.started?"SIMULATED READY":"STANDBY",S.started?"good":"pending");set("prop",S.started?"SIMULATED READY":"NOT READY",S.started?"good":"pending");
 set("lidar",S.checked?"SIMULATED AVAILABLE":"NOT CHECKED",S.checked?"good":"pending");set("comm",S.radio?"CONNECTED":"NOT ESTABLISHED",S.radio?"good":"pending");
 set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.withheld?"WITHHELD":(S.requested?"AWAITING OCC / CBTC":"NOT REQUESTED"),S.atpTripLatched||S.withheld?"fault":S.maIssued?(S.acked?"good":"pending"):"pending");
