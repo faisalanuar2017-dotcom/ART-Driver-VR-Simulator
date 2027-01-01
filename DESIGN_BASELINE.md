@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.37
+# ART Driver Operational Simulator — Design Baseline V2.38
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.37  
+**Simulator version:** Concept Prototype V2.38  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1324,3 +1324,25 @@ The software does not infer the detailed operational meaning, restrictions or in
 
 ### 46.5 Verification boundary
 The updated source was re-fetched and checked for JavaScript syntax, duplicate element IDs, unresolved DOM references, both selector elements, selection-state synchronisation, mandatory mode checks in request/grant/acknowledgement/accelerator paths, reset-to-unselected behaviour, mode-change invalidation of earlier authority state, and ATP-CutOut status indication. This is source-level verification only. Actual interface rendering and interaction need to be checked on the target tablet / headset. The prototype is disconnected from live ART, CBTC, OCC, radio and vehicle systems.
+
+
+## 47. V2.38 — CBTC mode registration visible to OCC
+
+### 47.1 Functional intent
+The selected CBTC driving mode is to be visible as an explicit mode-registration state, not merely a local dropdown value. This allows the simulator's OCC display to show which mode the driver selected before the movement-authority request workflow begins.
+
+### 47.2 Mode selection and registration
+After the simulated system check, the driver selects one of the provided mode labels: `SATO`, `RM` or `ATP-CutOut`. The simulator stores the mode in the shared scenario state and marks the selection as conceptually registered to the CBTC layer. The Overview selector and cockpit selector remain synchronised. The Overview mode status changes to `[MODE] SELECTED — OCC AWARE`.
+
+### 47.3 OCC mode awareness
+The OCC Radio page now contains two additional indications:
+- **CBTC Mode Received by OCC:** displays the selected mode, for example `SATO — RECEIVED VIA SIMULATED CBTC`.
+- **Mode Registration:** shows whether a driver selection has been registered and is visible to the simulated OCC display.
+
+The cockpit CBTC Train Control panel also indicates the selected mode with an OCC-awareness status. When the driver establishes the OCC voice-radio link, the scripted driver call explicitly states the selected driving mode and the scripted OCC reply confirms that the mode is visible in the simulated OCC control display.
+
+### 47.4 Sequence gate
+Completion of system check and CBTC mode registration are prerequisites for enabling the Call OCC / Establish Radio Link control. The movement-authority request remains gated by the selected mode and radio link. The subsequent OCC grant / withhold, CBTC MA issue and separate driver acknowledgement sequence remains unchanged. Changing the selected mode while stationary updates the simulated OCC mode-awareness display and clears any existing request, grant, MA issue, withhold or acknowledgement state.
+
+### 47.5 Verification and architecture boundary
+The source was fetched after commit and checked for JavaScript syntax, duplicate element IDs, unresolved DOM references, shared mode selection state, dynamic Overview/OCC/cockpit mode indicators, system-check and mode-registration gates on the OCC connection control, request/grant/acknowledgement gates, mode-change invalidation and reset behaviour. These checks verify the source structure only. The mode-registration state is a conceptual UI/data-state simulation; it does not establish a real CBTC data link, send a real train-control message, or validate the actual ART control architecture. Confirm the real system's mode-selection procedure, interface ownership, data exchange and OCC awareness requirements against approved system design and operating documentation before using this as a procedural model.
