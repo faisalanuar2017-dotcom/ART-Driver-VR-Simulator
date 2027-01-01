@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.92</title>
+<title>ART Driver Operational Simulator — Concept V2.93</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -446,9 +446,10 @@ body.cockpit.occ-checklist-view #cockpitRouteMap{display:none!important}
 }
 
 /* V2.92: improve cockpit CBTC readability on tablet landscape. */
+/* V2.93: keep the enlarged readable CBTC panel clear of the route map. */
 body.cockpit.cockpit-mode #cockpitDashboardHud{
- height:min(58vh,500px)!important;
- max-height:500px!important;
+ height:min(45vh,430px)!important;
+ max-height:430px!important;
  top:58px!important;
  align-items:stretch!important;
 }
@@ -468,14 +469,14 @@ body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cock
 body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-list{
  display:grid!important;
  grid-template-rows:none!important;
- grid-auto-rows:minmax(48px,auto)!important;
+ grid-auto-rows:minmax(46px,auto)!important;
  gap:7px!important;
  height:auto!important;
  min-height:100%!important;
 }
 body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row{
  grid-template-columns:22px minmax(0,1fr) minmax(90px,.9fr)!important;
- min-height:48px!important;
+ min-height:46px!important;
  height:auto!important;
  gap:8px!important;
  padding:7px 9px!important;
@@ -496,7 +497,7 @@ body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .stat
  padding:6px!important;
 }
 @media(max-width:900px){
- body.cockpit.cockpit-mode #cockpitDashboardHud{height:min(58vh,500px)!important}
+ body.cockpit.cockpit-mode #cockpitDashboardHud{height:min(45vh,430px)!important}
  body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row{
   grid-template-columns:20px minmax(0,1fr) minmax(82px,.9fr)!important;
   min-height:46px!important;
