@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.34</title>
+<title>ART Driver Operational Simulator — Concept V2.35</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -58,7 +58,8 @@ body.cockpit #cockpitDashboardHud{display:grid}
 .cockpit-flow-row.good{border-color:#16b34e}
 .cockpit-flow-row.pending{border-color:#b27d1c}
 .cockpit-flow-row.fault{border-color:#c64a55}
-.cockpit-occ-list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));height:calc(100% - 37px);gap:5px}
+.cockpit-occ-list{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));height:calc(100% - 37px);gap:5px}
+.cbtc-list .cockpit-occ-row{grid-template-columns:22px minmax(82px,.9fr) minmax(0,1fr)}
 .cockpit-occ-row{display:grid;grid-template-columns:22px minmax(72px,.8fr) minmax(0,1fr);align-items:center;gap:6px;padding:4px 7px;background:#071e2c;border:1.5px solid #17677d;border-radius:9px;min-height:0}
 .cockpit-occ-row strong{font-size:clamp(9px,.83vw,12px);line-height:1.1}
 .cockpit-occ-row span:last-child{font-size:clamp(8px,.72vw,11px);font-weight:800;text-align:right;line-height:1.1;color:#d5e8f0;overflow-wrap:anywhere}
@@ -71,6 +72,7 @@ body.cockpit #cockpitDashboardHud{display:grid}
  .cockpit-card-title{font-size:10px;margin-bottom:5px;gap:5px}
  .cockpit-card-title .title-icon{width:22px;height:22px;font-size:13px}
  .cockpit-flow-list,.cockpit-occ-list{height:calc(100% - 27px);gap:3px}
+ .cbtc-list .cockpit-occ-row{grid-template-columns:17px minmax(62px,.9fr) minmax(0,1fr)}
  .cockpit-flow-row{grid-template-columns:18px minmax(85px,.82fr) minmax(0,1fr);gap:4px;padding:3px 5px}
  .cockpit-flow-row strong{font-size:9px}
  .cockpit-marker{width:17px;height:17px;font-size:9px}
@@ -122,18 +124,19 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
     </div>
   </div>
   <div class="cockpit-card">
-    <div class="cockpit-card-title"><span class="title-icon">◉</span>OCC RADIO</div>
-    <div class="cockpit-occ-list">
-      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitRadioMarker">○</span><strong>RADIO LINK</strong><span id="cockpitRadioValue">DISCONNECTED</span></div>
-      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitMovementMarker">○</span><strong>REQUEST</strong><span id="cockpitMovementValue">NOT SENT</span></div>
-      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitOccMarker">○</span><strong>OCC RESPONSE</strong><span id="cockpitOccValue">STANDING BY</span></div>
-      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitDriverAckMarker">○</span><strong>DRIVER ACK</strong><span id="cockpitDriverAckValue">PENDING</span></div>
+    <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC TRAIN CONTROL</div>
+    <div class="cockpit-occ-list cbtc-list">
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitCbtcLinkMarker">○</span><strong>CBTC DATA LINK</strong><span id="cockpitCbtcLinkValue">NOT READY</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitTrainPositionMarker">○</span><strong>TRAIN POSITION</strong><span id="cockpitTrainPositionValue">NOT LOCATED</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitMaMarker">○</span><strong>MOVEMENT AUTHORITY</strong><span id="cockpitMaValue">NOT ISSUED</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitAtpMarker">○</span><strong>ATP SUPERVISION</strong><span id="cockpitAtpValue">STANDBY</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitModeMarker">○</span><strong>CONTROL MODE</strong><span id="cockpitModeValue">GOA2 · DRIVER PRESENT</span></div>
     </div>
   </div>
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.34 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.35 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -146,9 +149,11 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>OCC COMMUNICATION</b><span id="comm" class="pending">NOT ESTABLISHED</span></div>
 <div class="tile"><b>MOVEMENT AUTHORITY</b><span id="authority" class="pending">NOT REQUESTED</span></div>
 <div class="tile"><b>SIMULATED VEHICLE SPEED</b><span id="speedTile" class="good">0 km/h</span></div>
+<div class="tile"><b>CBTC DATA LINK</b><span id="cbtcOverviewLink" class="pending">NOT READY</span></div>
+<div class="tile"><b>CBTC MOVEMENT AUTHORITY</b><span id="cbtcOverviewMa" class="pending">NOT ISSUED</span></div>
 </div>
 <div class="workflow" aria-label="Live OCC communication and movement authority workflow">
-  <div class="workflow-head">OCC RADIO & MOVEMENT AUTHORISATION — LIVE STATUS</div>
+  <div class="workflow-head">OCC MOVEMENT AUTHORISATION — LIVE STATUS</div>
   <div class="workflow-row"><strong>5 · CALL OCC</strong><span id="overviewCallState" class="workflow-state pending">WAITING FOR SYSTEM CHECK</span></div>
   <div class="workflow-row"><strong>6 · REQUEST AUTHORITY</strong><span id="overviewRequestState" class="workflow-state pending">LOCKED — CALL OCC FIRST</span></div>
   <div class="workflow-row"><strong>OCC DECISION</strong><span id="overviewOccDecisionState" class="workflow-state pending">NO REQUEST RECEIVED</span></div>
@@ -173,6 +178,11 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>GUIDANCE</b><span id="guideReady" class="pending">Not checked</span></div>
 <div class="tile"><b>BRAKING</b><span id="brakeReady" class="pending">Not checked</span></div>
 <div class="tile"><b>STEERING</b><span id="steerReady" class="pending">Not checked</span></div>
+<div class="tile"><b>CBTC DATA LINK</b><span id="cbtcLinkStatus" class="pending">Not ready — simulated</span></div>
+<div class="tile"><b>OPERATING MODE</b><span id="cbtcModeStatus" class="pending">GOA2 — driver-present concept</span></div>
+<div class="tile"><b>MOVEMENT AUTHORITY</b><span id="cbtcAuthorityStatus" class="pending">Not issued</span></div>
+<div class="tile"><b>ATP SPEED SUPERVISION</b><span id="cbtcAtpStatus" class="pending">Standby</span></div>
+<div class="tile"><b>SIMULATED POSITION</b><span id="cbtcPositionStatus" class="pending">Trip reference 0.000 km</span></div>
 </div>
 <p style="font-size:10px;color:#b8c9d3">HMI values are illustrative training indicators. No real hydrogen pressure, fuel-cell limits, safety interlocks or vehicle diagnostic data are represented.</p>
 <button id="hmiCheck">RUN SIMULATED HMI STATUS REVIEW</button>
@@ -212,7 +222,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Pedal and steering inputs are simplified keyboard/mouse/controller training interactions. They do not model actual ART dynamics or approved driving technique.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. Movement supervision is represented generically; CBTC is not assumed to be the ART control technology. Validate all procedures, system terminology, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation, radio/data communications performance and safety-certified ATP functions are not modelled. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:55;far:140;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -436,7 +446,8 @@ async function toggleSound(){
   else log("Audio muted.","SYSTEM");
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false};
+const CBTC_SIM_SPEED_LIMIT_KMH=35; // Training-only speed-supervision limit; not an approved ART limit.
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Establish radio communication with OCC.","Radio link established. Submit a movement request.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
@@ -519,7 +530,30 @@ function roadMotionFrame(now){
 function refresh(){
 set("hydrogen",S.started?"SIMULATED READY":"STANDBY",S.started?"good":"pending");set("prop",S.started?"SIMULATED READY":"NOT READY",S.started?"good":"pending");
 set("lidar",S.checked?"SIMULATED AVAILABLE":"NOT CHECKED",S.checked?"good":"pending");set("comm",S.radio?"CONNECTED":"NOT ESTABLISHED",S.radio?"good":"pending");
-set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):S.withheld?"WITHHELD":(S.requested?"PENDING":"NOT REQUESTED"),S.granted?"good":S.withheld?"fault":"pending");
+set("authority",S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.withheld?"WITHHELD":(S.requested?"AWAITING OCC / CBTC":"NOT REQUESTED"),S.maIssued?(S.acked?"good":"pending"):S.withheld?"fault":"pending");
+  const cbtcMode=S.checked?"GOA2 — DRIVER-PRESENT / SUPERVISED":"GOA2 — CONCEPT MODE";
+  const cbtcLink=S.checked?"SIM DATA LINK ONLINE":"NOT READY — COMPLETE SYSTEM CHECK";
+  const cbtcMa=S.acked?"ACTIVE — ACKNOWLEDGED":S.maIssued?"ISSUED — ACK REQUIRED":S.withheld?"NOT ISSUED — OCC WITHHELD":S.requested?"AWAITING OCC APPROVAL":"NOT ISSUED";
+  const cbtcAtp=S.acked?"ACTIVE — SIM LIMIT "+CBTC_SIM_SPEED_LIMIT_KMH+" KM/H":S.maIssued?"ARMED — WAITING FOR DRIVER ACK":"STANDBY — NO ACTIVE MA";
+  const cbtcPos="TRIP REF "+S.tripKm.toFixed(3)+" KM";
+  const put=(id,value,cls)=>{const el=$(id);if(el){el.textContent=value;if(cls)el.className=cls;}};
+  put("cbtcOverviewLink",cbtcLink,S.checked?"good":"pending");
+  put("cbtcOverviewMa",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
+  put("cbtcLinkStatus",cbtcLink,S.checked?"good":"pending");
+  put("cbtcModeStatus",cbtcMode,S.checked?"good":"pending");
+  put("cbtcAuthorityStatus",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
+  put("cbtcAtpStatus",cbtcAtp,S.acked?"good":"pending");
+  put("cbtcPositionStatus",cbtcPos,S.checked?"good":"pending");
+  const mini=(valueId,markerId,message,state)=>{
+    const value=$(valueId),marker=$(markerId);
+    if(value){value.textContent=message;value.className=state;}
+    if(marker){marker.textContent=state==="good"?"✓":state==="fault"?"!":"○";marker.className="cockpit-marker "+state;}
+  };
+  mini("cockpitCbtcLinkValue","cockpitCbtcLinkMarker",cbtcLink,S.checked?"good":"pending");
+  mini("cockpitTrainPositionValue","cockpitTrainPositionMarker",S.checked?cbtcPos:"NOT LOCATED",S.checked?"good":"pending");
+  mini("cockpitMaValue","cockpitMaMarker",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
+  mini("cockpitAtpValue","cockpitAtpMarker",cbtcAtp,S.acked?"good":"pending");
+  mini("cockpitModeValue","cockpitModeMarker",cbtcMode,S.checked?"good":"pending");
   const workflowStatus=(id,message,state)=>{
     const node=$(id);
     if(node){node.textContent=message;node.className="workflow-state "+state;}
@@ -527,7 +561,7 @@ set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):S.withheld?"WITHHEL
   workflowStatus("overviewCallState",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING — COMPLETE SYSTEM CHECK",S.radio?"good":"pending");
   workflowStatus("overviewRequestState",S.acked?"REQUEST COMPLETED — ACKNOWLEDGED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REVIEW":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?"READY — REQUEST VIA OCC RADIO":"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending");
   workflowStatus("overviewOccDecisionState",S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO RADIO LINK",S.granted||S.acked?"good":S.withheld?"fault":"pending");
-  workflowStatus("overviewAckState",S.acked?"DRIVER ACKNOWLEDGED":S.granted?"GRANTED — ACKNOWLEDGEMENT REQUIRED":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.acked?"good":S.granted?"pending":S.withheld?"fault":"pending");
+  workflowStatus("overviewAckState",S.acked?"DRIVER ACKNOWLEDGED":S.maIssued?"GRANTED — ACKNOWLEDGEMENT REQUIRED":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.acked?"good":S.maIssued?"pending":S.withheld?"fault":"pending");
   const cockpitStatus=(key,message,state,mark)=>{
     const value=$(key+"Value"),marker=$(key+"Marker"),row=$(key+"Row");
     if(value){value.textContent=message;value.className="cockpit-value "+state;}
@@ -543,10 +577,7 @@ set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):S.withheld?"WITHHEL
     if(value){value.textContent=message;value.className=state;}
     if(marker){marker.textContent=mark;marker.className="cockpit-marker "+state;}
   };
-  cockpitMini("cockpitRadioValue","cockpitRadioMarker",S.radio?"LINK ESTABLISHED":"DISCONNECTED",S.radio?"good":"pending",S.radio?"✓":"○");
-  cockpitMini("cockpitMovementValue","cockpitMovementMarker",S.acked?"ACKNOWLEDGED":S.requested?"SENT":"NOT SENT",S.acked||S.requested?"good":"pending",S.acked||S.requested?"✓":"○");
-  cockpitMini("cockpitOccValue","cockpitOccMarker",S.acked?"GRANTED":S.granted?"GRANT — ACK REQUIRED":S.withheld?"WITHHELD":S.requested?"STAND BY":"STANDING BY",S.granted||S.acked?"good":S.withheld?"fault":"pending",S.granted||S.acked?"✓":S.withheld?"!":"○");
-  cockpitMini("cockpitDriverAckValue","cockpitDriverAckMarker",S.acked?"COMPLETE":S.granted?"REQUIRED":"PENDING",S.acked?"good":"pending",S.acked?"✓":"○");
+
   $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
 $("call").disabled=!S.checked||S.radio;$("request").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=!S.granted||S.acked;
 $("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;
@@ -632,7 +663,7 @@ function transmitRadioMessage(){
     if(S.granted&&!S.withheld){
       log("OCC: A simulated movement authority is already active. Use the existing acknowledgement control if it is awaiting acknowledgement.","OCC");
     }else{
-      S.requested=true;S.granted=false;S.withheld=false;S.acked=false;stage(6);
+      S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);
       log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");
     }
   }else if(normal.includes("radio check")){
@@ -663,10 +694,10 @@ function speakOccReply(){
   utterance.onerror=()=>setVoiceStatus("VOICE PLAYBACK UNAVAILABLE");
   window.speechSynthesis.speak(utterance);
 }
-function request(){S.requested=true;S.granted=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
-function grant(){S.granted=true;S.withheld=false;stage(7);log("ART-01, OCC: simulated movement authority granted for this training scenario. Read back and acknowledge the instruction.","OCC");refresh()}
-function withhold(){S.granted=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Remain stopped. Review the instruction before making a new request.","OCC");refresh()}
-function ack(){S.acked=true;stage(8);log("OCC, ART-01: simulated instruction acknowledged.","DRIVER");refresh()}
+function request(){S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
+function grant(){if(!S.checked||!S.radio||!S.requested){log("CBTC MA not issued: complete simulated CBTC checks, establish OCC radio and submit a movement request first.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("OCC/ATS: simulated movement request approved. Concept CBTC layer: illustrative movement authority issued; route, interlocking and train-separation logic are not modelled.","OCC");refresh()}
+function withhold(){S.granted=false;S.maIssued=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Concept CBTC movement authority is not issued. Remain stopped and review the instruction.","OCC");refresh()}
+function ack(){if(!S.granted||!S.maIssued){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;stage(8);log("OCC, ART-01: simulated movement authority received and acknowledged. Concept ATP speed supervision is now active.","DRIVER");refresh()}
 function animatePedal(which){
   const id=which==="brake"?"brake3d":"accelerator3d";
   const pedal=$(id);
@@ -702,12 +733,12 @@ function animatePedal(which){
   tone(which==="brake"?330:520,.055,.018);
 }
 
-function steer(delta){if(!S.acked)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
-function accelerate(){animatePedal("accelerator");if(!S.acked){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete OCC grant and driver acknowledgement first.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(35,S.speed+10);S.moving=S.speed>0;log("Accelerator input registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Road-motion simulation active.","DRIVER");refresh()}
+function steer(delta){if(!S.acked||!S.maIssued)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
+function accelerate(){animatePedal("accelerator");if(!S.acked||!S.maIssued||!S.checked){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and simulated movement authority, then acknowledge it.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(CBTC_SIM_SPEED_LIMIT_KMH,S.speed+10);S.moving=S.speed>0;log("Accelerator input registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Road-motion simulation active.","DRIVER");refresh()}
 function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-10);if(S.speed===0)S.moving=false;log("Brake input registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
 function motionTest(){
-  if(!S.acked){
-    log("Motion test unavailable. Obtain the separate simulated OCC grant and acknowledge it first.","SYSTEM");
+  if(!S.acked||!S.maIssued||!S.checked){
+    log("Motion test unavailable. Complete CBTC system check, obtain OCC approval and simulated movement authority, then acknowledge it.","SYSTEM");
     refresh();
     return;
   }
@@ -719,7 +750,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
