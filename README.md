@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.37
+# ART Driver Operational Simulator — Concept Prototype V2.38
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.37  
+**Current version:** Concept V2.38  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -541,3 +541,17 @@ The selector is available in both the Overview operations page and the cockpit C
 Changing the selected mode while stationary clears any existing movement request, OCC grant, MA issue, withhold or driver acknowledgement; the request/approval sequence must be repeated for the new selection. Mode selection is locked while the training vehicle is moving.
 
 The ATP status panel explicitly shows `ATP CUT OUT — NOT ACTIVE` when ATP-CutOut is selected. For SATO and RM, mode-specific ATP rules are labelled as not modelled. The three options currently act as selection/state labels only; their detailed driving behaviour, speed limits, braking curves, interlocks and operating restrictions are not implemented because these require confirmation against approved system documentation. The prototype's 35 km/h demonstration cap remains a software cap and is not an approved operating limit.
+
+
+## V2.38 — CBTC mode registration visible to OCC
+
+V2.38 makes the selected driving mode visible to the simulated CBTC and OCC status displays before the driver establishes the OCC voice-radio link or requests movement authority.
+
+- When the driver selects SATO, RM or ATP-CutOut in the Overview selector, the selected value remains visible in the Overview and cockpit CBTC selector.
+- The simulator marks the selected mode as registered in its conceptual CBTC state and displays the selected mode in the OCC Radio page as **CBTC Mode Received by OCC**.
+- The cockpit CBTC mode status changes to show the selected mode and that the simulated OCC display is aware of it.
+- Call OCC and the OCC Radio connection control remain disabled until system check and CBTC mode registration are complete.
+- When the driver then calls OCC, the scripted radio exchange explicitly includes the selected driving mode.
+- A mode change while stationary updates the OCC awareness display and clears any previous request / authority / acknowledgement state so the sequence must be repeated.
+
+This represents a simulated mode-registration / OCC-awareness workflow only. It does not create a real CBTC network connection, transmit a real vehicle mode telegram, or prove that the actual ART CBTC architecture uses these labels or this communication path.
