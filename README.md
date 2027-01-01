@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.32
+# ART Driver Operational Simulator — Concept Prototype V2.33
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.32  
+**Current version:** Concept V2.33  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -483,3 +483,17 @@ V2.32 adds a trip-distance counter and changes the H2 calculation to use kilomet
 - Reset returns trip distance to `0.000 km` and H2 level to `100.0%`.
 
 The consumption factor is retained from the former time/speed formula so the visible reduction rate remains comparable, but it is now calculated directly from distance. It is an illustrative training parameter, not measured ART vehicle data or a validated tank/range model.
+
+
+## V2.33 — Overview and OCC Radio workflow synchronisation
+
+V2.33 links the Overview activity checklist to the same simulation state used by the OCC Radio panel.
+
+- Step 5 — Call OCC: Overview status reflects whether the preconditions are complete and the radio link has been established.
+- Step 6 — Request Authority: Overview shows whether the request is ready, sent and awaiting OCC, withheld, or granted.
+- OCC Decision: a separate status row reflects the simulated OCC grant or withhold response.
+- Step 7 — Driver Acknowledgement: Overview shows when acknowledgement is locked, required, or completed.
+- The OPEN OCC RADIO PANEL shortcut opens the OCC Radio tab; actions performed there update the Overview statuses through the shared scenario state.
+- The Overview action buttons are ordered so the simulated OCC grant/withhold decision appears before Step 7 driver acknowledgement.
+
+OCC grant remains a separate simulated controller action. A driver request does not automatically grant movement authority, and acknowledgement remains unavailable until the simulated grant is issued. The workflow remains training-only.
