@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.09</title>
+<title>ART Driver Operational Simulator — Concept V3.10</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1393,14 +1393,16 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </a-entity>
 
 <!-- Steering wheel below display cluster -->
-<a-entity id="wheelAssembly" position="0 .98 -1.34" rotation="-8 0 0" scale="1.82 1 1">
-  <a-torus id="wheel" position="0 0 0" radius=".255" radius-tubular=".034" color="#151b1f" material="roughness:.62;metalness:.12"></a-torus>
-  <a-cylinder position="0 0 .01" radius=".088" height=".075" rotation="90 0 0" color="#27333a"></a-cylinder>
-  <a-box position="0 .14 .015" width=".05" height=".19" depth=".065" color="#27333a"></a-box>
-  <a-box position="-.13 -.045 .015" width=".18" height=".045" depth=".065" rotation="0 0 -25" color="#27333a"></a-box>
-  <a-box position=".13 -.045 .015" width=".18" height=".045" depth=".065" rotation="0 0 25" color="#27333a"></a-box>
-  <a-box class="clickable" id="wheelLeftGrip" position="-.23 .01 .025" width=".095" height=".115" depth=".08" color="#31545d"></a-box>
-  <a-box class="clickable" id="wheelRightGrip" position=".23 .01 .025" width=".095" height=".115" depth=".08" color="#31545d"></a-box>
+<a-entity id="wheelAssembly" position="0 1.13 -1.34" rotation="-12 0 0" scale="1 1 1">
+  <!-- Bus-style large steering wheel mounted high on an angled steering column -->
+  <a-torus id="wheel" position="0 0 0" radius=".31" radius-tubular=".042" color="#151b1f" material="roughness:.62;metalness:.12"></a-torus>
+  <a-cylinder position="0 0 .018" radius=".105" height=".085" rotation="90 0 0" color="#27333a"></a-cylinder>
+  <a-box position="0 .17 .02" width=".065" height=".22" depth=".075" color="#27333a"></a-box>
+  <a-box position="-.17 -.055 .02" width=".22" height=".055" depth=".075" rotation="0 0 -25" color="#27333a"></a-box>
+  <a-box position=".17 -.055 .02" width=".22" height=".055" depth=".075" rotation="0 0 25" color="#27333a"></a-box>
+  <a-box class="clickable" id="wheelLeftGrip" position="-.28 .015 .03" width=".10" height=".13" depth=".085" color="#31545d"></a-box>
+  <a-box class="clickable" id="wheelRightGrip" position=".28 .015 .03" width=".10" height=".13" depth=".085" color="#31545d"></a-box>
+  <a-cylinder position="0 -.30 -.20" radius=".075" height=".43" rotation="-28 0 0" color="#27333a"></a-cylinder>
 </a-entity>
 <!-- Driver seat -->
 <a-box position="0 .72 -.07" width=".96" height=".17" depth=".82" color="#344c58"></a-box>
