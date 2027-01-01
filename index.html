@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.96</title>
+<title>ART Driver Operational Simulator — Concept V2.97</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -539,6 +539,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   overflow:hidden!important;
 }
 /* V2.96: direction-aware platform selection and explicit station door/dwell behaviour. */
+/* V2.97: 5 m station docking capture window prevents asymptotic ATC approach from stopping short. */
 </style>
 </head>
 <body>
@@ -1803,7 +1804,8 @@ function roadMotionFrame(now){
     const previousZoneLabel=getSpeedZone(previousKm).label;
     const proposedKm=previousKm+((S.speed*dt)/3600);
     const nextStation=ART_STATIONS[S.stationIndex]||null;
-    const stationCrossed=!!(S.routeSet&&!S.routeLegComplete&&nextStation&&S.stationIndex<=S.routeDestinationIndex&&previousKm<nextStation.distanceKm&&proposedKm>=nextStation.distanceKm);
+    const stationRemainingKm=nextStation?nextStation.distanceKm-previousKm:Infinity;
+    const stationCrossed=!!(S.routeSet&&!S.routeLegComplete&&nextStation&&S.stationIndex<=S.routeDestinationIndex&&previousKm<nextStation.distanceKm&&(proposedKm>=nextStation.distanceKm-0.005||stationRemainingKm<=0.005)); // 5 m docking capture window prevents proportional ATC braking from asymptotically stopping short of the exact chainage.
     let violationZone=null;
     if(atpEnforcementActive()){
       const enteringZone=SPEED_RESTRICTION_ZONES.find(zone=>previousKm<zone.startKm&&proposedKm>=zone.startKm);
