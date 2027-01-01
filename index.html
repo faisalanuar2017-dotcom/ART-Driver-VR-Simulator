@@ -175,7 +175,9 @@ body.cockpit #cockpitRouteMap{display:block}
 .cockpit-map-stop.current{background:#f0c45d;border-color:#fff2b8;box-shadow:0 0 10px #f0c45d}
 .cockpit-map-stop-label{position:absolute;top:36px;transform:translateX(-50%);width:64px;text-align:center;font-size:8px;line-height:1.12;color:#b9d0dc;font-weight:800;white-space:normal}
 .cockpit-map-stop-label.current{color:#ffe39a}.cockpit-map-stop-label.served{color:#83e8b5}
-#cockpitTrainMarker{position:absolute;z-index:4;top:5px;left:0;transform:translateX(-50%);font-size:18px;line-height:18px;filter:drop-shadow(0 0 4px #54dcff);transition:left .25s linear}
+#cockpitTrainMarker{position:absolute;z-index:20;top:-3px;left:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;min-width:34px;color:#fff;filter:drop-shadow(0 0 5px #25d8ff);transition:left .12s linear;pointer-events:none}
+.cockpit-train-glyph{display:flex;align-items:center;justify-content:center;width:30px;height:25px;border:2px solid #6ce8ff;border-radius:8px;background:#07354a;font-size:18px;line-height:20px;box-shadow:0 0 10px #18bce8}
+.cockpit-train-tag{display:block;margin-top:1px;padding:1px 4px;border-radius:4px;background:#00a6c7;color:#00151d;font-size:8px;font-weight:1000;line-height:10px;letter-spacing:.4px}
 @media(max-width:800px){#cockpitRouteMap{left:8px;right:8px;bottom:8px;height:105px;padding:7px 8px}.cockpit-map-track{margin-left:4px;margin-right:4px}.cockpit-map-stop-label{font-size:7px;width:48px}}
 @media(max-width:560px){#cockpitRouteMap{height:92px}.cockpit-map-track{height:55px}.cockpit-map-stop-label{top:34px;font-size:6px;width:38px}.cockpit-map-stop{width:13px;height:13px;top:17px}.cockpit-map-line,.cockpit-map-progress{top:21px}.cockpit-map-head{font-size:9px}.cockpit-map-meta{font-size:8px}}
 
@@ -254,7 +256,7 @@ body.cockpit #cockpitRouteMap{display:block}
     <div class="cockpit-map-stop" data-map-km="23.9" style="left:88.52%" title="SM12 Batu Lintang · KM 23.9"></div><div class="cockpit-map-stop-label" style="left:88.52%">SM12<br>BATU LINTANG</div>
     <div class="cockpit-map-stop" data-map-km="25.2" style="left:93.33%" title="SM13 Sarawak General Hospital · KM 25.2"></div><div class="cockpit-map-stop-label" style="left:93.33%">SM13<br>SGH</div>
     <div class="cockpit-map-stop" data-map-km="27" style="left:100%" title="SM14 Hikmah Exchange · KM 27.0"></div><div class="cockpit-map-stop-label" style="left:100%">SM14<br>HIKMAH</div>
-    <div id="cockpitTrainMarker" aria-label="ART current position">◆</div><div class="cockpit-map-lower"><span id="cockpitMapNextTsp">NEXT TSP: —</span><span class="cockpit-map-active" id="cockpitMapSpeedZone">ACTIVE LIMIT: —</span></div>
+    <div id="cockpitTrainMarker" aria-label="ART current position"><span class="cockpit-train-glyph">🚈</span><span class="cockpit-train-tag">ART</span></div><div class="cockpit-map-lower"><span id="cockpitMapNextTsp">NEXT TSP: —</span><span class="cockpit-map-active" id="cockpitMapSpeedZone">ACTIVE LIMIT: —</span></div>
   </div>
 </section>
 <section id="hud">
@@ -1351,7 +1353,7 @@ function updateCockpitRouteMap(){
   const marker=$("cockpitTrainMarker"),progress=$("cockpitMapProgress"),meta=$("cockpitMapPosition");
   if(marker)marker.style.left=pct+"%";
   if(progress)progress.style.width=pct+"%";
-  if(meta){const station=S.stationArrived?S.currentStationName:(S.lastStationServed||"REMBUS DEPOT");meta.textContent=station+" · KM "+position.toFixed(1)+" / "+ROUTE_END_KM.toFixed(1);}
+  if(meta){const station=S.stationArrived?S.currentStationName:(S.lastStationServed||"REMBUS DEPOT");meta.textContent=station+" · KM "+position.toFixed(3)+" / "+ROUTE_END_KM.toFixed(1);}
   document.querySelectorAll(".cockpit-map-stop[data-map-km]").forEach(stop=>{
     const km=Number(stop.dataset.mapKm);const served=position>=km-0.001;const current=!!(S.stationArrived&&Math.abs(position-km)<0.02);
     stop.classList.toggle("served",served&&!current);stop.classList.toggle("current",current);
