@@ -694,3 +694,14 @@ The 28 represented TSP references are: 4.3, 4.5, 6.2, 6.3, 8.1, 8.2, 8.5, 8.6, 9
 **SATO passenger operation:** passenger doors open automatically on station docking and a real-time five-minute dwell timer starts. Vehicle HMI and Driving show the countdown. The driver CLOSE DOORS control stays disabled until all five minutes have elapsed. The driver then selects **CLOSE DOORS (DRIVER) / DEPART**. After closure, the driver selects the next station and completes a fresh movement-authority request, explicit simulated OCC grant and driver acknowledgement before movement. The route selector permits only the next station in sequence. For non-SATO modes, door opening is manual and starts the five-minute timer; passenger-exchange completion remains required before closure.
 
 TSP chainages are read from the photograph of the provisional schematic dated 30.08.2023 and should be confirmed against the current approved TSP register/alignment. The 150 m TSP approach, 200 m station approach, 20 km/h station limit and five-minute dwell are simulator assumptions, not approved ART restrictions, braking curves, signal aspects or door-control rules.
+
+
+## V2.48 — Route-selection repair and motion/audio response tuning
+
+The Vehicle HMI route selector now refreshes the SET ROUTE button immediately when the driver selects a destination. A previous station selection is cleared when the current station index changes, so the next station can be selected without fighting a stale value. The selector continues to permit only the next station in sequence.
+
+The visual route scale increases from 120 to 900 virtual metres per route kilometre (0.90 visual metres per route metre). All 15 station groups and 28 TSP markers are repositioned using the same scale. The road surface, edges, guide lines and terrain are extended to the 24.3 km visual corridor. Odometer, station chainages, ATP zones and displayed km/h remain unchanged. Scenery motion is now 5.0 m/s at 20 km/h, 7.5 m/s at 30 km/h and 18.75 m/s at 75 km/h.
+
+Generated motor/rolling sound now follows a square-root speed response to improve low-speed audibility. The motor and rolling gain targets increase with speed; the fundamental motor pitch curve is 40 + displayed speed in Hz. Filter and gain transitions are shortened for a smoother, more responsive sound. Cabin ambience, radio and warning tones remain unchanged. The traction acceleration ramp is still 8 km/h per second; this release principally changes perceived scenery movement and sound feedback, not the simulated speed ramp.
+
+All motion and audio remain illustrative. The scene scale and generated sound are not calibrated to an actual ART vehicle.
