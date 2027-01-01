@@ -624,3 +624,32 @@ V2.43 revises the route model around the existing straight ART road scene:
 The route view is extended to show the existing straight road, roadside buildings, and two new station platforms / signs. The route-distance model now stops the simulated vehicle at each station point. The driver then opens the doors, completes the passenger-disembarkation step, and closes the doors before departure. Normal station departure retains the existing acknowledged movement authority; it does not create an artificial ATP trip or automatically demand another OCC grant. ATP overspeed intervention still causes an automatic stop, cancels the previous authority and requires CBTC reset, mode re-selection, a fresh movement request, OCC grant and driver acknowledgement.
 
 The 150 m and 200 m values are interpreted as metres (0.150 km and 0.200 km) to fit the existing short demonstrator route. The route, platforms, 75 / 45 km/h limits, 80 km/h model ceiling and passenger exchange are illustrative training features, not surveyed ART infrastructure, approved speed restrictions, actual station names or validated operational procedures.
+
+
+## V2.44 — KUTS Blue Line route replacement
+
+V2.44 replaces the two generic placeholder stops at 150 m / 200 m with the Blue Line station sequence transcribed from the provisional KUTS Virtual Track Layout supplied by the user (drawing date 30.08.2023):
+
+| Code | Station | Schematic distance |
+|---|---|---:|
+| SM00P | Rembus | KM 0.2 |
+| SM01 | Universiti | KM 4.8 |
+| SM02 | Melaban | KM 5.8 |
+| SM03 | Sigitin | KM 7.8 |
+| SM04 | Unimas | KM 9.1 |
+| SM05 | Heart Centre | KM 10.0 |
+| SM06 | Riveria | KM 13.5 |
+| SM07 | Stutong | KM 15.6 |
+| SM08 | Wan Alwi | KM 17.8 |
+| SM09 | Viva City Mall | KM 19.1 |
+| SM10/SR10 | Simpang Tiga | KM 20.9 |
+| SM11 | The Spring | KM 21.6 |
+| SM12 | Batu Lintang | KM 23.9 |
+| SM13 | Sarawak General Hospital | KM 25.2 |
+| SM14 | Hikmah Exchange | KM 27.0 |
+
+The route is modelled from **Rembus (KM 0.2)** to **Hikmah Exchange (KM 27.0)**. A new KUTS Blue Line page presents the full station sequence and live route progress. The forward 3D scene places station platforms / signs at each named station, using a compressed visual distance scale so stations appear progressively as the route odometer advances. Station groups reset to their original positions when the scenario is reset.
+
+Normal station arrival stops the training vehicle at the route reference. The driver opens doors, completes simulated passenger disembarkation, and closes the doors before continuing under the existing acknowledged authority. Hikmah Exchange is treated as the route terminus. The earlier placeholder stops at 150 m / 200 m have been removed.
+
+**Training-only limits:** open-area ATP supervision is 75 km/h; station approach supervision is 45 km/h for the 300 m before each station; 80 km/h remains the vehicle-model capability ceiling. These are illustrative settings, not approved ART restrictions. Only the Blue Line is modelled from the supplied schematic; Green and Red Line branches, exact geographic alignment, TSP / crossing locations, grade-separated geometry, route curvature and depot connectors are not fully represented. The source schematic itself is provisional and dated 30.08.2023.
