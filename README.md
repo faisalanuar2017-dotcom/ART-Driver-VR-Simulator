@@ -679,3 +679,18 @@ The 3D route now begins at the Rembus Depot, shows the depot facility, and posit
 **Audio:** generated motor and rolling layers are reduced from gain targets 0.065 / 0.032 to 0.030 / 0.011, with a lower motor pitch curve. Cabin ambience gain is reduced from 0.45 to 0.16. Radio and warning tones remain separate.
 
 All route selection, route progression, scene scale, motor sound and door actions remain training simulations, not a real ART route-setting, ATS/CBTC, train dynamics, acceleration, acoustic model, interlocking or safety function. The 80 km/h vehicle-model ceiling and 75 / 45 km/h training speed supervision remain illustrative, not approved operating limits.
+
+
+## V2.47 — TSP approach restrictions, station docking and five-minute dwell
+
+The former blanket 45 km/h station-approach rule is replaced with separate location-based training restrictions:
+
+- **Open Blue Line sections:** 75 km/h (80 km/h remains the absolute simulator capability ceiling).
+- **TSP / traffic-light approach:** 45 km/h from 150 m before each mapped TSP chainage.
+- **Station approach:** 20 km/h for the final 200 m before the station stop, then zero at the station.
+
+The 28 represented TSP references are: 4.3, 4.5, 6.2, 6.3, 8.1, 8.2, 8.5, 8.6, 9.2, 10.3, 10.5, 12.2, 12.4, 12.8, 13, 13.3, 14.9, 15, 15.4, 15.7, 15.8, 15.9, 16.4, 23, 25.3, 25.8, 26.3, 26.4 km. Matching unlit TSP markers are placed in the 3D route scenery at those chainages and excluded from the roadside-object recycling loop. If restriction windows overlap, the lowest active limit wins. The generic ATP intervention stops the vehicle if it exceeds the active limit while SATO / RM enforcement is enabled; ATP-CutOut remains excluded.
+
+**SATO passenger operation:** passenger doors open automatically on station docking and a real-time five-minute dwell timer starts. Vehicle HMI and Driving show the countdown. The driver CLOSE DOORS control stays disabled until all five minutes have elapsed. The driver then selects **CLOSE DOORS (DRIVER) / DEPART**. After closure, the driver selects the next station and completes a fresh movement-authority request, explicit simulated OCC grant and driver acknowledgement before movement. The route selector permits only the next station in sequence. For non-SATO modes, door opening is manual and starts the five-minute timer; passenger-exchange completion remains required before closure.
+
+TSP chainages are read from the photograph of the provisional schematic dated 30.08.2023 and should be confirmed against the current approved TSP register/alignment. The 150 m TSP approach, 200 m station approach, 20 km/h station limit and five-minute dwell are simulator assumptions, not approved ART restrictions, braking curves, signal aspects or door-control rules.
