@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.3
+# ART Driver Operational Simulator — Concept Prototype V2.4
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.3  
+**Current version:** Concept V2.4  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -98,3 +98,18 @@ The road scene remains illustrative scenery and does not represent a surveyed ro
 - Updated cockpit HMI text to show hydrogen/fuel-cell, propulsion, guidance, OCC-link, movement-authority and speed states.
 
 The cabin layout is inspired by a modern transit driver's console but is an original conceptual model, not a reproduction or measured model of a specific ART vehicle. OCC messages are illustrative and are not approved radio phraseology.
+
+
+## V2.4 — Visual proportion refinement
+
+The V2.4 visual revision responds to the first tablet inspection of the V2.3 cockpit. The earlier dashboard screens and wheel looked oversized and obstructed much of the forward view.
+
+Changes:
+- Reduced the central and side HMI screen sizes and lowered them closer to the dashboard surface.
+- Repositioned the display layout into a compact three-screen arrangement: central driver information, left system status and right OCC status.
+- Reduced the steering-wheel diameter and adjusted its position to better suit the seated first-person viewpoint.
+- Lowered and simplified the wraparound console to leave more of the windscreen view open.
+- Reworked the forward road / guideway scene with clearer edge lines, subtle guidance-corridor markers, centre markings, a junction, illustrative signal heads and roadside scenery.
+- Changed the cockpit HMI wording to shorter labels intended to fit the compact screens.
+
+These are visual-design refinements to a conceptual model. They do not establish real vehicle dimensions, ergonomics or actual ART equipment layouts.
