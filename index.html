@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.48</title>
+<title>ART Driver Operational Simulator — Concept V2.49</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -166,7 +166,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.48 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.49 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -255,7 +255,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 
 <div class="hmi-route-panel">
   <div class="hmi-route-heading">ROUTE SET-UP · STATION TO STATION</div>
-  <p>Set the next station destination from the vehicle's current location before transmitting a fresh movement-authority request.</p>
+  <p>Select any destination station ahead of the vehicle's current location. Intermediate passenger stations remain part of the journey.</p>
   <div class="hmi-route-fields">
     <div class="tile"><b>FROM / CURRENT LOCATION</b><span id="hmiRouteFromStatus">REMBUS DEPOT</span></div>
     <div class="tile"><b>TO / DESTINATION STATION</b>
@@ -1035,7 +1035,7 @@ function setHmiRoute(){
   if(!selector||selector.value===""){log("Select a destination station on the Vehicle HMI before setting the route.","SYSTEM");refresh();return;}
   const originIndex=S.stationIndex-1;
   const destinationIndex=Number(selector.value);
-  if(!Number.isInteger(destinationIndex)||destinationIndex!==S.stationIndex||destinationIndex<0||destinationIndex>=ART_STATIONS.length){log("Select the next station in sequence. This training route is set one station at a time from the current location.","SYSTEM");refresh();return;}
+  if(!Number.isInteger(destinationIndex)||destinationIndex<S.stationIndex||destinationIndex<0||destinationIndex>=ART_STATIONS.length){log("Select a destination station ahead of the current location. Previously served stations are not available.","SYSTEM");refresh();return;}
   S.routeOriginIndex=originIndex;S.routeDestinationIndex=destinationIndex;S.routeSet=true;S.routeLegComplete=false;S.routeCompleted=false;
   log("Driver route set on Vehicle HMI: "+routeStationLabel(originIndex)+" to "+routeStationLabel(destinationIndex)+". Complete the OCC movement-authority request, grant and driver acknowledgement before departure.","DRIVER");refresh();
 }
@@ -1276,12 +1276,12 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   const currentOriginIndex=S.routeSet?S.routeOriginIndex:S.stationIndex-1;
   const currentOriginLabel=routeStationLabel(currentOriginIndex);
   const selectedDestinationLabel=S.routeDestinationIndex>=0?routeStationLabel(S.routeDestinationIndex):"";
-  const routeDescription=S.routeSet?currentOriginLabel+" → "+selectedDestinationLabel:S.routeLegComplete?"ARRIVED AT "+currentOriginLabel+" — SELECT NEXT STATION":"ROUTE NOT SET — SELECT DESTINATION";
+  const routeDescription=S.routeSet?currentOriginLabel+" → "+selectedDestinationLabel:S.routeLegComplete?"ARRIVED AT "+currentOriginLabel+" — SELECT A FORWARD DESTINATION":"ROUTE NOT SET — SELECT DESTINATION";
   put("routeJourneyText",routeDescription,S.routeSet?"good":S.routeLegComplete?"pending":"fault");
   put("hmiRouteFromStatus",currentOriginLabel,"good");
   put("hmiRouteStatus",routeDescription,S.routeSet?"good":S.routeLegComplete?"pending":"fault");
   const destinationSelector=$("hmiRouteDestination");
-  if(destinationSelector){if(S.routeSet)destinationSelector.value=String(S.routeDestinationIndex);else if(destinationSelector.value!==""&&Number(destinationSelector.value)!==S.stationIndex)destinationSelector.value="";Array.from(destinationSelector.options).forEach(option=>{if(option.value==="")return;option.disabled=Number(option.value)!==S.stationIndex;});destinationSelector.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted;}
+  if(destinationSelector){if(S.routeSet)destinationSelector.value=String(S.routeDestinationIndex);else if(destinationSelector.value!==""&&Number(destinationSelector.value)<S.stationIndex)destinationSelector.value="";Array.from(destinationSelector.options).forEach(option=>{if(option.value==="")return;option.disabled=Number(option.value)<S.stationIndex;});destinationSelector.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted;}
   const setRouteButton=$("setHmiRoute");
   if(setRouteButton){setRouteButton.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted||!destinationSelector||destinationSelector.value==="";setRouteButton.textContent=S.routeSet?"ROUTE ACTIVE":S.routeLegComplete?"SET NEXT ROUTE":"SET ROUTE";}
   const routeProgressFill=$("routeProgressFill");if(routeProgressFill)routeProgressFill.style.width=routeProgress+"%";
