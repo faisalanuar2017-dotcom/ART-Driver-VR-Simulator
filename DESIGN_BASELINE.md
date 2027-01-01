@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.26
+# ART Driver Operational Simulator — Design Baseline V2.27
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.26  
+**Simulator version:** Concept Prototype V2.27  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1075,3 +1075,21 @@ No further reduction or relocation of the circle is included in V2.26. The speed
 
 ### 35.3 Functional and verification boundary
 The displayed speed remains dynamically driven by the simulator state. V2.26 is a visual refinement only; it does not change the scenario logic, simulated movement authority sequence, radio functions, road-motion logic or control behaviour. Source values were re-fetched after commit to verify the speed scale and ring geometry. Actual readability and fit should continue to be checked on the HONOR Pad 9 and Meta Quest 3. This prototype is not an approved operational simulator and has no live interface to ART or OCC systems.
+
+
+## 36. V2.27 — Consistent and more legible 3D HMI typography
+
+### 36.1 Typography hierarchy
+The three cockpit HMI panels now share one typography hierarchy:
+- Panel headings: A-Frame text scale `0.26 0.26 0.26`, white.
+- Operational status text: A-Frame text scale `0.24 0.24 0.24`, light high-contrast text.
+- Dashboard START / CHECK and OCC RADIO labels: increased from `0.21` to `0.23` scale.
+
+### 36.2 Status information layout
+To allow larger type without unnecessary line wrapping, the left system panel presents four concise rows: H2 / fuel cell, propulsion, guidance, and controls. The central panel presents three concise rows: H2 / fuel cell, propulsion and guidance. The right OCC panel presents four concise rows: radio, request, OCC response and authority. Status values continue to be populated dynamically from the existing simulator state.
+
+### 36.3 Unchanged speed gauge and functionality
+The central speed numeral remains at `2.0 2.0 2.0`. The circular gauge remains at inner radius `0.095`, outer radius `0.112`, and position `-.45 0 .095`. The typography refinement does not alter speed-state logic, road motion, radio operation, movement request, simulated OCC grant / withhold, or driver acknowledgement.
+
+### 36.4 Verification boundary
+The updated HTML was checked for JavaScript syntax, duplicate element IDs and unresolved references used by the JavaScript. The committed source was fetched again to verify the new text scales and retained speed-gauge geometry. These checks do not replace visual confirmation on the HONOR Pad 9 and Meta Quest 3; actual legibility and line fit should be reviewed at the driver's seated eye point. The prototype is for training and research only and has no live ART or OCC connection.
