@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.96
+# ART Driver Operational Simulator — Concept Prototype V2.97
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.96  
+**Current version:** Concept V2.97  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -764,3 +764,12 @@ The station-side selection logic is direction-aware. **Stutong (SM07)** is separ
 The active route progression in this build remains the UP journey from Rembus Depot towards Hikmah Exchange. The DOWN-side mapping is defined in the station-side logic for the future return-journey increment, but a complete reverse route, reverse station progression, scenery progression and driver-selectable direction control are **not yet implemented**. The Stutong platform geometry and the directional door-side convention require confirmation against approved project drawings before being treated as actual infrastructure or operating rules.
 
 All automatic door opening, dwell timing, door proving, interlock release, ATC behaviour and platform-side selection are illustrative training logic only. They are not connected to an actual ART, ATC, CBTC, OCC or door-control system and are not validated operating instructions.
+
+
+## V2.97 — Station docking capture correction
+
+V2.97 corrects a station-arrival condition in the SATO / ATC movement loop. The final proportional speed-reduction stage could reduce speed towards zero before the route odometer reached the exact station chainage. Because the earlier docking trigger required the proposed position to cross the exact chainage, the vehicle could stop just short of the station and never enter the docked state.
+
+The station-arrival detector now uses a **5 m conceptual docking capture window**. When the next selected station is within this window, the route position is snapped to the station reference and the existing station-arrival function is called. The established arrival sequence then stops the vehicle, sets DOCKED status, selects the platform-facing side and, in SATO mode, opens the simulated platform-side doors and starts the dwell timer. The opposite-side doors remain locked.
+
+The 5 m capture window is a software tolerance for this demonstrator, not a real ART stopping tolerance, platform alignment criterion or validated docking accuracy. Browser-level testing is still required to confirm station arrival, visible HMI updates, door-side indication and dwell countdown in the deployed site.
