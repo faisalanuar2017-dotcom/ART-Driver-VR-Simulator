@@ -807,3 +807,10 @@ The driver camera has been adjusted to a seated eye-level position (conceptual c
 The forward windscreen, dashboard, central and side HMI displays, steering wheel and footwell remain in the scene. The existing left / front / right camera-view controls are retained. The wider field of view is a visual design choice for this prototype, not a validated human-factors setting. Review the apparent scale, distortion, side-window visibility and HMI readability on the target display / headset.
 
 This is a geometry and camera-layout improvement, not a photorealistic finish. Verified ART cab photographs, dimensions and equipment references are still required for a faithful vehicle-specific recreation.
+
+
+## V3.00 — ART-01 cockpit envelope and opposing-vehicle clearance
+
+The cockpit interior geometry is now grouped and horizontally constrained to a narrower ART-01 vehicle envelope. The driver camera remains outside that scaled geometry group, so its eye position and view controls are not scaled. ART-02 remains centred on the DOWN virtual guidance line at x=2.15; its lane position has not been shifted to hide the overlap. This change is intended to prevent the oversized conceptual dashboard and side-cab geometry from extending into the opposing ART lane in the driver's view.
+
+Review the deployed scene for cockpit proportions, HMI legibility, steering / pedal alignment, side-window sightlines and ART-02 passing clearance. The horizontal scale is provisional and requires visual review; it is not an actual ART vehicle dimension. This is a source-level geometry adjustment and has not been runtime-tested in the user's browser.
