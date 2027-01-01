@@ -1,32 +1,73 @@
-# ART Driver Operational VR Simulator — Prototype V1
+# ART Driver Operational Simulator — Concept Prototype V2.0
 
-## Purpose
-A browser-based WebXR training demonstrator for a driver-perspective ART cabin and scripted OCC communication. It demonstrates the normal training workflow from driver reporting to simulated revenue-line entry.
+A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-## Included
-- `index.html` — complete A-Frame scene, driver dashboard, scripted OCC controller and scenario state logic.
-- `DESIGN_BASELINE.md` — architecture, scenario, boundaries and development notes.
+**Current version:** Concept V2.0  
+**Scenario:** ART-001  
+**Platform:** HTML, JavaScript, A-Frame and WebXR  
+**Purpose:** Research, experimentation and simulator-development study
 
-## Run on Windows
-1. Extract this folder.
-2. Open a terminal in this folder.
-3. Run `py -m http.server 8000`
+## V2.0 features
+
+- Conceptual ART driver cabin with a seated, first-person viewpoint.
+- Steering-wheel interaction.
+- Simplified accelerator and brake interactions.
+- Vehicle HMI concept with illustrative hydrogen/fuel-cell, propulsion, guidance, steering and braking status.
+- Simulated OCC radio communication.
+- Separate driver movement request, simulated OCC grant and driver acknowledgement.
+- Generic movement-supervision concept.
+- Operations panel, HMI, OCC radio and driving tabs.
+- Cockpit view and full-screen options.
+- Basic training scenario state and event log.
+
+## Training scenario outline
+
+1. Vehicle assigned and driver reporting.
+2. Cabin inspection.
+3. Simulated vehicle start-up.
+4. Illustrative system-readiness review.
+5. Establish simulated radio communication with OCC.
+6. Submit movement-authority request.
+7. OCC role makes a separate simulated decision.
+8. Driver acknowledges the simulated instruction.
+9. Explore simplified vehicle-control interactions.
+
+The prototype deliberately separates the driver's request from the OCC grant and acknowledgement. It does not automatically grant movement authority.
+
+## How to run
+
+### GitHub Pages
+Open the published project site:
+
+https://faisalanuar2017-dotcom.github.io/ART-Driver-VR-Simulator/
+
+### Local Windows test
+1. Download or clone the repository.
+2. Open a terminal in the project folder.
+3. Run `py -m http.server 8000`.
 4. Open `http://localhost:8000` in Chrome.
-5. Use the buttons in the panel. You can also use WASD and mouse look in the 3D cabin.
-6. To test VR, use a secure HTTPS host and open the URL in the Meta Quest Browser. Select Enter VR. A-Frame and its CDN must be reachable.
 
-## Prototype interactions
-- Report for duty
-- Cabin inspection
-- Simulated start-up
-- Simulated system check
-- Call OCC
-- Request simulated movement authorisation
-- Acknowledge OCC instruction
-- Simulated departure
-- Confirm revenue-line entry
-- View assessment summary
-- Reset scenario
+The page loads A-Frame 1.7.0 from its CDN, so an internet connection is required. WebXR immersive mode requires a compatible browser and a secure context (HTTPS or localhost).
 
-## Important limitations
-This is a concept demonstrator, not an approved training device or operational control system. It does not interface with a real ART vehicle, OCC, hydrogen system, LiDAR, virtual track, signalling, traffic signal priority or movement authority system. All vehicle indications and OCC decisions are illustrative. Replace the scenario, terminology, checks, interlocks and assessment criteria with approved project documentation and obtain engineering, operations, safety and training validation before formal use.
+## Project files
+
+- `index.html` — simulator interface, 3D cabin scene and scenario logic.
+- `README.md` — project overview and instructions.
+- `DESIGN_BASELINE.md` — conceptual design baseline, workflow and validation boundaries.
+
+## Research scope and limitations
+
+This project is a conceptual research and learning demonstrator. It is not an approved operational simulator, formal competency assessment tool, vehicle-control application or validated representation of the SMSB ART vehicle.
+
+The hydrogen/fuel-cell indications, start-up states, HMI messages, vehicle dynamics, steering response, braking response, guidance status and OCC dialogue are illustrative only. No actual hydrogen pressures, fuel-cell limits, diagnostic codes, safety interlocks, braking performance or operating thresholds are modelled.
+
+The movement-supervision interface is generic. **CBTC is not assumed to be the actual ART control technology.** Confirm the actual control-system architecture before introducing system-specific behaviour or terminology.
+
+There is no connection to an ART vehicle, hydrogen equipment, LiDAR, signalling, CBTC, OCC or operational network. Do not use this prototype for real vehicle operation or operational decision-making.
+
+Any later use for formal training would require validation of the vehicle geometry, controls, operational sequence, system behaviour, radio protocol, movement-authority process, abnormal scenarios and assessment criteria by appropriately authorised project engineering, operations, safety and training personnel.
+
+## Version history
+
+- **V1.0–V1.2:** Initial browser-based driver-cabin and operations-panel prototypes.
+- **V2.0:** Redesigned conceptual structure with steering, accelerator/brake interaction, illustrative hydrogen HMI, OCC communication and generic movement-supervision workflow.
