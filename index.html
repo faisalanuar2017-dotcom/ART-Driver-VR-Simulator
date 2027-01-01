@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.87</title>
+<title>ART Driver Operational Simulator — Concept V2.88</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -303,6 +303,98 @@ body.troubleshooting-view #cockpitDashboardHud .cockpit-card.is-minimised{height
 body.troubleshooting-view #cockpitDashboardHud .cockpit-panel-toggle{display:none!important}
 body.troubleshooting-view #cockpitRouteMap{display:none!important}
 @media(max-width:700px){body.troubleshooting-view #cockpitDashboardHud{grid-template-columns:1fr!important;grid-auto-rows:auto!important}body.troubleshooting-view #cockpitDashboardHud .cockpit-card{min-height:190px!important}}
+
+/* V2.88 compact cockpit panels: fit the key information without internal scrolling. */
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
+ top:58px!important;left:2vw!important;right:2vw!important;
+ height:min(32vh,300px)!important;max-height:300px!important;
+ grid-template-columns:minmax(0,1.75fr) minmax(0,1.2fr) minmax(0,1.05fr) minmax(0,1.05fr)!important;
+ gap:6px!important;overflow:hidden!important;align-items:stretch!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card{
+ min-width:0!important;min-height:0!important;height:100%!important;
+ padding:7px!important;border-radius:11px!important;overflow:hidden!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-title{
+ font-size:clamp(10px,.78vw,12px)!important;line-height:1.12!important;
+ gap:5px!important;margin-bottom:5px!important;padding-right:66px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .title-icon{
+ width:22px!important;height:22px!important;font-size:13px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-panel-toggle{
+ right:4px!important;top:4px!important;padding:3px 4px!important;font-size:7px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body{
+ min-height:0!important;height:calc(100% - 28px)!important;
+ max-height:none!important;overflow:hidden!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-flow-list{
+ height:100%!important;gap:4px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-flow-row{
+ grid-template-columns:17px minmax(0,.9fr) minmax(0,1.1fr)!important;
+ gap:4px!important;padding:3px 5px!important;border-radius:7px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-flow-row strong,
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-value{
+ font-size:clamp(8px,.62vw,10px)!important;line-height:1.12!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-occ-list{gap:5px!important}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-occ-row{
+ grid-template-columns:15px minmax(0,1fr) 70px!important;
+ gap:3px!important;padding:4px!important;min-height:31px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-occ-row strong{
+ font-size:clamp(8px,.62vw,10px)!important;line-height:1.1!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .status-indicator{
+ width:70px!important;min-width:70px!important;max-width:70px!important;
+ font-size:8px!important;padding:4px 2px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .fault-status-list{gap:4px!important}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .fault-status-row{
+ padding:4px!important;gap:3px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .fault-status-row strong,
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .fault-state{
+ font-size:8px!important;line-height:1.1!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .fault-actions{
+ gap:4px!important;margin-top:5px!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .fault-actions button{
+ padding:5px 3px!important;font-size:8px!important;line-height:1.1!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .door-hmi{gap:4px!important}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .door-side-grid{gap:4px!important}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .door-side{padding:4px!important}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .door-side b,
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .door-lamp{font-size:8px!important}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .door-graphic{height:28px!important}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .door-interlock{font-size:8px!important;padding:3px!important}
+body.troubleshooting-view #cockpitDashboardHud{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important;
+}
+body.troubleshooting-view #cockpitDashboardHud .cockpit-card{
+ min-height:0!important;height:100%!important;overflow:hidden!important;
+}
+body.troubleshooting-view #cockpitDashboardHud .cockpit-card-body{
+ overflow:hidden!important;height:calc(100% - 28px)!important;
+}
+@media(max-width:900px){
+ body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr)!important;
+  height:min(48vh,430px)!important;max-height:430px!important;
+ }
+ body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card{min-height:180px!important}
+ body.troubleshooting-view #cockpitDashboardHud{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(190px,1fr)!important}
+}
+@media(max-width:560px){
+ body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud,
+ body.troubleshooting-view #cockpitDashboardHud{grid-template-columns:1fr!important}
+}
 </style>
 </head>
 <body>
