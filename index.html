@@ -818,7 +818,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   put("cbtcAuthorityStatus",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
   put("cbtcAtpStatus",cbtcAtp,atpClass);
   put("cbtcPositionStatus",cbtcPos,S.checked?"good":"pending");
-  put("activeSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_MAX_SPEED_KMH?"pending":"good");
+  put("activeSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   put("driveSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   const nextStation=ART_STATIONS[S.stationIndex]||null;
   const stationText=S.stationArrived?S.currentStationName+" — VEHICLE STOPPED":nextStation?"NEXT: "+nextStation.name+" — "+(nextStation.distanceKm*1000).toFixed(0)+" m":"ALL PLANNED STATIONS SERVED";
