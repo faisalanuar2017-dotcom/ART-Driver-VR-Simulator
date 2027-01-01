@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.75</title>
+<title>ART Driver Operational Simulator — Concept V2.76</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1470,8 +1470,8 @@ function roadMotionFrame(now){
   }
   // SATO: continuous accelerator input requests traction; ATC regulates mapped speed.
   // Pedal-release countdown continues even if the vehicle has already coasted to zero.
-  if(S.cbtcMode==="SATO"&&!S.stationArrived&&!S.brakeHeld&&!S.atpTripLatched&&dt>0&&(S.moving||(!S.acceleratorHeld&&S.satoReleaseElapsedSec>0))){
-    if(S.acceleratorHeld){S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;}
+  if(S.cbtcMode==="SATO"&&!S.stationArrived&&!S.brakeHeld&&!S.atpTripLatched&&dt>0&&(S.acceleratorHeld||S.moving||(!S.acceleratorHeld&&S.satoReleaseElapsedSec>0))){
+    if(S.acceleratorHeld){S.moving=true;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;}
     else{
       S.satoReleaseElapsedSec+=dt;
       const remaining=Math.max(0,15-Math.ceil(S.satoReleaseElapsedSec));
