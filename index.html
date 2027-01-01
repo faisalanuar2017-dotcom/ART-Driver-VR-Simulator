@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.60</title>
+<title>ART Driver Operational Simulator — Concept V2.61</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1086,7 +1086,7 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
 const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
@@ -1163,6 +1163,16 @@ function triggerAtpIntervention(zone,positionKm=S.tripKm){
   log("ATP intervention: simulated speed exceeded "+zone.limit+" km/h at "+zone.label+". The training vehicle has automatically stopped at trip reference "+positionKm.toFixed(3)+" km. Movement authority and driver acknowledgement have been cancelled. Reset CBTC mode before requesting movement again.","SYSTEM");
   log("ART-01, OCC: ATP intervention and automatic stop reported. Please confirm the vehicle remains stationary. A CBTC mode reset, fresh movement-authority request, OCC grant and driver acknowledgement are required before movement can resume.","OCC");
   refresh();
+}
+function triggerSatoReleaseEmergencyBrake(){
+ if(S.atpTripLatched||S.cbtcMode!=="SATO"||!S.moving)return;
+ S.atpTripLatched=true;S.atpTripZone="SATO TRACTION RELEASE TIMEOUT";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
+ S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.satoReleaseElapsedSec=0;S.pedal="EMERGENCY BRAKE APPLIED";
+ S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
+ stage(S.radio?5:4);
+ log("SATO traction request was not maintained for 15 seconds. Emergency Brake (EB) applied and the vehicle brought to a simulated stop. Movement authority has been cancelled.","SYSTEM");
+ log("ART-01, OCC: SATO traction release timeout and EB application reported. Vehicle stopped at KM "+S.tripKm.toFixed(3)+". Request a fresh movement authority; departure is inhibited until OCC grants the request and the driver acknowledges it.","OCC");
+ refresh();
 }
 function resetCbtcMode(){
   if(!S.atpTripLatched||S.speed>0||S.moving){log("CBTC mode reset is only available after an ATP intervention and a complete stop.","SYSTEM");refresh();return;}
@@ -1345,9 +1355,12 @@ function roadMotionFrame(now){
     }
     if(!S.atpTripLatched){S.moving=S.speed>.05;refresh();}
   }
-  // SATO: driver must continuously hold the accelerator to request traction;
-  // ATC automatically regulates speed to the mapped target and anticipates restrictions.
+  // SATO: continuous accelerator input requests traction; ATC regulates mapped speed.
+  // A 15-second uninterrupted pedal release triggers EB and requires a fresh OCC grant.
   if(S.cbtcMode==="SATO"&&S.moving&&!S.stationArrived&&!S.brakeHeld&&!S.atpTripLatched&&dt>0){
+    if(S.acceleratorHeld)S.satoReleaseElapsedSec=0;
+    else S.satoReleaseElapsedSec+=dt;
+    if(S.satoReleaseElapsedSec>=15){triggerSatoReleaseEmergencyBrake();return;}
     const targetSpeed=S.acceleratorHeld?getAtcTargetSpeed(S.tripKm):0;
     const rate=S.speed<targetSpeed?2.5:4.0;
     if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
@@ -1703,12 +1716,12 @@ function steer(delta){if(!S.acked||!S.maIssued||!S.cbtcMode)return;S.steer=Math.
 function canDriverMove(){return !S.atpTripLatched&&!S.stationArrived&&!S.routeCompleted&&!S.routeLegComplete&&S.routeSet&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
 function setAcceleratorHeld(held){
   if(!held){
-    if(S.cbtcMode==="SATO"){S.acceleratorHeld=false;S.pedal="ATC TRACTION RELEASED";refresh();return;}
+    if(S.cbtcMode==="SATO"){S.acceleratorHeld=false;S.satoReleaseElapsedSec=0;S.pedal="ATC TRACTION RELEASED";refresh();return;}
     if(S.acceleratorHeld){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="RELEASED";refresh();}return;
   }
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
   if(S.cbtcMode==="SATO"){
-    S.brakeHeld=false;S.acceleratorHeld=true;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
+    S.brakeHeld=false;S.acceleratorHeld=true;S.satoReleaseElapsedSec=0;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
     log("SATO traction requested. Keep the accelerator pressed; ATC automatically regulates traction and limits speed to the mapped route profile. Releasing the accelerator removes the traction request.","DRIVER");refresh();return;
   }
   if(S.acceleratorHeld)return;
