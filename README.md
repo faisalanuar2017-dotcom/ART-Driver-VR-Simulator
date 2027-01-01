@@ -1,4 +1,4 @@
-# ART Driver Operational Simulator — Concept Prototype V2.0
+# ART Driver Operational Simulator — Concept Prototype V2.1
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
@@ -7,7 +7,7 @@ A browser-based, driver-perspective research and learning prototype exploring ho
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
 
-## V2.0 features
+## V2.1 features
 
 - Conceptual ART driver cabin with a seated, first-person viewpoint.
 - Steering-wheel interaction.
@@ -48,6 +48,12 @@ https://faisalanuar2017-dotcom.github.io/ART-Driver-VR-Simulator/
 4. Open `http://localhost:8000` in Chrome.
 
 The page loads A-Frame 1.7.0 from its CDN, so an internet connection is required. WebXR immersive mode requires a compatible browser and a secure context (HTTPS or localhost).
+
+### V2.1 additions
+- Extended forward road environment visible through the windscreen, with road edges, lane markings, a simulated junction, roadside trees/buildings and illustrative traffic signals.
+- Optional sound control. After the user taps SOUND ON, the browser can play a low synthetic cabin ambience and short interface/radio tones. Sound can be muted with SOUND OFF.
+
+The audio is procedural synthesis, not recorded vehicle, hydrogen-system or OCC audio. Browser/device audio support and user-gesture requirements may vary.
 
 ## Project files
 
