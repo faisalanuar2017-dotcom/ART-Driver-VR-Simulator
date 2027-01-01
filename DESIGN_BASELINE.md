@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.12
+# ART Driver Operational Simulator — Design Baseline V2.13
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.12  
+**Simulator version:** Concept Prototype V2.13  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -656,3 +656,38 @@ The source was checked for JavaScript syntax, matching HTML IDs, updated seat / 
 
 ### 25.7 Version history update
 - **V2.12:** Advanced seat and eye point by a further 300 mm, relocated both pedals forward beneath the cockpit, and increased HMI recline / inward orientation.
+
+
+## 26. V2.13 — Side-offset pedal visibility and footwell layout
+
+### 26.1 Design review finding
+The V2.12 first-person screenshot showed that the steering wheel obscured much of the pedal geometry. Although the pedal objects were placed forward beneath the cockpit, their projected positions remained close to the steering centreline.
+
+### 26.2 V2.13 pedal arrangement
+The two pedal controls are now modelled as distinct side-offset assemblies:
+- **Brake:** left side of the driver's footwell.
+- **Accelerator:** right side of the driver's footwell.
+- Both assemblies are located low and forward beneath the dashboard.
+- A common visual footwell base provides a clear reference surface.
+- Each pedal face is inclined slightly toward the driver and has an associated support block.
+- BRAKE / ACCELERATOR and PRESS labels make the functions easier to distinguish in the first-person view.
+
+### 26.3 Interaction continuity
+The original element IDs `brake3d` and `accelerator3d` are retained. Existing JavaScript event handlers therefore continue to bind to the relocated pedal objects without changing the training state-machine functions.
+
+### 26.4 Retained driver station
+V2.13 retains the V2.12 seat and eye point, steering wheel, angled left / central / right HMI assemblies, road scenery, dashboard buttons, simulated OCC request / grant / withhold / acknowledgement workflow, and cockpit / operations view.
+
+### 26.5 Human-factors validation required
+The side-offset arrangement improves visual separation in the prototype but does not establish a validated pedal layout. Further review should check:
+- Driver foot spacing and natural ankle / knee posture.
+- Accelerator and brake reach without lateral body movement.
+- Heel-rest location and foot transfer path between pedals.
+- Clearance from steering column, seat structure and dashboard.
+- Pedal face angle, travel, actuation force and return behaviour.
+- Visibility and legibility in the seated position.
+
+Actual ART cab measurements and authorised human-factors review are required before treating the arrangement as a representative vehicle layout.
+
+### 26.6 Version history update
+- **V2.13:** Separated the brake and accelerator into visible left / right footwell assemblies while retaining the existing interactive control IDs.
