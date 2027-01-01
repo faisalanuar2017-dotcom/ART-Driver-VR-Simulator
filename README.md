@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.28
+# ART Driver Operational Simulator — Concept Prototype V2.29
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.28  
+**Current version:** Concept V2.29  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -430,3 +430,15 @@ V2.28 responds to the tablet screenshot review, where the V2.27 type-size adjust
 - The panel layout, central speed numeral scale `2.0`, and circle radii `0.095 / 0.112` are retained.
 
 This remains a visual research prototype. Confirm line fit and legibility on the HONOR Pad 9 and Meta Quest 3; source validation cannot confirm the final rendered appearance.
+
+
+## V2.29 — Emphasised H2 and propulsion readiness text
+
+V2.29 gives the two primary readiness indications on the left System Status panel greater visual priority.
+
+- `H2 / FC READY*` and `PROPULSION READY*` are displayed as separate text elements at scale `0.40`.
+- The two lines update dynamically from the simulated start-up state.
+- Guidance and control status remain below at scale `0.29` to preserve a clear hierarchy.
+- The central speed numeral and circular gauge retain their V2.28 settings.
+
+The typography is a visual training-prototype setting and requires confirmation on the HONOR Pad 9 and Meta Quest 3. No live vehicle or OCC interface is present.
