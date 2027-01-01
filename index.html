@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.82</title>
+<title>ART Driver Operational Simulator — Concept V2.83</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -246,7 +246,7 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
    on wide landscape screens, with readable text and scrollable card bodies. */
 @media(min-width:1100px){
  #cockpitDashboardHud{
-   grid-template-columns:minmax(0,2fr) minmax(0,1.05fr) minmax(0,1.15fr) minmax(0,1.15fr);
+   grid-template-columns:minmax(0,1.8fr) minmax(0,1.3fr) minmax(0,1.05fr) minmax(0,1.15fr);
    height:min(31vh,285px);
    gap:8px;
    top:62px;
@@ -259,7 +259,7 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
  .cockpit-occ-row{grid-template-columns:19px minmax(0,.9fr) minmax(0,1fr);gap:4px;padding:5px}
  .cockpit-occ-row strong{font-size:clamp(10px,.68vw,11px)}
  .cockpit-occ-row span:last-child{font-size:clamp(9px,.62vw,10px)}
- .fault-status-row{padding:6px 5px}
+ .fault-status-row{padding:4px 5px}.fault-status-row strong,.fault-state{font-size:clamp(8px,.55vw,9px)}.fault-actions{gap:5px}.fault-actions button{font-size:9px;padding:5px 4px;line-height:1.1}
  .fault-status-row strong,.fault-state{font-size:clamp(9px,.62vw,10px)}
  .fault-actions button,.door-controls button{font-size:10px;padding:6px 4px}
  .door-hmi{height:calc(100% - 31px);gap:5px}
@@ -285,7 +285,7 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
  .cockpit-card-body{overflow:auto;min-height:0}
  .fault-cockpit-card,.door-cockpit-card{grid-column:1/-1}
 }
-.status-indicator{width:auto;min-width:66px;max-width:82px;justify-self:end;padding:4px 6px;border-radius:6px;border:1px solid #a3444b;background:#672b32;color:#ffe1e1;font-size:9px;font-weight:900;line-height:1.1;white-space:nowrap;text-align:center}.status-indicator.ready{border-color:#20a965;background:#075b35;color:#e0ffed}.status-indicator.not-ready{border-color:#a3444b;background:#672b32;color:#ffe1e1}#cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row{grid-template-columns:18px minmax(0,1fr) 76px;gap:5px;padding:4px 6px}#cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row strong{font-size:clamp(9px,.68vw,11px);white-space:nowrap}#cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row .cockpit-marker{width:16px;height:16px}.failure-code-row{display:flex;justify-content:space-between;gap:8px;padding:5px 7px;border:1px solid #31566b;border-radius:6px;background:#071e2c;font-size:10px}.failure-code-row strong{color:#ffd1d1;font-weight:900}.failure-code-row span{color:#ff9b9b;font-weight:800;text-align:right}</style>
+.status-indicator{display:inline-flex;align-items:center;justify-content:center;width:72px;min-width:72px;max-width:72px;justify-self:end;padding:4px 3px;border-radius:6px;border:1px solid #a3444b;background:#672b32;color:#ffe1e1;font-size:9px;font-weight:900;line-height:1.1;white-space:nowrap;text-align:center}.status-indicator.ready{border-color:#20a965;background:#075b35;color:#e0ffed}.status-indicator.not-ready{border-color:#a3444b;background:#672b32;color:#ffe1e1}#cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row{grid-template-columns:16px minmax(0,1fr) 72px;gap:4px;padding:3px 5px;min-height:32px}#cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row strong{font-size:clamp(9px,.68vw,11px);white-space:nowrap}#cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row .cockpit-marker{width:16px;height:16px}.failure-code-row{display:flex;justify-content:space-between;gap:8px;padding:5px 7px;border:1px solid #31566b;border-radius:6px;background:#071e2c;font-size:10px}.failure-code-row strong{color:#ffd1d1;font-weight:900}.failure-code-row span{color:#ff9b9b;font-weight:800;text-align:right}</style>
 </head>
 <body>
 <div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><div id="driverViewControls" aria-label="Driver camera view"><button type="button" data-driver-view="left">LEFT 90°</button><button type="button" data-driver-view="front" class="active">FRONT</button><button type="button" data-driver-view="right">RIGHT 90°</button><span id="driverStationSideReadout">STATION SIDE: WAITING FOR STATION</span></div><button id="fullBtn">FULL SCREEN</button></div>
@@ -1731,6 +1731,9 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
     if(marker){marker.textContent=state==="good"?"✓":state==="fault"?"!":"○";marker.className="cockpit-marker "+state;}
   };
   mini("cockpitCbtcLinkValue","cockpitCbtcLinkMarker",cbtcLink,S.checked?"good":"pending");
+   const linkStatusButton=$("cockpitCbtcLinkValue"),positionStatusButton=$("cockpitTrainPositionValue");
+   if(linkStatusButton){linkStatusButton.textContent=S.checked?"READY":"NOT READY";linkStatusButton.className="status-indicator "+(S.checked?"ready":"not-ready");}
+   if(positionStatusButton){positionStatusButton.textContent=S.checked?"CONFIRMED":"NOT CONFIRMED";positionStatusButton.className="status-indicator "+(S.checked?"ready":"not-ready");}
   mini("cockpitTrainPositionValue","cockpitTrainPositionMarker",S.checked?"SIMULATED POSITION DATA AVAILABLE":"NOT AVAILABLE",S.checked?"good":"pending");
   mini("cockpitMaValue","cockpitMaMarker",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
   mini("cockpitAtpValue","cockpitAtpMarker",cbtcAtp,atpClass);
