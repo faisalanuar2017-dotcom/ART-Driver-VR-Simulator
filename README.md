@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.11
+# ART Driver Operational Simulator — Concept Prototype V2.12
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.11  
+**Current version:** Concept V2.12  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -215,3 +215,18 @@ Changes:
 - Retained the road environment, steering interactions, pedal interactions, dashboard buttons and simulated OCC workflow.
 
 The geometric changes are conceptual design assumptions only. Final seat, eye point, steering, pedal and display geometry must be validated using actual cab measurements, driver anthropometry, reach and clearance studies, field-of-view review and authorised human-factors engineering.
+
+
+## V2.12 — Forward seat / pedal geometry and driver-facing HMI
+
+V2.12 responds to the first-person review of V2.11.
+
+Changes:
+- Moved the seat cushion and backrest a further 300 mm forward in the conceptual cabin, while retaining their V2.11 height.
+- Moved the driver eye point forward by 300 mm to remain coordinated with the revised seat position; nominal eye height remains 1.76 m.
+- Moved both brake and accelerator pedal supports and clickable plates forward into the footwell beneath the cockpit, to z = -1.88 m in the conceptual model. Their labels are repositioned accordingly.
+- Increased the HMI recline toward the driver from 10 to 20 degrees.
+- Increased inward yaw of the left and right HMI assemblies from 10 to 15 degrees; the central HMI remains centred.
+- Retained dashboard, steering-wheel, HMI state, road, driver workflow, OCC and pedal/steering interactions.
+
+These are model-space design assumptions. The seat, eye point, pedal locations and HMI angles require actual cab-dimension, driver anthropometry, reach, leg-clearance, eye-point, sightline and display-glance validation.
