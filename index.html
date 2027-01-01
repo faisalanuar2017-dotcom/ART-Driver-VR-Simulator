@@ -1144,7 +1144,7 @@ const STATION_APPROACH_STAGE_3_KM=0.020; // 20 m: reduce to 15 km/h; then propor
 const DEPOT_DEPARTURE_DISTANCE_KM=0.300; // Initial 300 m from Rembus Depot.
 const BUILT_UP_SPEED_ZONES=[{startKm:4.0,endKm:5.6,label:"BUILT-UP CORRIDOR"},{startKm:7.0,endKm:10.5,label:"BUILT-UP CORRIDOR"},{startKm:13.0,endKm:16.2,label:"BUILT-UP CORRIDOR"},{startKm:18.5,endKm:27.0,label:"BUILT-UP CORRIDOR"}]; // Provisional visual zoning; replace with verified route chainage.
 const STATION_DWELL_DEFAULT_SEC=60; // Default dwell; driver may select a different preset on Vehicle HMI.
-const STATION_PLATFORM_SIDE={"SM01":"LHS","SM02":"LHS","SM07":"LHS"}; // User-provided island-platform examples; other stations provisionally use RHS pending verification.
+const STATION_PLATFORM_SIDE={"SM01":"RHS","SM02":"LHS","SM07":"LHS"}; // Platform-side mapping for travel toward Hikmah Exchange; SM01 Universiti confirmed RHS by user.
 function getStationPlatformSide(station){return STATION_PLATFORM_SIDE[station.code]||"RHS";}
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
 const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
