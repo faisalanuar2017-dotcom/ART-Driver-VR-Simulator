@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.31
+# ART Driver Operational Simulator — Concept Prototype V2.32
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.31  
+**Current version:** Concept V2.32  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -468,3 +468,18 @@ V2.31 adds a dynamic hydrogen-level display to the central driver HMI.
 - Reset restores the simulated H2 level to `100.0%`.
 
 The rate is an arbitrary training-display parameter to make the level change observable. It is not based on measured ART hydrogen consumption, tank capacity, fuel-cell efficiency, route profile or an engineering performance model. The display is not connected to the actual vehicle.
+
+
+## V2.32 — Trip kilometre counter and distance-based H2 consumption
+
+V2.32 adds a trip-distance counter and changes the H2 calculation to use kilometres travelled.
+
+- The central HMI displays `TRIP 0.000 KM`; the Driving panel also displays Trip Distance.
+- Trip distance accumulates only while the simulated vehicle is moving with a positive speed.
+- Distance increment per movement frame is `speed (km/h) × elapsed time (seconds) ÷ 3,600`.
+- Simulated H2 consumption is `3.6 percentage points per kilometre`. H2 level is reduced by the distance increment multiplied by this rate.
+- At 15 km/h, the trip counter adds approximately 0.25 km per minute and H2 falls by approximately 0.9 percentage points per minute.
+- Braking while still moving continues to accumulate distance at the reduced speed. A full stop pauses both distance accumulation and H2 consumption.
+- Reset returns trip distance to `0.000 km` and H2 level to `100.0%`.
+
+The consumption factor is retained from the former time/speed formula so the visible reduction rate remains comparable, but it is now calculated directly from distance. It is an illustrative training parameter, not measured ART vehicle data or a validated tank/range model.
