@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.13
+# ART Driver Operational Simulator — Concept Prototype V2.14
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.13  
+**Current version:** Concept V2.14  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -245,3 +245,19 @@ Changes:
 - Steering-wheel position, raised/forward seat, driver viewpoint, angled HMI, road scenery and OCC workflow are retained.
 
 The side-offset is a visualisation and interaction choice for the training prototype. Actual pedal spacing, foot travel, pedal force, reach envelope, heel support and leg posture require vehicle-specific ergonomic validation.
+
+
+## V2.14 — Integrated HMI instrument fascia
+
+V2.14 responds to the visual review requesting an HMI arrangement closer to a modern photorealistic transit cockpit.
+
+Changes:
+- Added one continuous dark instrument fascia behind the left, central and right HMI modules so the screens read as part of the dashboard rather than three separate monitors.
+- Added upper and lower trim lines to create a recessed / framed instrument-cluster appearance.
+- Added angled dashboard side wings to blend the central fascia into the wraparound console.
+- Retained separate screen functions: left subsystem status, central driver speed / vehicle state, right OCC / authority.
+- Increased the left/right display inward yaw slightly and increased HMI recline toward the driver.
+- Refined display housing and screen colours and increased selected text sizes for legibility.
+- Preserved existing HMI element IDs, state-update functions, pedal controls, steering interaction, road scenery and OCC workflow.
+
+The arrangement is an original conceptual design inspired by modern transit cockpit ergonomics, not a reproduction of any real vehicle console or a measured ART cab layout. Final geometry, visibility, display angles, glare and information hierarchy need human-factors review.
