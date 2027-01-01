@@ -1,7 +1,7 @@
 # ART Driver Operational Simulator — Design Baseline V2.96
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.96  
+**Simulator version:** Concept Prototype V2.97  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1711,3 +1711,28 @@ Stutong (SM07, schematic KM 15.6) is labelled CENTRAL_ISLAND in the station data
 Source-level checks should confirm: (1) UP selects RHS; (2) DOWN selects LHS; (3) SM07 is identified as CENTRAL_ISLAND; (4) SATO docking opens only the selected platform-facing door side; (5) opposite-side doors remain locked; (6) dwell starts on automatic opening; (7) early door closure is inhibited; (8) driver closure becomes available after dwell; and (9) traction remains inhibited until simulated doors are CLOSED / SECURED.
 
 The current deployed route supports the UP journey only. Reverse route selection, reverse station indexing, reverse scenery movement and end-to-end DOWN journey testing remain outstanding. The platform-side rule, door operation, dwell and interlock behaviour are conceptual training logic and are not approved ART operating rules, safety evidence or validated vehicle functions.
+
+
+## 63. V2.97 — Station docking capture correction
+
+### 63.1 Cause of the station-arrival failure
+
+The SATO / ATC final approach target speed is reduced proportionally to the remaining distance in the final 20 m. The previous station-arrival condition required the proposed odometer position to reach or pass the exact station chainage. Under the proportional deceleration loop, the vehicle could approach the chainage asymptotically and settle just short of it. In that state, the station-arrival function was never called, so DOCKED status, automatic door opening and passenger dwell were not initiated.
+
+### 63.2 Corrective logic
+
+A 5 m station docking capture window is now applied to the next selected station while a route leg is active. If the station is within 0.005 km, the movement loop treats the station as reached and snaps the route odometer to the station's defined chainage. The existing `arriveAtStation(station)` function then performs the normal station-stop state transition.
+
+The arrival sequence remains:
+1. Set speed to zero and stop simulated movement.
+2. Set station-arrived and station-docked states.
+3. Determine the direction-dependent platform-facing side.
+4. In SATO mode, open the selected platform-side doors and start the selected dwell timer.
+5. Keep the opposite-side doors locked.
+6. Refresh the Vehicle HMI, Driving page, cockpit door indication and route map.
+
+### 63.3 Verification requirements
+
+Verify at every selected station that the simulator enters DOCKED state when the vehicle reaches the 5 m capture window; speed becomes zero; the route marker snaps to the station chainage; SATO opens the correct platform-facing doors; the opposite side remains locked; and the selected dwell countdown starts and reaches zero. Also verify that non-SATO modes dock with doors closed and retain the manual door-opening procedure.
+
+The 5 m capture window is a conceptual software tolerance only. It is not an approved ART stopping tolerance, docking accuracy, platform alignment specification or safety-related control function. Live browser testing remains necessary.
