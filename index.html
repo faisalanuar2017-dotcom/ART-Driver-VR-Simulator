@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.22</title>
+<title>ART Driver Operational Simulator — Concept V3.23</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -805,23 +805,23 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <!-- V2.21 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
 <a-box position="0 -.27 -12150" width="110" height=".20" depth="24360" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
-<a-box id="roadSurface" position="0 -.09 -12150" width="22.0" height=".16" depth="24300" color="#3d454a" material="roughness:0.94;metalness:0.02"></a-box>
+<a-box id="roadSurface" position="0 -.09 -12150" width="26.0" height=".16" depth="24300" color="#3d454a" material="roughness:0.94;metalness:0.02"></a-box>
 <!-- Outer road edges; public traffic lanes sit outside the NJB-separated ART corridor. -->
-<a-box id="roadEdgeLeft" position="-10.85 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
-<a-box id="roadEdgeRight" position="10.85 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
+<a-box id="roadEdgeLeft" position="-12.85 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
+<a-box id="roadEdgeRight" position="12.85 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
 <!-- Trackless two-way ART corridor: one white virtual guidance line centred in each directional lane. -->
-<a-box id="artGuideUp" position="-2.15 .006 -12150" width=".075" height=".035" depth="24300" color="#f5f5ef"></a-box>
-<a-box id="artGuideDown" position="2.15 .006 -12150" width=".075" height=".035" depth="24300" color="#f5f5ef"></a-box>
+<a-box id="artGuideUp" position="-2.55 .006 -12150" width=".075" height=".035" depth="24300" color="#f5f5ef"></a-box>
+<a-box id="artGuideDown" position="2.55 .006 -12150" width=".075" height=".035" depth="24300" color="#f5f5ef"></a-box>
 <!-- Slim, low-profile NJB separators between ART and public traffic; illustrative geometry only. -->
-<a-box id="njbLeftBase" position="-4.55 .12 -12150" width=".30" height=".24" depth="24300" color="#aeb7bb" material="roughness:0.88;metalness:0.02"></a-box>
-<a-box id="njbLeftTop" position="-4.55 .27 -12150" width=".22" height=".10" depth="24300" color="#d4dadd" material="roughness:0.82;metalness:0.03"></a-box>
-<a-box id="njbRightBase" position="4.55 .12 -12150" width=".30" height=".24" depth="24300" color="#aeb7bb"></a-box>
-<a-box id="njbRightTop" position="4.55 .27 -12150" width=".22" height=".10" depth="24300" color="#d4dadd"></a-box>
+<a-box id="njbLeftBase" position="-5.0 .12 -12150" width=".30" height=".24" depth="24300" color="#aeb7bb" material="roughness:0.88;metalness:0.02"></a-box>
+<a-box id="njbLeftTop" position="-5.0 .27 -12150" width=".22" height=".10" depth="24300" color="#d4dadd" material="roughness:0.82;metalness:0.03"></a-box>
+<a-box id="njbRightBase" position="5.0 .12 -12150" width=".30" height=".24" depth="24300" color="#aeb7bb"></a-box>
+<a-box id="njbRightTop" position="5.0 .27 -12150" width=".22" height=".10" depth="24300" color="#d4dadd"></a-box>
 <!-- Public traffic lane markings outside the NJB on both sides. -->
 <a-box id="publicLaneLineLeft" position="-7.65 .004 -12150" width=".10" height=".025" depth="24300" color="#e5e5df"></a-box>
 <a-box id="publicLaneLineRight" position="7.65 .004 -12150" width=".10" height=".025" depth="24300" color="#e5e5df"></a-box>
 <!-- Opposing ART-02 service centred over the DOWN virtual guidance line. -->
-<a-entity id="opposingArt02" position="2.15 0 -115" rotation="0 0 0">
+<a-entity id="opposingArt02" position="2.55 0 -115" rotation="0 0 0">
   <a-box position="0 1.35 0" width="2.35" height="2.45" depth="8.4" color="#d9e5e8"></a-box>
   <a-box position="0 2.48 -.15" width="2.30" height=".28" depth="7.85" color="#0b3446"></a-box>
   <a-box position="0 1.78 4.23" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
@@ -1915,7 +1915,7 @@ function roadMotionFrame(now){
     const art02Door=$("art02PlatformDoor");
     if(S.stationDocked){
       if(!S.art02AtPlatform){
-        opposing.object3D.position.set(2.15,0,-28);
+        opposing.object3D.position.set(2.55,0,-28);
         S.art02AtPlatform=true;
       }
       opposing.object3D.visible=true;
