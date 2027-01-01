@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.1
+# ART Driver Operational Simulator — Design Baseline V2.2
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.1  
+**Simulator version:** Concept Prototype V2.2  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -242,3 +242,35 @@ Audio uses browser-generated tones/oscillators; it is not recorded vehicle sound
 
 ### 14.3 Version history update
 - **V2.1:** Extended forward road/guideway scenery and added optional synthetic cabin ambience and interface/radio audio cues.
+
+
+## 15. V2.2 — Forward road visibility and live cockpit HMI
+
+### 15.1 Driver viewpoint and dashboard geometry
+The driver camera eye position is adjusted upward and the dashboard body is lowered to reduce obstruction of the view through the front windscreen. The display panels remain mounted in the forward dashboard area.
+
+### 15.2 Forward road / guideway scene
+The previous exterior scene is replaced with a higher-contrast conceptual road environment placed immediately beyond the windscreen. It contains:
+- A continuous paved road surface extending into the distance.
+- Road-edge lines and broken centre markings.
+- Two narrow conceptual guidance-corridor markers.
+- A junction and crossing markings.
+- Illustrative traffic-signal heads.
+- Roadside barriers, trees and low-rise buildings.
+- An extended visual horizon / guideway marker.
+
+These items are visual scenery for research and do not represent actual ART road geometry, surveyed alignment, approved virtual-track markings, traffic signals, TSP design or a route plan.
+
+### 15.3 Live cockpit HMI status
+The central driver HMI, left system display and right OCC display now receive updates from the simulator's JavaScript state. The displays are intended to show changes for:
+- Hydrogen / fuel-cell simulated state.
+- Propulsion readiness.
+- Guidance status.
+- OCC radio link.
+- Movement request.
+- Movement authority state and acknowledgement.
+
+This is a visual linkage to the demonstrator's internal state, not live vehicle diagnostics or real equipment feedback.
+
+### 15.4 Version history update
+- **V2.2:** Improved the windscreen road view by changing the camera and dashboard geometry, replaced the road scenery with a more visible conceptual guideway environment, and added state-linked text on the cockpit HMI displays.
