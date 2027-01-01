@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.28</title>
+<title>ART Driver Operational Simulator — Concept V3.29</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -929,6 +929,17 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <!-- TSP-controlled road junction. No pedestrian zebra crossing is provided across the ART dedicated lane. -->
 <a-box id="tspJunctionSurface" position="0 .001 -35" width="8.5" height=".035" depth="4.5" color="#454d51"></a-box>
 <!-- Illustrative traffic signals -->
+<!-- Illustrative traffic signals retained and positioned outside the ART vehicle gauge. -->
+<a-cylinder id="signalLeftPole" position="-6.2 1.75 -34" radius=".06" height="3.3" color="#5b6669"></a-cylinder>
+<a-box id="signalLeftHousing" position="-6.2 3.0 -34" width=".38" height=".78" depth=".24" color="#20292d"></a-box>
+<a-sphere id="signalLeftRed" position="-6.2 3.23 -33.84" radius=".075" color="#b94540"></a-sphere>
+<a-sphere id="signalLeftAmber" position="-6.2 3.0 -33.84" radius=".075" color="#c49b43"></a-sphere>
+<a-sphere id="signalLeftGreen" position="-6.2 2.77 -33.84" radius=".075" color="#4c955f"></a-sphere>
+<a-cylinder id="signalRightPole" position="5.0 1.75 -34" radius=".06" height="3.3" color="#5b6669"></a-cylinder>
+<a-box id="signalRightHousing" position="5.0 3.0 -34" width=".38" height=".78" depth=".24" color="#20292d"></a-box>
+<a-sphere id="signalRightRed" position="5.0 3.23 -33.84" radius=".075" color="#b94540"></a-sphere>
+<a-sphere id="signalRightAmber" position="5.0 3.0 -33.84" radius=".075" color="#c49b43"></a-sphere>
+<a-sphere id="signalRightGreen" position="5.0 2.77 -33.84" radius=".075" color="#4c955f"></a-sphere>
 <!-- Roadside trees -->
 <a-cylinder id="tree1Trunk" position="-6.4 .78 -13" radius=".14" height="1.55" color="#705039"></a-cylinder><a-cone id="tree1Canopy" position="-6.4 1.92 -13" radius-bottom=".86" radius-top=".06" height="2.15" color="#477b51"></a-cone>
 <a-cylinder id="tree2Trunk" position="6.4 .78 -13" radius=".14" height="1.55" color="#705039"></a-cylinder><a-cone id="tree2Canopy" position="6.4 1.92 -13" radius-bottom=".86" radius-top=".06" height="2.15" color="#477b51"></a-cone>
