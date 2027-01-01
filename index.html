@@ -1011,6 +1011,7 @@ function roadMotionFrame(now){
       el.object3D.position.z+=travel;
       if(el.object3D.position.z>2)el.object3D.position.z-=150;
     });
+    if(S.tripKm>ROUTE_START_KM+.005){const originStation=$(ART_STATIONS[0].id);if(originStation&&originStation.object3D)originStation.object3D.visible=false;}
     if(violationZone)triggerAtpIntervention(violationZone,S.tripKm);
     else if(stationCrossed)arriveAtStation(nextStation);
     else if(getSpeedZone(S.tripKm).label!==previousZoneLabel)refresh();
@@ -1055,7 +1056,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   put("routeNextStation",S.routeCompleted?"BLUE LINE TERMINUS":nextStation?nextStation.code+" "+nextStation.name+" — KM "+nextStation.distanceKm.toFixed(1):"ROUTE COMPLETE",S.routeCompleted?"good":"pending");
   put("routeActiveLimit",activeZone.label+" — "+activeZone.limit+" km/h",activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   const routeProgressFill=$("routeProgressFill");if(routeProgressFill)routeProgressFill.style.width=routeProgress+"%";
-  document.querySelectorAll("[data-route-index]").forEach(node=>{const index=Number(node.dataset.routeIndex);let state=S.routeCompleted||(!S.stationArrived&&index<S.stationIndex)? "SERVED":S.stationArrived&&index===S.stationIndex-1?"CURRENT STOP":index===S.stationIndex?"NEXT":"UPCOMING";node.classList.toggle("served",state==="SERVED");node.classList.toggle("current",state==="CURRENT STOP");node.classList.toggle("next",state==="NEXT");const stateNode=node.querySelector(".route-station-state");if(stateNode)stateNode.textContent=state;});
+  document.querySelectorAll("[data-route-index]").forEach(node=>{const index=Number(node.dataset.routeIndex);const servedThrough=S.stationArrived?S.stationIndex-2:S.stationIndex-1;let state=S.routeCompleted||index<=servedThrough?"SERVED":S.stationArrived&&index===S.stationIndex-1?"CURRENT STOP":index===S.stationIndex?"NEXT":"UPCOMING";node.classList.toggle("served",state==="SERVED");node.classList.toggle("current",state==="CURRENT STOP");node.classList.toggle("next",state==="NEXT");const stateNode=node.querySelector(".route-station-state");if(stateNode)stateNode.textContent=state;});
   const passengerText=!S.stationArrived?S.lastStationServed?(S.lastStationServed+" — PASSENGER EXCHANGE COMPLETE"):"NOT AT STATION":!S.stationDoorsOpen?"STOPPED — OPEN DOORS TO DISEMBARK":!S.passengersDisembarked?"DOORS OPEN — PASSENGERS DISEMBARKING":"DISEMBARKATION COMPLETE — CLOSE DOORS";
   put("stationStatus",stationText,S.stationArrived?"pending":"good");
   put("hmiStationStatus",stationText,S.stationArrived?"pending":"good");
