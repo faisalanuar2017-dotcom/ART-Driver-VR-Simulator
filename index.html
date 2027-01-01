@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.77</title>
+<title>ART Driver Operational Simulator — Concept V2.78</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -497,7 +497,7 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
 <p style="font-size:10px;color:#b8c9d3">KUTS Blue Line: Rembus KM 0.2 to Hikmah Exchange KM 27.0, 15 schematic stations. ATP limits: 75 km/h open area; 45 km/h within 300 m of each station. Vehicle model ceiling: 80 km/h.</p>
 <div class="actions"><button id="openStationDoors" disabled>OPEN DOORS / START DISEMBARKATION</button><button id="completePassengerExchange" disabled>COMPLETE DISEMBARKATION</button><button id="closeDoorsDepart" disabled>CLOSE DOORS / DEPART</button></div>
-<div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · HOLD TO ACCELERATE</button><button id="brake" class="danger">BRAKE · HOLD TO SLOW</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
+<div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · HOLD TO ACCELERATE</button><button id="brake" class="danger">BRAKE · HOLD TO SLOW</button><button id="releasePedals">RELEASE PEDALS</button><button id="deadmanControl" class="active">DEADMAN · PRESSED</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
 <div class="tile"><b>VEHICLE MOTION</b><span id="motionState" class="pending">STOPPED — WAITING FOR ACKNOWLEDGEMENT</span></div>
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
@@ -1044,6 +1044,13 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
   <a-text value="PRESS" position="-.16 -.10 .19" width=".65" color="#f1c4c4" scale=".25 .25 .25"></a-text>
 </a-entity>
 
+<!-- Independent Deadman vigilance pedal -->
+<a-entity id="deadmanPedalAssembly" position="0 .34 -1.66" rotation="12 0 0">
+<a-box class="clickable" id="deadman3d" position="0 0 0" width=".30" height=".09" depth=".34" color="#e0b84f"></a-box>
+<a-box position="0 -.055 -.02" width=".22" height=".035" depth=".27" color="#26383f"></a-box>
+<a-text value="DEADMAN" position="-.23 .10 .18" width=".9" color="#ffffff" scale=".29 .29 .29"></a-text>
+<a-text id="deadman3dLabel" value="PRESSED" position="-.15 -.10 .18" width=".65" color="#f7e5a8" scale=".25 .25 .25"></a-text>
+</a-entity>
 <!-- Accelerator pedal: driver's right footwell side -->
 <a-entity id="acceleratorPedalAssembly" position=".50 .34 -1.66" rotation="12 0 0">
   <a-box class="clickable" id="accelerator3d" position="0 0 0" width=".34" height=".09" depth=".38" color="#35a979"></a-box>
@@ -1176,7 +1183,7 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
+const S={commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,deadmanHeld:true,deadmanReleaseElapsedSec:0,deadmanReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
 const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
@@ -1264,9 +1271,9 @@ function triggerAtpIntervention(zone,positionKm=S.tripKm){
   refresh();
 }
 function triggerSatoReleaseEmergencyBrake(){
- if(S.atpTripLatched||S.cbtcMode!=="SATO"||S.acceleratorHeld||S.satoReleaseElapsedSec<15)return;
- S.atpTripLatched=true;S.atpTripZone="SATO TRACTION RELEASE TIMEOUT";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
- S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;S.pedal="EMERGENCY BRAKE APPLIED";
+ if(S.atpTripLatched||S.cbtcMode!=="SATO"||S.acceleratorHeld||S.deadmanReleaseElapsedSec<15)return;
+ S.atpTripLatched=true;S.atpTripZone="SATO DEADMAN VIGILANCE TIMEOUT";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
+ S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.deadmanReleaseElapsedSec=0;S.deadmanReleaseLastAnnouncedSec=15;S.pedal="EMERGENCY BRAKE APPLIED";
  S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;S.trafficIncidentAcknowledged=false;S.trafficFollowingHeld=true;
  stage(S.radio?5:4);
  log("SATO traction request was not maintained for 15 seconds. Emergency Brake (EB) applied and the vehicle brought to a simulated stop. Movement authority has been cancelled.","SYSTEM");
@@ -1301,7 +1308,7 @@ function reinitialiseCbtc(){
   if(S.speed>0||S.moving){log("CBTC reinitialisation inhibited. Bring ART to a confirmed complete stop first.","SYSTEM");refresh();return;}
   if(!S.checked){log("CBTC reinitialisation unavailable before completion of the simulated system check.","SYSTEM");refresh();return;}
   if(!S.cbtcMode&&!S.cbtcModeRegistered&&!S.radio&&!S.requested&&!S.granted&&!S.maIssued&&!S.acked){log("CBTC is already in the unregistered initial state. Select SATO to continue.","SYSTEM");refresh();return;}
-  S.acceleratorHeld=false;S.brakeHeld=false;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;
+  S.acceleratorHeld=false;S.brakeHeld=false;S.deadmanReleaseElapsedSec=0;S.deadmanReleaseLastAnnouncedSec=15;
   S.cbtcMode="";S.cbtcModeRegistered=false;S.radio=false;
   S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
   S.pedal="CBTC REINITIALISED — TRACTION INHIBITED";
@@ -1484,22 +1491,18 @@ function roadMotionFrame(now){
     }
     if(!S.atpTripLatched){S.moving=S.speed>.05;refresh();}
   }
-  // SATO: continuous accelerator input requests traction; ATC regulates mapped speed.
-  // Pedal-release countdown continues even if the vehicle has already coasted to zero.
-  if(S.cbtcMode==="SATO"&&!S.stationArrived&&!S.brakeHeld&&!S.atpTripLatched&&dt>0&&(S.acceleratorHeld||S.moving||(!S.acceleratorHeld&&S.satoReleaseElapsedSec>0))){
-    if(S.acceleratorHeld){S.moving=true;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;}
+  // Independent SATO traction and Deadman vigilance supervision.
+  if(S.cbtcMode==="SATO"&&!S.stationArrived&&!S.brakeHeld&&!S.atpTripLatched&&dt>0&&(S.moving||S.deadmanReleaseElapsedSec>0)){
+    if(S.deadmanHeld){S.deadmanReleaseElapsedSec=0;S.deadmanReleaseLastAnnouncedSec=15;}
     else{
-      S.satoReleaseElapsedSec+=dt;
-      const remaining=Math.max(0,15-Math.ceil(S.satoReleaseElapsedSec));
-      if(remaining<S.satoReleaseLastAnnouncedSec){
-        S.satoReleaseLastAnnouncedSec=remaining;
-        if(remaining>0){tone(remaining<=5?1120:860,.16,remaining<=5?.075:.045);log("SATO traction release warning: "+remaining+" seconds to EB if accelerator is not re-applied.","SYSTEM");}
-      }
-      if(S.satoReleaseElapsedSec>=15){triggerSatoReleaseEmergencyBrake();return;}
+      S.deadmanReleaseElapsedSec+=dt;
+      const remaining=Math.max(0,15-Math.ceil(S.deadmanReleaseElapsedSec));
+      if(remaining<S.deadmanReleaseLastAnnouncedSec){S.deadmanReleaseLastAnnouncedSec=remaining;if(remaining>0){tone(remaining<=5?1120:860,.16,remaining<=5?.075:.045);log("SATO DEADMAN WARNING: vigilance input not maintained. "+remaining+" seconds to EB.","SYSTEM");}}
+      if(S.deadmanReleaseElapsedSec>=15){triggerSatoReleaseEmergencyBrake();return;}
     }
-    const targetSpeed=S.acceleratorHeld?getAtcTargetSpeed(S.tripKm):0;
+    const targetSpeed=S.acceleratorHeld&&S.deadmanHeld?getAtcTargetSpeed(S.tripKm):0;
     const rate=S.speed<targetSpeed?2.5:4.0;
-    if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(S.speed-targetSpeed),rate*dt);
+    if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
     if(S.speed<0.05){S.speed=0;S.moving=false;}
   }
   if(S.moving&&S.speed>.05&&dt>0){
@@ -1578,12 +1581,12 @@ function updateCockpitRouteMap(){
 }
 function updateFaultMonitor(){
  const setFault=(id,value,state)=>{const el=$(id);if(el){el.textContent=value;el.className="fault-state "+state;}};
- const vigilance=S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT"?"TIMEOUT — EB APPLIED":S.cbtcMode==="SATO"&&S.satoReleaseElapsedSec>0?"WARNING — "+Math.max(0,15-Math.ceil(S.satoReleaseElapsedSec))+" s":S.cbtcMode==="SATO"&&S.acceleratorHeld?"ACTIVE — PEDAL HELD":"STANDBY";
+ const vigilance=S.atpTripLatched&&S.atpTripZone==="SATO DEADMAN VIGILANCE TIMEOUT"?"TIMEOUT — EB APPLIED":S.cbtcMode==="SATO"&&!S.deadmanHeld&&S.deadmanReleaseElapsedSec>0?"WARNING — "+Math.max(0,15-Math.ceil(S.deadmanReleaseElapsedSec))+" s":S.cbtcMode==="SATO"&&S.deadmanHeld?"ACTIVE — DEADMAN PRESSED":"DEADMAN RELEASED";
  const vigClass=vigilance.includes("TIMEOUT")?"fault":vigilance.includes("WARNING")?"pending":"good";
- const zone=getSpeedZone(),speedFault=S.atpTripLatched&&S.atpTripZone!=="SATO TRACTION RELEASE TIMEOUT";
+ const zone=getSpeedZone(),speedFault=S.atpTripLatched&&S.atpTripZone!=="SATO DEADMAN VIGILANCE TIMEOUT";
  const speedText=speedFault?"ATP TRIP — "+S.atpTripZone:S.speed>zone.limit?"OVERSPEED":zone.limit+" km/h — "+zone.label;
  const speedClass=speedFault||S.speed>zone.limit?"fault":"good";
- setFault("faultVigilance",vigilance,vigClass);
+ setFault("faultVigilance",vigilance,vigClass);const db=$("deadmanControl");if(db){db.textContent=S.deadmanHeld?"DEADMAN · PRESSED":"DEADMAN · RELEASED";db.className=S.deadmanHeld?"active":"warn";}const dl=$("deadman3dLabel");if(dl)dl.setAttribute("value",S.deadmanHeld?"PRESSED":"RELEASED");
  setFault("faultSpeed",speedText,speedClass);
  setFault("faultEb",S.atpTripLatched?"APPLIED — "+S.atpTripZone:"RELEASED",S.atpTripLatched?"fault":"good");
  setFault("faultComm",S.commLost?"LOST — RESTORE LINK":S.radio?"CONNECTED":"NOT ESTABLISHED",S.commLost?"fault":S.radio?"good":"pending");
@@ -1595,7 +1598,7 @@ function updateFaultMonitor(){
  if(vehicleBtn)vehicleBtn.textContent=S.publicVehicleIntrusion?"CLEAR VEHICLE INTRUSION":"SIMULATE VEHICLE INTRUSION";
 }
 function updateTrafficSupervision(){
- const incident=!!(S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT");
+ const incident=!!(S.atpTripLatched&&S.atpTripZone==="SATO DEADMAN VIGILANCE TIMEOUT");
  const badge=$("trafficIncidentBadge"),summary=$("trafficSummary"),recovery=$("trafficRecoveryStatus");
  if(badge){badge.textContent=incident?"EB INCIDENT — ACTIVE":"NORMAL";badge.className="traffic-badge"+(incident?" fault":" normal");}
  if(summary)summary.textContent=incident?"ART-01 has stopped following a SATO traction-release timeout at KM "+S.atpTripKm.toFixed(3)+". Following services are held in the conceptual traffic queue pending OCC assessment.":"No active SATO EB incident. ART-02 and ART-03 remain virtual standby entries; no movement is simulated for them.";
@@ -1890,14 +1893,21 @@ function animatePedal(which){
 
 function steer(delta){if(!S.acked||!S.maIssued||!S.cbtcMode)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
 function canDriverMove(){return !S.atpTripLatched&&!S.stationArrived&&!S.routeCompleted&&!S.routeLegComplete&&S.routeSet&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
+function setDeadmanHeld(held){
+ if(S.atpTripLatched){log("Deadman input cannot clear a latched EB. Complete the OCC-supervised recovery sequence.","SYSTEM");refresh();return;}
+ const next=!!held;if(S.deadmanHeld===next)return;S.deadmanHeld=next;
+ if(next){S.deadmanReleaseElapsedSec=0;S.deadmanReleaseLastAnnouncedSec=15;log("DEADMAN restored. Vigilance warning cleared; ATC traction may continue subject to valid authority.","DRIVER");}
+ else{S.deadmanReleaseElapsedSec=0;S.deadmanReleaseLastAnnouncedSec=15;if(S.cbtcMode==="SATO"&&S.moving){tone(760,.28,.09);log("DEADMAN RELEASED. Vigilance warning active; restore the Deadman input within 15 seconds to avoid EB.","SYSTEM");}else log("DEADMAN RELEASED. Vigilance input is not held.","DRIVER");}
+ refresh();
+}
 function setAcceleratorHeld(held){
   if(!held){
-    if(S.cbtcMode==="SATO"){S.acceleratorHeld=false;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;S.pedal="ATC TRACTION RELEASED";refresh();return;}
+    if(S.cbtcMode==="SATO"){S.acceleratorHeld=false;S.deadmanReleaseElapsedSec=0;S.deadmanReleaseLastAnnouncedSec=15;S.pedal="ATC TRACTION RELEASED";refresh();return;}
     if(S.acceleratorHeld){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="RELEASED";refresh();}return;
   }
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
   if(S.cbtcMode==="SATO"){
-    S.brakeHeld=false;S.acceleratorHeld=true;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
+    S.brakeHeld=false;S.acceleratorHeld=true;S.deadmanReleaseElapsedSec=0;S.deadmanReleaseLastAnnouncedSec=15;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
     log("SATO traction request latched by the accelerator tap. ATC regulates traction to the mapped route profile. Select RELEASE PEDALS to remove the traction request.","DRIVER");refresh();return;
   }
   if(S.acceleratorHeld)return;
@@ -1935,18 +1945,18 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,deadmanReleaseElapsedSec:0,deadmanReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
-$("occAcknowledgeEb").onclick=()=>{if(!(S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT"))return;S.trafficIncidentAcknowledged=true;log("OCC: SATO EB incident acknowledged. ART-02 and ART-03 remain held while OCC assesses the stopped ART-01 and plans a controlled, authorised recovery sequence.","OCC");refresh();};
-$("occHoldFollowing").onclick=()=>{if(!(S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT"))return;S.trafficFollowingHeld=true;log("OCC: Hold confirmed for ART-02 and ART-03. No following movement authority is issued by this traffic-supervision demonstration.","OCC");refresh();};
+$("occAcknowledgeEb").onclick=()=>{if(!(S.atpTripLatched&&S.atpTripZone==="SATO DEADMAN VIGILANCE TIMEOUT"))return;S.trafficIncidentAcknowledged=true;log("OCC: SATO EB incident acknowledged. ART-02 and ART-03 remain held while OCC assesses the stopped ART-01 and plans a controlled, authorised recovery sequence.","OCC");refresh();};
+$("occHoldFollowing").onclick=()=>{if(!(S.atpTripLatched&&S.atpTripZone==="SATO DEADMAN VIGILANCE TIMEOUT"))return;S.trafficFollowingHeld=true;log("OCC: Hold confirmed for ART-02 and ART-03. No following movement authority is issued by this traffic-supervision demonstration.","OCC");refresh();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("cockpitCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
 $("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
 document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=()=>{$("radioDraft").value=button.dataset.radioPhrase;setVoiceStatus("PHRASE READY — SELECT TRANSMIT","good")});
-$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("reinitialiseCbtc").onclick=reinitialiseCbtc;$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
+$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("reinitialiseCbtc").onclick=reinitialiseCbtc;$("deadmanControl").onclick=()=>setDeadmanHeld(!S.deadmanHeld);$("deadman3d").addEventListener("click",()=>setDeadmanHeld(!S.deadmanHeld));$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
 const acceleratorButton=$("accelerate"),brakeButton=$("brake");
 acceleratorButton.addEventListener("pointerdown",event=>{event.preventDefault();acceleratorButton.setPointerCapture?.(event.pointerId);setAcceleratorHeld(true)});
 ["pointerup","pointercancel","lostpointercapture"].forEach(type=>acceleratorButton.addEventListener(type,()=>{if(S.cbtcMode!=="SATO")setAcceleratorHeld(false);}));
