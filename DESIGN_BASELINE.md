@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.14
+# ART Driver Operational Simulator — Design Baseline V2.15
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.14  
+**Simulator version:** Concept Prototype V2.15  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -731,3 +731,46 @@ The source was checked for JavaScript syntax, unresolved DOM element references,
 
 ### 27.7 Version history update
 - **V2.14:** Added a shared instrument fascia, top / lower trim, wraparound side wings, refined HMI appearance and slightly increased driver-facing screen angles.
+
+
+## 28. V2.15 — Slim instrument fascia and compact HMI layout
+
+### 28.1 Design review finding
+The V2.14 tablet screenshot confirmed that the shared fascia connected the three displays, but its height and width produced an oversized dark structure that intruded into the forward windscreen view. The side HMI modules also approached the edges of the visible field, and the 3D scene title was clipped by the display boundary.
+
+### 28.2 Slim fascia geometry
+V2.15 changes the fascia to a lower-profile structure:
+- Fascia centre: (x=0, y=1.19 m, z=-2.205 m).
+- Fascia width reduced to 4.12 m model units.
+- Fascia height reduced to 0.50 m model units.
+- Fascia depth reduced to 0.20 m model units.
+- Upper trim lowered to y=1.435 m.
+- Lower trim adjusted to y=0.945 m.
+- Shorter dashboard side wings are reduced to 0.40 m height.
+
+The fascia and trim are oriented to follow the 24-degree HMI recline and visually frame the screens.
+
+### 28.3 Compact side HMI layout
+The left and right HMI assemblies are moved inward from x=±1.52 m to x=±1.30 m and lowered from y=1.25 m to y=1.20 m. Side display housing width is reduced to 0.84 m and height to 0.42 m. Screen glass is correspondingly reduced.
+
+The left and right yaw remain 18 degrees inward, with 24 degrees of recline toward the driver. The central display is also lowered and slightly reduced.
+
+### 28.4 Cabin label
+The oversized 3D cabin title is reduced to a small label positioned lower within the scene. The version identity remains visible in the operations panel and browser title.
+
+### 28.5 Functionality retained
+V2.15 preserves:
+- Central driver speed and state display.
+- Left subsystem status display.
+- Right OCC / movement-authority display.
+- Existing HMI dynamic-update IDs and indicator lamps.
+- Road mesh and roadside scenery.
+- Steering wheel, brake and accelerator controls.
+- Driver workflow and OCC request / receipt / grant / withhold / acknowledgement sequence.
+- Operations panel, cockpit view, full-screen and sound controls.
+
+### 28.6 Verification boundary
+Source validation confirmed JavaScript syntax, matching DOM IDs and retention of road, HMI and pedal IDs. Visual verification on the HONOR Pad 9 is still required. The geometry and viewing angles remain conceptual and are not derived from measured ART cab data.
+
+### 28.7 Version history update
+- **V2.15:** Reduced and lowered the instrument fascia, shortened side wings, brought outer HMI displays inward, compacted the central display and reduced the 3D cabin title to improve the driver's forward view.
