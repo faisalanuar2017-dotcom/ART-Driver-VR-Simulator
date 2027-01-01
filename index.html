@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.56</title>
+<title>ART Driver Operational Simulator — Concept V2.57</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -261,7 +261,7 @@ body.cockpit #cockpitRouteMap{display:block}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.56 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.57 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -1088,11 +1088,17 @@ async function toggleSound(){
 
 const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
-const ART_SIM_OPEN_SPEED_LIMIT_KMH=75; // Training ATP limit for open Blue Line sections.
-const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Training-only limit while approaching a mapped TSP crossing.
+const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
+const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
+const ART_SIM_DEPOT_DEPARTURE_SPEED_KMH=20; // Initial depot departure target.
+const ART_SIM_RM_SPEED_LIMIT_KMH=30; // Conservative restricted-manual training ceiling.
+const ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH=20; // Conservative degraded-mode training ceiling; ATP is unavailable.
+const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Provisional SATO target while approaching mapped TSP crossings.
 const ART_SIM_STATION_APPROACH_LIMIT_KMH=20; // Provisional low-speed station approach.
 const TSP_APPROACH_DISTANCE_KM=0.150; // 150 m before each TSP crossing.
 const STATION_APPROACH_DISTANCE_KM=0.200; // Final 200 m before station docking.
+const DEPOT_DEPARTURE_DISTANCE_KM=0.300; // Initial 300 m from Rembus Depot.
+const BUILT_UP_SPEED_ZONES=[{startKm:4.0,endKm:5.6,label:"BUILT-UP CORRIDOR"},{startKm:7.0,endKm:10.5,label:"BUILT-UP CORRIDOR"},{startKm:13.0,endKm:16.2,label:"BUILT-UP CORRIDOR"},{startKm:18.5,endKm:27.0,label:"BUILT-UP CORRIDOR"}]; // Provisional visual zoning; replace with verified route chainage.
 const STATION_DWELL_DEFAULT_SEC=60; // Default dwell; driver may select a different preset on Vehicle HMI.
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
 const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
@@ -1107,10 +1113,20 @@ const SPEED_RESTRICTION_ZONES=[
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Submit a movement-authority request for the selected CBTC mode.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function getSpeedZone(distanceKm=S.tripKm){
+ const mode=S.cbtcMode||"";
+ if(mode==="ATP-CutOut")return {label:"ATP CUT-OUT — RESTRICTED MOVEMENT",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"DEGRADED"};
+ if(mode==="RM"){
+   const zones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
+   const base={label:"RESTRICTED MANUAL",limit:ART_SIM_RM_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"RM"};
+   return zones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
+ }
  const activeZones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
- if(!activeZones.length)return {label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"OPEN"};
- return activeZones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest);
+ if(distanceKm<DEPOT_DEPARTURE_DISTANCE_KM)return {label:"DEPOT DEPARTURE",limit:ART_SIM_DEPOT_DEPARTURE_SPEED_KMH,startKm:ROUTE_START_KM,endKm:DEPOT_DEPARTURE_DISTANCE_KM,type:"DEPOT"};
+ const builtUp=BUILT_UP_SPEED_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
+ const base=builtUp?{label:builtUp.label,limit:ART_SIM_BUILT_UP_SPEED_LIMIT_KMH,startKm:builtUp.startKm,endKm:builtUp.endKm,type:"BUILT_UP"}:{label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"OPEN"};
+ return activeZones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
 }
+function getAtcTargetSpeed(distanceKm=S.tripKm){return getSpeedZone(distanceKm).limit;}
 function routeStationLabel(index){return index<0?"REMBUS DEPOT":(ART_STATIONS[index]?ART_STATIONS[index].code+" "+ART_STATIONS[index].name:"UNKNOWN LOCATION");}
 function setHmiRoute(){
   if(S.speed>0||S.moving||S.stationDocked||S.stationArrived||S.atpTripLatched||S.routeCompleted){log("Route selection is available only when the vehicle is stationary at the depot or after completing a station stop.","SYSTEM");refresh();return;}
@@ -1306,13 +1322,20 @@ function roadMotionFrame(now){
   if(dt>0&&(S.acceleratorHeld||S.brakeHeld)&&!S.stationArrived){
     if(S.acceleratorHeld){
       const activeZone=getSpeedZone();
-      S.speed=Math.min(ART_SIM_MAX_SPEED_KMH,S.speed+(8*dt));
+      S.speed=Math.min(getSpeedZone().limit,S.speed+(8*dt));
       if(atpEnforcementActive()&&S.speed>activeZone.limit)triggerAtpIntervention(activeZone,S.tripKm);
     }else if(S.brakeHeld){
       S.speed=Math.max(0,S.speed-(14*dt));
       if(S.speed<=0.05){S.speed=0;S.moving=false;}
     }
     if(!S.atpTripLatched){S.moving=S.speed>.05;refresh();}
+  }
+  // SATO concept: once movement is initiated, simulated ATC automatically tracks the chainage-based target speed.
+  if(S.cbtcMode==="SATO"&&S.moving&&!S.stationArrived&&!S.brakeHeld&&!S.atpTripLatched&&dt>0){
+    const targetSpeed=getAtcTargetSpeed(S.tripKm);
+    const rate=S.speed<targetSpeed?5.0:8.0;
+    if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
+    if(S.speed<0.05)S.speed=0;
   }
   if(S.moving&&S.speed>.05&&dt>0){
     const previousKm=S.tripKm;
@@ -1667,7 +1690,7 @@ function setAcceleratorHeld(held){
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
   if(S.acceleratorHeld)return;
   S.brakeHeld=false;S.acceleratorHeld=true;S.pedal="ACCELERATOR HELD";
-  log("Accelerator held. Speed will increase progressively toward the active section limit, up to 80 km/h in an open section.","DRIVER");refresh();
+  log("Accelerator held. Speed will increase progressively toward the selected mode speed limit. In SATO, ATC regulates the target speed automatically.","DRIVER");refresh();
 }
 function setBrakeHeld(held){
   if(!held){if(S.brakeHeld){S.brakeHeld=false;if(S.pedal==="BRAKE HELD")S.pedal="RELEASED";refresh();}return;}
@@ -1675,7 +1698,7 @@ function setBrakeHeld(held){
   S.acceleratorHeld=false;S.brakeHeld=true;S.pedal="BRAKE HELD";
   log("Brake held. Simulated speed will reduce progressively.","DRIVER");refresh();
 }
-function accelerate(){animatePedal("accelerator");if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and acknowledge the movement authority first.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(ART_SIM_MAX_SPEED_KMH,S.speed+10);const activeZone=getSpeedZone();if(atpEnforcementActive()&&S.speed>activeZone.limit){triggerAtpIntervention(activeZone,S.tripKm);return;}S.moving=S.speed>0;log("Accelerator tap registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Active training limit: "+activeZone.limit+" km/h ("+activeZone.label+").","DRIVER");refresh()}
+function accelerate(){animatePedal("accelerator");if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and acknowledge the movement authority first.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(getSpeedZone().limit,S.speed+10);const activeZone=getSpeedZone();if(atpEnforcementActive()&&S.speed>activeZone.limit){triggerAtpIntervention(activeZone,S.tripKm);return;}S.moving=S.speed>0;log("Accelerator tap registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Active training limit: "+activeZone.limit+" km/h ("+activeZone.label+").","DRIVER");refresh()}
 function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-10);if(S.speed===0)S.moving=false;log("Brake tap registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
 function releaseDriverInputs(){setAcceleratorHeld(false);setBrakeHeld(false);}
 function motionTest(){
