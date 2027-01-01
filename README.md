@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.9
+# ART Driver Operational Simulator — Concept Prototype V2.10
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.9  
+**Current version:** Concept V2.10  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -182,3 +182,19 @@ Changes:
 - Preserved the current dashboard, HMI, steering and OCC interactions.
 
 The road is a generic visual training environment. Its markings and traffic signals are not a representation of an approved ART route, virtual-track guidance pattern, TSP configuration or operating instruction.
+
+
+## V2.10 — Driver station and HMI sightline refinement
+
+V2.10 responds to the driver's first-person review of V2.9. The seat, steering wheel and eye point are treated as one driver station, while the HMI modules are moved into a lower glance zone.
+
+Changes:
+- Moved the conceptual seat cushion and backrest approximately 200 mm forward.
+- Moved the first-person eye point forward by approximately 200 mm while retaining a nominal 1.62 m eye height.
+- Moved the steering wheel forward by approximately 200 mm so the wheel remains associated with the seated driver station.
+- Lowered the left, central and right HMI display modules to keep their upper edges below the central forward sightline.
+- Retained the central speed and vehicle-status display, left subsystem status display, right OCC / authority display, status lamps, pedals and dashboard controls.
+- Kept the solid road surface, guidance-corridor illustration, road markings and roadside scenery.
+- Retained the existing scenario workflow and interaction code.
+
+The 200 mm seat / eye-point adjustment and the HMI locations are conceptual starting assumptions. They require review against actual ART cab dimensions, seated anthropometry, eye ellipse, reach envelope, steering-wheel posture, pedal reach, display viewing angles and route sightlines before any operational or design acceptance.
