@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.96
+# ART Driver Operational Simulator — Design Baseline V2.98
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.97  
+**Simulator version:** Concept Prototype V2.98  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1736,3 +1736,98 @@ The arrival sequence remains:
 Verify at every selected station that the simulator enters DOCKED state when the vehicle reaches the 5 m capture window; speed becomes zero; the route marker snaps to the station chainage; SATO opens the correct platform-facing doors; the opposite side remains locked; and the selected dwell countdown starts and reaches zero. Also verify that non-SATO modes dock with doors closed and retain the manual door-opening procedure.
 
 The 5 m capture window is a conceptual software tolerance only. It is not an approved ART stopping tolerance, docking accuracy, platform alignment specification or safety-related control function. Live browser testing remains necessary.
+
+
+## 64. V2.98 — Visual fidelity and ART driver-cockpit baseline
+
+### 64.1 Design objective
+
+The next visual-development increment is to move away from visibly primitive box-like scenery and the generic conceptual cabin toward a more realistic ART driver-perspective experience. This is a visual design workstream. It does not change the underlying scenario workflow or establish any real vehicle-control behaviour.
+
+### 64.2 Road cross-section baseline
+
+The conceptual cross-section is:
+
+**Public road traffic — slim NJB — ART UP lane — ART DOWN lane — slim NJB — public road traffic**
+
+Requirements:
+- Public cars and motorcycles are located on both outer sides of the ART corridor.
+- Each public traffic side is separated from the ART corridor by a narrow, low-profile NJB divider.
+- The NJB is a thin divider, not a high wall or broad median.
+- ART-01 uses the UP-direction dedicated lane; the opposing ART-02 visual model uses the DOWN-direction dedicated lane.
+- Each ART directional lane has its own central continuous white virtual guidance line.
+- The white guidance lines represent the trackless virtual guidance reference. They are not rails, physical tracks or the central divider.
+- Public vehicles remain outside the NJB and do not share the ART dedicated lanes in the normal visual scenario.
+
+The current cross-section is an illustrative scene layout only. Barrier dimensions, road widths, clearances, lane widths, traffic direction, drainage, containment and roadside safety details must be taken from approved project road / civil drawings before being represented as factual design.
+
+### 64.3 Current V2.98 implementation status
+
+The V2.98 source update:
+- Extends the visible road surface to include public traffic space on both sides.
+- Retains the two white ART virtual guidance lines.
+- Retains slim NJB divider geometry on both sides of the ART corridor.
+- Keeps public car and motorcycle entities on both outer sides.
+- Adds more detailed procedural geometry to public car and motorcycle models, including glazing, lights, wheel / rim details and material properties.
+- Applies roughness and metallic material parameters to the road and barrier surfaces.
+- Keeps the opposing ART-02 model centred on the DOWN guidance line.
+
+These procedural models are an intermediate visual improvement. They are not photorealistic vehicle assets, and their dimensions / appearance are not representations of specific makes or approved ART dimensions.
+
+### 64.4 ART-inspired driver cockpit design direction
+
+The generic conceptual cabin is to be progressively redesigned as an ART-inspired driver cockpit with:
+- A coherent driver seating and eye-point arrangement.
+- A broad, unobstructed forward windscreen and road sightline.
+- An integrated dashboard fascia with recessed / angled driver-facing displays.
+- A legible central driving display and supporting system / communication displays.
+- A realistic steering-column and wheel assembly.
+- A properly integrated footwell with brake and accelerator controls.
+- Consistent cabin materials, surface finishes, trim, lighting and shadows.
+- Existing interactive controls and HMI state bindings preserved where practicable.
+
+The intended visual language is a contemporary ART driver cab, not a generic bus dashboard or conventional rail locomotive cab. The final arrangement must not be described as the actual SMSB ART cockpit unless checked against authoritative vehicle references.
+
+### 64.5 Reference-data and asset requirements
+
+For a vehicle-specific cockpit, use verified driver-cab photographs, manufacturer / project drawings, dimensions, control equipment schedules and approved human-factors information. These references are required to confirm:
+- Driver seat, eye point and viewing envelope.
+- Steering wheel / control interface position and reach.
+- Pedal location, spacing and footwell clearances.
+- Windscreen framing, pillars and forward visibility.
+- HMI locations, viewing angles, display sizes and information hierarchy.
+- Switches, emergency controls and other physical equipment.
+
+For photorealistic scenery, source original or appropriately licensed 3D assets and physically based rendering (PBR) textures for road vehicles, NJB, road surface and cabin components. Asset provenance, file size, polygon count, texture resolution and browser / WebXR performance should be recorded. Do not use unlicensed or unverified third-party models.
+
+### 64.6 Architecture and regression constraints
+
+Visual changes must preserve:
+1. Scenario state and workflow logic.
+2. Route selection and station progression.
+3. Simulated OCC request / grant / acknowledgement sequence.
+4. Existing HMI element IDs and state update bindings unless deliberately migrated.
+5. Steering, accelerator, brake and door interactions.
+6. Camera view controls, HUD minimisation and responsive layout.
+7. Road-motion and scenery progression behaviour.
+
+Any asset replacement must be tested for correct scale, orientation, origin, pivot, collision / interaction boundaries, lighting and performance. Decorative scenery must not be mistaken for a safety function.
+
+### 64.7 Verification and acceptance
+
+The V2.98 visual baseline is subject to user visual review. Verification should include:
+- Driver-view inspection of the road and both public traffic sides.
+- NJB profile confirmation: slim, low-profile and continuous in the viewed corridor.
+- Confirmation that the public traffic remains outside the NJB.
+- Confirmation that both white guidance lines remain centred in their ART lanes.
+- Confirmation that ART-02 is centred over the DOWN guidance line.
+- Car / motorcycle shape, orientation, movement and visibility.
+- Cockpit windscreen sightline and display legibility.
+- Steering, pedal, HMI and workflow regression checks.
+- Desktop, tablet and supported WebXR performance.
+
+A successful source update or syntax check is not evidence of photorealistic quality, ergonomic suitability or operational validity.
+
+### 64.8 Assurance boundary
+
+This remains a conceptual research and learning prototype. The NJB geometry, road cross-section, public traffic models, ART model, driver-cab geometry, HMI layout, controls and all simulated behaviours are illustrative. They are not approved civil / vehicle designs, safety evidence, a certified driver-training simulator or an operational control system.
