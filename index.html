@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.68</title>
+<title>ART Driver Operational Simulator — Concept V2.69</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -72,6 +72,9 @@ body.cockpit #cockpitDashboardHud{display:grid}
 body.cockpit #driverViewControls{display:flex}
 #driverViewControls button{padding:7px 8px;font-size:9px;border-color:#386174;background:#102b3c}
 #driverViewControls button.active{background:#146b50;border-color:#39b98a}
+#driverStationSideReadout{align-self:center;max-width:230px;padding:5px 7px;border-left:1px solid #416779;font-size:9px;line-height:1.25;color:#d8edf5;font-weight:800}
+#driverStationSideReadout .unconfirmed{color:#ffd166}
+@media(max-width:700px){#driverStationSideReadout{max-width:130px;font-size:8px}}
 @media(max-width:700px){#viewbar{gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}#driverViewControls button{padding:6px 5px;font-size:8px}}
 
 .cockpit-card{position:relative;overflow:hidden}
@@ -238,7 +241,7 @@ body.cockpit #cockpitRouteMap{display:block}
 </style>
 </head>
 <body>
-<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><div id="driverViewControls" aria-label="Driver camera view"><button type="button" data-driver-view="left">LEFT SIDE</button><button type="button" data-driver-view="front" class="active">FRONT</button><button type="button" data-driver-view="right">RIGHT SIDE</button></div><button id="fullBtn">FULL SCREEN</button></div>
+<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><div id="driverViewControls" aria-label="Driver camera view"><button type="button" data-driver-view="left">LEFT 90°</button><button type="button" data-driver-view="front" class="active">FRONT</button><button type="button" data-driver-view="right">RIGHT 90°</button><span id="driverStationSideReadout">STATION SIDE: WAITING FOR STATION</span></div><button id="fullBtn">FULL SCREEN</button></div>
 <button id="restoreCockpitHud" type="button" aria-label="Restore cockpit dashboard">SHOW COCKPIT HUD</button>
 
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
@@ -1559,6 +1562,7 @@ function updateTrafficSupervision(){
 }
 function refresh(){
 updateCockpitRouteMap();
+updateDriverStationSideReadout();
 updateTrafficSupervision();
 updateFaultMonitor();
 
@@ -1915,10 +1919,22 @@ document.querySelectorAll(".cockpit-card[data-cockpit-panel]").forEach(card=>{
     toggle.setAttribute("aria-expanded",String(!minimised));
   });
 });
+function updateDriverStationSideReadout(){
+  const readout=$("driverStationSideReadout");
+  if(!readout)return;
+  const station=ART_STATIONS.find(item=>item.code===S.currentStationCode);
+  if(!station){
+    readout.textContent="STATION SIDE: WAITING FOR STATION";
+    return;
+  }
+  const side=getStationPlatformSide(station);
+  const confirmed=["SM01","SM02","SM07"].includes(station.code);
+  readout.innerHTML=station.code+" "+station.name+" — "+side+" PLATFORM SIDE"+(confirmed?" · USER-IDENTIFIED":" · <span class="unconfirmed">PROVISIONAL — VISUALLY VERIFY</span>");
+}
 function setDriverCameraView(view){
   const camera=document.querySelector("a-camera");
   if(!camera)return;
-  const angles={front:0,left:78,right:-78};
+  const angles={front:0,left:90,right:-90};
   const yaw=(angles[view]??0)*Math.PI/180;
   const look=camera.components&&camera.components["look-controls"];
   if(look&&look.yawObject&&look.pitchObject){
