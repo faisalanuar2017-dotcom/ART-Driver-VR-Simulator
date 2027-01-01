@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.8
+# ART Driver Operational Simulator — Design Baseline V2.9
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.8  
+**Simulator version:** Concept Prototype V2.9  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -475,3 +475,35 @@ The camera settings are conceptual starting values, not measured dimensions or v
 
 ### 21.5 Version history update
 - **V2.8:** Adjusted the seated camera position, set a slight downward viewing pitch and reduced the field of view to create a more natural driver-eye perspective.
+
+
+## 22. V2.9 — Solid road geometry and version-label correction
+
+### 22.1 Review finding
+The V2.8 tablet screenshot still displayed V2.7 in the operations panel and cabin label, despite the browser page title and URL using V2.8. The road surface also remained visually indistinct through the windscreen.
+
+### 22.2 Version-label correction
+The following visible labels are aligned to V2.9:
+- HTML document title.
+- Operations-panel prototype version.
+- 3D cabin scene title.
+
+### 22.3 Road geometry change
+The outside environment's road and terrain surfaces are changed from thin plane meshes to solid 3D box meshes:
+- A solid dark road body with a clear top surface.
+- A separate lower terrain body in green-grey.
+- High-contrast road-edge strips.
+- Narrow conceptual corridor markers.
+- Repeated centre markings starting near the windscreen.
+- A transverse junction / crossing, illustrative signals, trees and low-rise buildings.
+
+The solid road body is raised slightly above the surrounding terrain to reduce coincident-surface and visibility issues. This is a visual rendering technique, not a real road cross-section.
+
+### 22.4 Driver viewpoint
+The camera eye height remains 1.62 m. Initial pitch is adjusted to 4 degrees downward, with a 70-degree field of view. These settings are provisional visual assumptions, not measured ART cab ergonomics.
+
+### 22.5 Verification status
+The source file was checked for the new road mesh, road-edge markings, version labels, script boundaries and JavaScript syntax. Actual road visibility remains subject to confirmation on the HONOR Pad 9.
+
+### 22.6 Version history update
+- **V2.9:** Replaced thin road planes with solid road and terrain meshes, increased road contrast, corrected visible version labels and adjusted camera pitch slightly downward.
