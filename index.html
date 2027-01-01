@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.00</title>
+<title>ART Driver Operational Simulator — Concept V3.01</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1301,7 +1301,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </a-entity>
 <!-- V3.00 DRIVER VIEW: seated eye-level perspective, panoramic forward and side glazing -->
 <!-- V3.00: constrain ART-01 cockpit width to its own vehicle envelope; keep driver camera outside the scaled group. -->
-<a-entity id="art01CockpitEnvelope" scale="0.40 1 1">
+<a-entity id="art01CockpitEnvelope" scale="0.55 1 1">
 <!-- DRIVER CABIN: compact integrated cockpit -->
 <a-plane rotation="-90 0 0" position="0 0 0" width="6.4" height="8" color="#39464d"></a-plane>
 <!-- Panoramic side-cab glazing: lower kick panels, slim pillars and clear side windows -->
@@ -1428,7 +1428,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 
 <a-text value="ART DRIVER CABIN" position="0 2.92 -3.86" align="center" width="2.7" scale=".55 .55 .55" color="#dbe5e9"></a-text>
 </a-entity>
-<a-entity><a-camera id="driverEyeCamera" position="0 1.72 -.38" rotation="-3 0 0" fov="78" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="true" fuseTimeout="900" raycaster="objects:.clickable;far:14"></a-cursor></a-camera></a-entity>
+<a-entity><a-camera id="driverEyeCamera" position="0 1.72 -.68" rotation="-3 0 0" fov="78" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="true" fuseTimeout="900" raycaster="objects:.clickable;far:14"></a-cursor></a-camera></a-entity>
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
