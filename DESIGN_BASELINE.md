@@ -1370,3 +1370,36 @@ Browsers generally require an explicit user interaction before Web Audio playbac
 
 ### 48.5 Verification boundary
 The updated HTML was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved DOM references, movement-sound creation and update functions, speed-responsive oscillator pitch and gain behaviour, stop / mute fade-out conditions, and the refresh-state hook. These are source-level checks only. Actual loudness, audible frequency balance and perceived realism must be assessed on the HONOR Pad 9 and Meta Quest 3 speakers / headphones. The sound is illustrative and is not measured or approved as the real ART acoustic signature.
+
+
+## 49. V2.40 — Route speed zones and simulated ATP intervention / re-authorisation
+
+### 49.1 Design intent
+V2.40 increases the concept simulator's open-section maximum from 35 km/h to 80 km/h and adds two location-referenced speed-restriction zones. Speed and zone values are demonstrator inputs only; they are not sourced from an approved ART route or operating instruction.
+
+### 49.2 Demonstration route profile
+
+| Route trip-reference interval | Displayed limit |
+|---|---:|
+| 0.000 km to 0.150 km | 80 km/h maximum |
+| 0.150 km to 0.300 km — Restricted Area A | 30 km/h |
+| 0.300 km to 0.450 km | 80 km/h maximum |
+| 0.450 km to 0.600 km — Restricted Area B | 60 km/h |
+| Beyond 0.600 km | 80 km/h maximum |
+
+The trip odometer is used as a route-progress reference for this exercise. It is not an absolute position or a surveyed route coordinate.
+
+### 49.3 ATP intervention and stop behaviour
+When SATO or RM is selected, the generic training ATP layer monitors the active zone limit. If the vehicle enters a restricted area above its limit, or the driver accelerates above the active zone limit, the software triggers an ATP intervention, sets simulated speed to zero, stops the road-motion loop, records the zone / limit / trip reference, and cancels the previous movement request, OCC decision, MA and acknowledgement. The stop is deliberately immediate for a simple state-machine demonstration; it is not a physical brake model or a validated ATP braking curve.
+
+Selecting ATP-CutOut disables the demonstrator ATP intervention and displays ATP as not active. The 80 km/h simulator cap remains a software maximum.
+
+### 49.4 CBTC mode reset and OCC re-authorisation
+After an ATP intervention, the selected mode is locked and the **RESET CBTC MODE** action becomes available. The driver must reset the mode, select and register a mode again, then submit a fresh movement request over the established simulated OCC radio link. The OCC grant / withhold remains a separate controller action. A grant issues the illustrative MA; the driver must separately acknowledge it. Only after that sequence are the movement controls enabled again. The previous authority is never restored automatically after the ATP stop.
+
+The OCC status and cockpit workflow indicate ATP intervention, cancelled authority, reset requirement and the subsequent request / grant / acknowledgement states. The last trip zone and trip reference are retained in the event log for review.
+
+### 49.5 Verification and safety boundary
+The committed source was checked for JavaScript syntax, unique HTML IDs, resolved DOM references, 80 km/h speed-gauge scaling, 30 / 60 km/h zone definitions, zone-entry and in-zone overspeed checks, automatic stop / authority cancellation, reset action gating, mandatory mode re-selection, fresh OCC grant and driver acknowledgement gates, and ATP-CutOut behaviour. These are source-level checks only. Browser rendering, tablet interaction, headset controls, audio and route progression must be tested in the user's session.
+
+All speeds and route positions are invented simulator parameters. No actual ART line speed, local speed restriction, braking curve, ATP design, safe braking distance, radio / CBTC telegram, OCC process or safety case has been verified or implemented. The simulator remains disconnected from live ART, CBTC, LiDAR and OCC equipment.
