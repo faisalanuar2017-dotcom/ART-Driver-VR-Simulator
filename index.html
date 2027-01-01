@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.80</title>
+<title>ART Driver Operational Simulator — Concept V2.81</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -285,7 +285,7 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
  .cockpit-card-body{overflow:auto;min-height:0}
  .fault-cockpit-card,.door-cockpit-card{grid-column:1/-1}
 }
-</style>
+.status-indicator{width:100%;padding:5px 7px;border-radius:6px;border:1px solid #a3444b;background:#672b32;color:#ffe1e1;font-size:9px;font-weight:900;line-height:1.2}.status-indicator.ready{border-color:#20a965;background:#075b35;color:#e0ffed}.status-indicator.not-ready{border-color:#a3444b;background:#672b32;color:#ffe1e1}.cbtc-list .cockpit-occ-row{grid-template-columns:19px minmax(0,.9fr) minmax(0,1fr)}.failure-code-row{display:flex;justify-content:space-between;gap:8px;padding:5px 7px;border:1px solid #31566b;border-radius:6px;background:#071e2c;font-size:10px}.failure-code-row strong{color:#ffd1d1;font-weight:900}.failure-code-row span{color:#ff9b9b;font-weight:800;text-align:right}</style>
 </head>
 <body>
 <div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><div id="driverViewControls" aria-label="Driver camera view"><button type="button" data-driver-view="left">LEFT 90°</button><button type="button" data-driver-view="front" class="active">FRONT</button><button type="button" data-driver-view="right">RIGHT 90°</button><span id="driverStationSideReadout">STATION SIDE: WAITING FOR STATION</span></div><button id="fullBtn">FULL SCREEN</button></div>
@@ -294,7 +294,7 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="cockpitDashboardHud" aria-label="OCC authorisation workflow dashboard">
   <div class="cockpit-card" data-cockpit-panel="workflow">
-    <div class="cockpit-card-title cockpit-flow-head"><span class="title-icon">☷</span>OVERVIEW — OPERATIONAL WORKFLOW (OCC AUTHORISATION)<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button><button id="cockpitOpsButton" type="button">OPEN OPERATIONS</button></div>
+    <div class="cockpit-card-title cockpit-flow-head"><span class="title-icon">☷</span>OCC AUTHORISATION CHECKLIST<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button><button id="cockpitOpsButton" type="button">OPEN OPERATIONS</button></div>
     <div class="cockpit-card-body"><div class="cockpit-flow-list">
       <div class="cockpit-flow-row pending" id="cockpitCallRow"><span class="cockpit-marker pending" id="cockpitCallMarker">○</span><strong>5 · CALL OCC</strong><span class="cockpit-value pending" id="cockpitCallValue">WAITING FOR SYSTEM CHECK</span></div>
       <div class="cockpit-flow-row pending" id="cockpitRequestRow"><span class="cockpit-marker pending" id="cockpitRequestMarker">○</span><strong>6 · REQUEST AUTHORITY</strong><span class="cockpit-value pending" id="cockpitRequestValue">LOCKED — CALL OCC FIRST</span></div>
@@ -303,10 +303,10 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
     </div></div>
   </div>
   <div class="cockpit-card" data-cockpit-panel="cbtc">
-    <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC TRAIN CONTROL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
+    <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC CONTROL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
     <div class="cockpit-card-body"><div class="cockpit-occ-list cbtc-list">
-      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitCbtcLinkMarker">○</span><strong>CBTC DATA LINK</strong><span id="cockpitCbtcLinkValue">NOT READY</span></div>
-      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitTrainPositionMarker">○</span><strong>POSITION FEEDBACK</strong><span id="cockpitTrainPositionValue">NOT AVAILABLE</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitCbtcLinkMarker">○</span><strong>CBTC DATA LINK</strong><button type="button" class="status-indicator not-ready" id="cockpitCbtcLinkValue" disabled>NOT READY</button></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitTrainPositionMarker">○</span><strong>POSITION CONFIRM</strong><button type="button" class="status-indicator not-ready" id="cockpitTrainPositionValue" disabled>NOT CONFIRMED</button></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitMaMarker">○</span><strong>MOVEMENT AUTHORITY</strong><span id="cockpitMaValue">NOT ISSUED</span></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitAtpMarker">○</span><strong>ATP SUPERVISION</strong><span id="cockpitAtpValue">STANDBY</span></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitModeMarker">○</span><strong>CBTC MODE</strong><div class="cockpit-mode-control"><span id="cockpitModeValue">SELECT MODE</span><select id="cockpitCbtcModeSelect" class="cbtc-mode-select" disabled><option value="">SELECT MODE</option><option value="SATO">SATO</option><option value="RM">RM</option><option value="ATP-CutOut">ATP-CutOut</option></select></div></div>
@@ -316,19 +316,12 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
   <div class="cockpit-card fault-cockpit-card" data-cockpit-panel="faults">
     <div class="cockpit-card-title"><span class="title-icon">⚠</span>FAULT & ABNORMAL STATUS<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
     <div class="cockpit-card-body">
-      <div class="fault-status-list">
-        <div class="fault-status-row"><strong>VIGILANCE / DEADMAN</strong><span id="faultVigilance" class="fault-state good">NORMAL</span></div>
-        <div class="fault-status-row"><strong>SPEED RESTRICTION</strong><span id="faultSpeed" class="fault-state good">WITHIN LIMIT</span></div>
-        <div class="fault-status-row"><strong>EMERGENCY BRAKE</strong><span id="faultEb" class="fault-state good">RELEASED</span></div>
-        <div class="fault-status-row"><strong>OCC / CBTC LINK</strong><span id="faultComm" class="fault-state pending">NOT ESTABLISHED</span></div>
-        <div class="fault-status-row"><strong>ROAD LANE INTRUSION</strong><span id="faultIntrusion" class="fault-state good">CLEAR</span></div>
-      </div>
-      <div class="fault-actions"><button id="simulateCommLoss" type="button">SIMULATE LINK LOSS</button><button id="simulatePublicVehicle" type="button">SIMULATE VEHICLE INTRUSION</button></div>
-      <div id="faultMonitorNote" class="fault-note">MONITOR STANDBY · TRAINING SCENARIOS</div>
+      <div class="fault-status-list" id="activeFailureList"><div class="fault-status-row"><strong>STATUS</strong><span class="fault-state good">NO ACTIVE FAILURES</span></div></div>
+      <div class="fault-actions"><button id="simulateCommLoss" type="button">LINK FAILURE</button><button id="simulatePublicVehicle" type="button">LANE INTRUSION</button></div>
     </div>
   </div>
   <div class="cockpit-card door-cockpit-card" data-cockpit-panel="doors">
-    <div class="cockpit-card-title"><span class="title-icon">⇆</span>PASSENGER DOOR / DWELL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
+    <div class="cockpit-card-title"><span class="title-icon">⇆</span>DOOR / DWELL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
     <div class="cockpit-card-body"><div class="door-hmi">
       <div class="door-side-grid">
         <div class="door-side"><b>LEFT SIDE</b><span id="cockpitLeftDoorStatus" class="door-lamp">CLOSED</span></div>
@@ -1630,13 +1623,14 @@ function updateFaultMonitor(){
  const zone=getSpeedZone(),speedFault=S.atpTripLatched&&S.atpTripZone!=="SATO DEADMAN VIGILANCE TIMEOUT";
  const speedText=speedFault?"ATP TRIP — "+S.atpTripZone:S.speed>zone.limit?"OVERSPEED":zone.limit+" km/h — "+zone.label;
  const speedClass=speedFault||S.speed>zone.limit?"fault":"good";
- setFault("faultVigilance",vigilance,vigClass);const db=$("deadmanControl");if(db){db.textContent=S.deadmanHeld?"DEADMAN · PRESSED":"DEADMAN · RELEASED";db.className=S.deadmanHeld?"active":"warn";}const dl=$("deadman3dLabel");if(dl)dl.setAttribute("value",S.deadmanHeld?"PRESSED":"RELEASED");
- setFault("faultSpeed",speedText,speedClass);
- setFault("faultEb",S.atpTripLatched?"APPLIED — "+S.atpTripZone:"RELEASED",S.atpTripLatched?"fault":"good");
- setFault("faultComm",S.commLost?"LOST — RESTORE LINK":S.radio?"CONNECTED":"NOT ESTABLISHED",S.commLost?"fault":S.radio?"good":"pending");
- setFault("faultIntrusion",S.publicVehicleIntrusion?"PUBLIC VEHICLE IN ART LANE":"CLEAR",S.publicVehicleIntrusion?"fault":"good");
- const note=$("faultMonitorNote");
- if(note)note.textContent=S.atpTripLatched?"EB LATCHED · "+(S.ebFaultAcknowledged?(S.cbtcResetRequested?"RESET REQUESTED · EXECUTE RESET WHEN ELIGIBLE":"FAULT ACKNOWLEDGED · REQUEST RESET"):"DRIVER FAULT ACKNOWLEDGEMENT REQUIRED") :S.commLost?"COMMUNICATION FAILURE · STOP / FOLLOW APPROVED DEGRADED-MODE PROCEDURE":S.publicVehicleIntrusion?"ROAD OBSTRUCTION · DRIVER TO ASSESS AND BRAKE AS REQUIRED":"MONITOR ACTIVE · NO LATCHED FAULT";
+ const db=$("deadmanControl");if(db){db.textContent=S.deadmanHeld?"DEADMAN · PRESSED":"DEADMAN · RELEASED";db.className=S.deadmanHeld?"active":"warn";}const dl=$("deadman3dLabel");if(dl)dl.setAttribute("value",S.deadmanHeld?"PRESSED":"RELEASED");
+ const failures=[];
+ if(S.atpTripLatched){failures.push(["F-EB-001","EMERGENCY BRAKE"]);failures.push([S.atpTripZone==="SATO DEADMAN VIGILANCE TIMEOUT"?"F-VIG-001":"F-ATP-002",S.atpTripZone==="SATO DEADMAN VIGILANCE TIMEOUT"?"DEADMAN TIMEOUT":"ATP INTERVENTION"]);}
+ else if(S.cbtcMode==="SATO"&&!S.deadmanHeld&&S.deadmanReleaseElapsedSec>0)failures.push(["W-VIG-001","DEADMAN WARNING"]);
+ if(S.speed>zone.limit)failures.push(["F-SPD-001","OVERSPEED"]);
+ if(S.commLost)failures.push(["F-COM-001","CBTC / OCC LINK LOSS"]);
+ if(S.publicVehicleIntrusion)failures.push(["W-OBS-001","ROAD LANE INTRUSION"]);
+ const list=$("activeFailureList");if(list){list.innerHTML=failures.length?failures.map(([code,label])=>'<div class="failure-code-row"><strong>'+code+'</strong><span>'+label+'</span></div>').join(""):'<div class="fault-status-row"><strong>STATUS</strong><span class="fault-state good">NO ACTIVE FAILURES</span></div>';}
  const commBtn=$("simulateCommLoss"),vehicleBtn=$("simulatePublicVehicle");
  if(commBtn)commBtn.textContent=S.commLost?"RESTORE LINK":"SIMULATE LINK LOSS";
  if(vehicleBtn)vehicleBtn.textContent=S.publicVehicleIntrusion?"CLEAR VEHICLE INTRUSION":"SIMULATE VEHICLE INTRUSION";
