@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.7
+# ART Driver Operational Simulator — Design Baseline V2.8
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.7  
+**Simulator version:** Concept Prototype V2.8  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -452,3 +452,26 @@ The source repair is confirmed at repository level. The live GitHub Pages build 
 
 ### 20.6 Version history update
 - **V2.7:** Restored the broken JavaScript bootstrap, retained the existing control handlers and reduced the HMI/dashboard footprint to improve forward scenery visibility.
+
+
+## 21. V2.8 — Seated driver eye-level camera refinement
+
+### 21.1 Design objective
+The V2.7 tablet review showed a viewpoint that did not feel like a natural seated driver's sightline. The initial camera pitch was angled slightly upward and the wide field of view increased the impression of looking across the dashboard at an oblique angle.
+
+### 21.2 Camera settings
+V2.8 adopts the following conceptual viewing parameters:
+- Camera position: x = 0, y = 1.62 m, z = 0.30 m.
+- Initial camera pitch: -2 degrees, a small downward viewing angle towards the road.
+- Field of view: 70 degrees.
+
+The camera remains centred on the vehicle longitudinal axis. User look-controls remain enabled for subsequent visual inspection.
+
+### 21.3 Expected viewing behaviour
+The intended result is a more natural forward gaze from a seated driver's eye position, with the road visible ahead and the HMI/steering wheel occupying the lower visual field. The view should avoid a pronounced upward tilt and minimise wide-angle distortion.
+
+### 21.4 Verification boundary
+The camera settings are conceptual starting values, not measured dimensions or validated human-factors parameters. Final eye position, eye point, display sightlines, field of view and viewing angles would require vehicle cab measurements and ergonomic validation. The updated view must be checked on the HONOR Pad 9 and subsequently in the Meta Quest 3 headset.
+
+### 21.5 Version history update
+- **V2.8:** Adjusted the seated camera position, set a slight downward viewing pitch and reduced the field of view to create a more natural driver-eye perspective.
