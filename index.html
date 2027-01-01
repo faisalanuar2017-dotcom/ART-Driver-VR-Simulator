@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.11</title>
+<title>ART Driver Operational Simulator — Concept V2.12</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -39,7 +39,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.11 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.12 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -96,7 +96,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:ambient;color:#ffffff;intensity:1.3"></a-entity>
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
-<!-- V2.11 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
+<!-- V2.12 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
 <a-box position="0 -.27 -46" width="110" height=".20" depth="96" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
 <a-box id="roadSurface" position="0 -.09 -46" width="8.6" height=".16" depth="92" color="#3d454a"></a-box>
@@ -168,7 +168,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box position="0 .65 -2.52" width="4.38" height=".10" depth=".84" color="#aab5b4"></a-box>
 
 <!-- LEFT HMI: angled inward toward driver -->
-<a-entity id="leftHmiAssembly" position="-1.52 1.23 -2.05" rotation="10 10 0">
+<a-entity id="leftHmiAssembly" position="-1.52 1.23 -2.05" rotation="20 15 0">
   <a-box position="0 0 0" width=".92" height=".46" depth=".12" color="#080f14"></a-box>
   <a-plane position="0 0 .068" width=".84" height=".38" color="#0b2b39"></a-plane>
   <a-text value="SYSTEM STATUS" position="-.37 .16 .09" width="2.8" color="#c4dbe5" scale=".205 .205 .205"></a-text>
@@ -179,7 +179,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </a-entity>
 
 <!-- CENTRAL DRIVER HMI: slightly reclined toward driver -->
-<a-entity id="centralHmiAssembly" position="0 1.23 -2.03" rotation="10 0 0">
+<a-entity id="centralHmiAssembly" position="0 1.23 -2.03" rotation="20 0 0">
   <a-box position="0 0 0" width="1.82" height=".46" depth=".13" color="#060d12"></a-box>
   <a-plane position="0 0 .075" width="1.73" height=".38" color="#082b39"></a-plane>
   <a-text value="ART-01 | DRIVER DISPLAY" position="-.79 .17 .10" width="3.3" color="#c4dbe5" scale=".21 .21 .21"></a-text>
@@ -192,7 +192,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </a-entity>
 
 <!-- RIGHT HMI: reclined and angled inward toward driver -->
-<a-entity id="rightHmiAssembly" position="1.52 1.23 -2.05" rotation="10 -10 0">
+<a-entity id="rightHmiAssembly" position="1.52 1.23 -2.05" rotation="20 -15 0">
   <a-box position="0 0 0" width=".92" height=".46" depth=".12" color="#080f14"></a-box>
   <a-plane position="0 0 .068" width=".84" height=".38" color="#0b2b39"></a-plane>
   <a-text value="OCC / MOVEMENT" position="-.37 .16 .09" width="2.8" color="#c4dbe5" scale=".205 .205 .205"></a-text>
@@ -219,16 +219,16 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-box class="clickable" id="wheelRightGrip" position=".23 .01 .025" width=".095" height=".115" depth=".08" color="#31545d"></a-box>
 </a-entity>
 <!-- Driver seat and pedals -->
-<a-box position="0 .72 .23" width=".96" height=".17" depth=".82" color="#344c58"></a-box>
-<a-box position="0 1.30 .58" width=".96" height="1.08" depth=".20" color="#344c58"></a-box>
-<a-box position="-.34 .30 -1.22" width=".32" height=".095" depth=".40" color="#465861"></a-box>
-<a-box position=".34 .30 -1.22" width=".32" height=".095" depth=".40" color="#465861"></a-box>
-<a-box class="clickable" id="brake3d" position="-.34 .385 -1.22" width=".255" height=".06" depth=".24" color="#b94e4e"></a-box>
-<a-box class="clickable" id="accelerator3d" position=".34 .385 -1.22" width=".255" height=".06" depth=".24" color="#298d69"></a-box>
-<a-text value="BRAKE" position="-.53 .50 -1.46" width=".58" color="#ffffff" scale=".55 .55 .55"></a-text>
-<a-text value="ACCEL" position=".19 .50 -1.46" width=".58" color="#ffffff" scale=".55 .55 .55"></a-text>
-<a-text value="ART DRIVER CABIN | V2.11" position="0 3.16 -3.86" align="center" width="5.5" color="#ffffff"></a-text>
-<a-entity><a-camera position="0 1.76 -.08" rotation="-3 0 0" fov="70" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="false" raycaster="objects:.clickable"></a-cursor></a-camera></a-entity>
+<a-box position="0 .72 -.07" width=".96" height=".17" depth=".82" color="#344c58"></a-box>
+<a-box position="0 1.30 .28" width=".96" height="1.08" depth=".20" color="#344c58"></a-box>
+<a-box position="-.34 .30 -1.88" width=".32" height=".095" depth=".40" color="#465861"></a-box>
+<a-box position=".34 .30 -1.88" width=".32" height=".095" depth=".40" color="#465861"></a-box>
+<a-box class="clickable" id="brake3d" position="-.34 .385 -1.88" width=".255" height=".06" depth=".24" color="#b94e4e"></a-box>
+<a-box class="clickable" id="accelerator3d" position=".34 .385 -1.88" width=".255" height=".06" depth=".24" color="#298d69"></a-box>
+<a-text value="BRAKE" position="-.53 .50 -2.12" width=".58" color="#ffffff" scale=".55 .55 .55"></a-text>
+<a-text value="ACCEL" position=".19 .50 -2.12" width=".58" color="#ffffff" scale=".55 .55 .55"></a-text>
+<a-text value="ART DRIVER CABIN | V2.12" position="0 3.16 -3.86" align="center" width="5.5" color="#ffffff"></a-text>
+<a-entity><a-camera position="0 1.76 -.38" rotation="-3 0 0" fov="70" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="false" raycaster="objects:.clickable"></a-cursor></a-camera></a-entity>
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
