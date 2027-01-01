@@ -662,6 +662,7 @@ function roadMotionFrame(now){
   roadMotionLastFrame=now;
   if(S.moving&&S.speed>.05&&dt>0){
     const previousKm=S.tripKm;
+    const previousZoneLabel=getSpeedZone(previousKm).label;
     const proposedKm=previousKm+((S.speed*dt)/3600);
     let violationZone=null;
     if(atpEnforcementActive()){
@@ -684,13 +685,14 @@ function roadMotionFrame(now){
       if(el.object3D.position.z>2)el.object3D.position.z-=150;
     });
     if(violationZone)triggerAtpIntervention(violationZone,S.tripKm);
+    else if(getSpeedZone(S.tripKm).label!==previousZoneLabel)refresh();
   }
   requestAnimationFrame(roadMotionFrame);
 }
 function refresh(){
 set("hydrogen",S.started?"SIMULATED READY":"STANDBY",S.started?"good":"pending");set("prop",S.started?"SIMULATED READY":"NOT READY",S.started?"good":"pending");
 set("lidar",S.checked?"SIMULATED AVAILABLE":"NOT CHECKED",S.checked?"good":"pending");set("comm",S.radio?"CONNECTED":"NOT ESTABLISHED",S.radio?"good":"pending");
-set("authority",S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.withheld?"WITHHELD":(S.requested?"AWAITING OCC / CBTC":"NOT REQUESTED"),S.maIssued?(S.acked?"good":"pending"):S.withheld?"fault":"pending");
+set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.withheld?"WITHHELD":(S.requested?"AWAITING OCC / CBTC":"NOT REQUESTED"),S.atpTripLatched||S.withheld?"fault":S.maIssued?(S.acked?"good":"pending"):"pending");
   const cbtcMode=S.checked?"GOA2 — DRIVER-PRESENT / SUPERVISED":"GOA2 — CONCEPT MODE";
   const cbtcLink=S.checked?"SIM DATA LINK ONLINE":"NOT READY — COMPLETE SYSTEM CHECK";
   const cbtcMa=S.atpTripLatched?"CANCELLED — ATP INTERVENTION":S.acked?"ACTIVE — ACKNOWLEDGED":S.maIssued?"ISSUED — ACK REQUIRED":S.withheld?"NOT ISSUED — OCC WITHHELD":S.requested?"AWAITING OCC APPROVAL":"NOT ISSUED";
