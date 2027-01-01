@@ -1568,3 +1568,31 @@ The generated motor gain target is reduced to 0.030 and rolling-noise gain targe
 Source checks include JavaScript syntax, unique HTML IDs, resolved DOM references, 15 station options, depot-origin route selection, destination validation, route-leg completion, route-set gating of OCC request and traction, retained SATO door close workflow, route/station scenery scale alignment, 4× visual motion factor, and the reduced audio gain/pitch settings. Runtime checks cover setting a route from Rembus Depot to Universiti and completing a selected route leg at Universiti.
 
 The visual route remains a compressed straight corridor and is not an exact reproduction of the provisional plan. The route selector is a software demonstrator, not an actual ATS route-setting or interlocking function. Acceleration, braking, acoustic profile and ATP behaviour are illustrative only.
+
+
+## 56. V2.47 — TSP speed restrictions and station passenger dwell
+
+### 56.1 Approach speed profile
+
+| Feature | Extent | Training speed |
+|---|---|---:|
+| Open section | Outside restriction windows | 75 km/h |
+| TSP / traffic-light approach | 150 m leading into each mapped TSP chainage | 45 km/h |
+| Station approach | Final 200 m before each station | 20 km/h |
+| Station stop / docking | At station chainage | 0 km/h |
+
+The 80 km/h value remains the absolute simulator capability ceiling. When restrictions overlap, the lowest active limit is applied. Under SATO / RM, exceeding the active training limit triggers the existing automatic ATP stop and authority-cancellation logic. ATP-CutOut disables the generic training ATP intervention.
+
+### 56.2 Blue Line TSP chainages
+The 28 TSP references transcribed from the supplied provisional schematic photograph dated 30.08.2023 are: 4.3, 4.5, 6.2, 6.3, 8.1, 8.2, 8.5, 8.6, 9.2, 10.3, 10.5, 12.2, 12.4, 12.8, 13, 13.3, 14.9, 15, 15.4, 15.7, 15.8, 15.9, 16.4, 23, 25.3, 25.8, 26.3, 26.4 km. An unlit TSP/signal marker is positioned at each chainage. The markers follow the compressed route scenery scale and are not recycled with generic roadside objects. They are visual location references only; signal aspects, actual road-traffic control, priority request logic and TSP controller interfaces are not implemented.
+
+### 56.3 Station docking and dwell
+At a selected station the vehicle stops at the station chainage and enters docked state. In SATO mode the passenger-door status automatically changes to OPEN and starts a five-minute wall-clock dwell. A countdown appears on Vehicle HMI and Driving. **CLOSE DOORS (DRIVER) / DEPART** stays disabled until all 300 seconds elapse. After the dwell, the driver manually closes the doors. For non-SATO modes, the driver manually opens the doors; the timer starts at door opening and passenger-exchange completion is also required before closure.
+
+### 56.4 Station-to-next-station authority cycle
+The HMI route selector is restricted to the next station in the sequence. After arrival, passenger dwell and manual door closure, the driver sets the next station route, submits a fresh OCC movement-authority request, receives a separate simulated OCC grant and driver acknowledgement before the next movement. Each station leg therefore has its own simulated authority cycle.
+
+### 56.5 Verification boundary
+Source checks cover JavaScript syntax, unique IDs, resolved DOM references, all 28 TSP records and marker IDs, marker positions at mapped chainages, exclusion from scenery recycling, TSP/station restriction windows, strictest-overlap selection, speed-boundary values, dwell remaining at 0 / 60 / 299 / 300 / 360 seconds, door-close inhibition until 300 seconds, live countdown refresh and next-station-only route selection. Browser, tablet and Meta Quest rendering still requires user testing.
+
+All TSP locations, chainages, speed limits, station approach speed, five-minute dwell and door rules are illustrative training settings. Confirm TSP chainages against the approved register/alignment and verify operating rules against approved ART documentation before formal use. The prototype has no live ATP, traffic-signal, TSP, passenger-door or OCC connection.
