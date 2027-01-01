@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.91</title>
+<title>ART Driver Operational Simulator — Concept V2.92</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -443,6 +443,64 @@ body.cockpit.occ-checklist-view #cockpitRouteMap{display:none!important}
  #viewbar button{font-size:8px;padding:7px 6px}
  body.cockpit.cockpit-mode #cockpitDashboardHud{grid-template-columns:1fr 1fr!important;height:min(45vh,360px)!important}
  body.cockpit.troubleshooting-view #cockpitDashboardHud{grid-template-columns:1fr!important}
+}
+
+/* V2.92: improve cockpit CBTC readability on tablet landscape. */
+body.cockpit.cockpit-mode #cockpitDashboardHud{
+ height:min(58vh,500px)!important;
+ max-height:500px!important;
+ top:58px!important;
+ align-items:stretch!important;
+}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"]{
+ min-height:0!important;
+ display:flex!important;
+ flex-direction:column!important;
+}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-card-body{
+ flex:1 1 auto!important;
+ height:auto!important;
+ min-height:0!important;
+ overflow-y:auto!important;
+ overflow-x:hidden!important;
+ padding:8px!important;
+}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-list{
+ display:grid!important;
+ grid-template-rows:none!important;
+ grid-auto-rows:minmax(48px,auto)!important;
+ gap:7px!important;
+ height:auto!important;
+ min-height:100%!important;
+}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row{
+ grid-template-columns:22px minmax(0,1fr) minmax(90px,.9fr)!important;
+ min-height:48px!important;
+ height:auto!important;
+ gap:8px!important;
+ padding:7px 9px!important;
+ align-items:center!important;
+}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row strong,
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row span:last-child,
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-mode-control,
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-mode-control span{
+ font-size:clamp(10px,1vw,13px)!important;
+ line-height:1.25!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .status-indicator{
+ width:auto!important;min-width:90px!important;max-width:130px!important;
+ white-space:normal!important;font-size:10px!important;line-height:1.2!important;
+ padding:6px!important;
+}
+@media(max-width:900px){
+ body.cockpit.cockpit-mode #cockpitDashboardHud{height:min(58vh,500px)!important}
+ body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-occ-row{
+  grid-template-columns:20px minmax(0,1fr) minmax(82px,.9fr)!important;
+  min-height:46px!important;
+ }
 }
 </style>
 </head>
