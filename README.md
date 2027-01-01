@@ -664,3 +664,18 @@ The Vehicle HMI now displays two operating states: **DOCKING STATUS** (DOCKED / 
 For the **SATO training mode**, station arrival automatically sets the simulated docking state and opens passenger doors. The driver must manually select **CLOSE DOORS (DRIVER) / DEPART** after passenger exchange. The button is unavailable until the vehicle is docked, stationary and doors are open. Separate manual door-open and passenger-complete controls are hidden in SATO mode. Non-SATO modes retain the illustrative manual open / passenger-exchange / close sequence. A normal station stop retains the existing acknowledged movement authority.
 
 These are demonstrator behaviours only. Automatic door-opening logic, platform-side selection, interlocks, door proving and SATO operational rules have not been validated against actual ART design or approved operating instructions.
+
+
+## V2.46 — HMI route setting from Rembus Depot and smoother movement feedback
+
+V2.46 adds a **ROUTE SET-UP** panel to the Vehicle HMI. The scenario now begins at **Rembus Depot, KM 0.0**; Rembus (SM00P, KM 0.2) is the first passenger station. The driver selects a destination station from the Blue Line list and sets a station-to-station route. The current vehicle location is used as the route origin: Rembus Depot initially, then the last station served after each completed route leg.
+
+The route must be set before a movement-authority request can be transmitted or traction can be enabled. The selected destination remains active through intermediate station stops. At the selected destination, the vehicle docks and follows the existing door procedure; after the driver closes the doors, the route leg is marked complete and the driver can set a new destination from that station. The existing OCC request, explicit grant and driver acknowledgement remain separate prerequisites for each new route leg. Normal intermediate station stops do not demand a new OCC grant.
+
+The 3D route now begins at the Rembus Depot, shows the depot facility, and positions all 15 station structures using the same visual distance factor as scenery movement. Station structures no longer recycle in the short roadside-prop loop, preventing them from appearing at locations inconsistent with their Blue Line chainage.
+
+**Movement feel:** the visual scenery factor increases from 30 to 120 virtual metres per route kilometre (4×). At a displayed 30 km/h, the roadside environment now moves at 1.0 virtual metre per second rather than 0.25 m/s. The odometer, station chainages and speed-zone triggering still use the same simulated route distance and speed calculations.
+
+**Audio:** generated motor and rolling layers are reduced from gain targets 0.065 / 0.032 to 0.030 / 0.011, with a lower motor pitch curve. Cabin ambience gain is reduced from 0.45 to 0.16. Radio and warning tones remain separate.
+
+All route selection, route progression, scene scale, motor sound and door actions remain training simulations, not a real ART route-setting, ATS/CBTC, train dynamics, acceleration, acoustic model, interlocking or safety function. The 80 km/h vehicle-model ceiling and 75 / 45 km/h training speed supervision remain illustrative, not approved operating limits.
