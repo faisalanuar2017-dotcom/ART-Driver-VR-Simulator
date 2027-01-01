@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.31
+# ART Driver Operational Simulator — Design Baseline V2.32
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.31  
+**Simulator version:** Concept Prototype V2.32  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1179,3 +1179,33 @@ This gives illustrative consumption rates of approximately 0.9 percentage points
 
 ### 40.5 Verification boundary
 The updated HTML was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved JavaScript element references, dynamic H2 text and bar updates, movement-loop consumption logic, reset-to-100% behaviour, and unchanged speed-gauge settings. This validates source structure only. Visual rendering and the observed rate must be checked in the user's browser. The H2 model is a training-only illustration; the prototype has no connection to live ART, hydrogen storage, fuel-cell, OCC or vehicle systems.
+
+
+## 41. V2.32 — Trip kilometre counter and distance-based H2 consumption
+
+### 41.1 Design intent
+The driver HMI now presents a trip-distance indication in kilometres so the trainee can see distance accumulating while applying the accelerator and moving through the training scenario. Hydrogen consumption is calculated from the distance travelled rather than directly from elapsed time.
+
+### 41.2 Distance accumulation
+A `tripKm` state variable is initialised to `0`. During each animation frame where simulated movement is active and speed is greater than zero:
+
+`distanceDeltaKm = speed (km/h) × elapsed time (s) ÷ 3,600`
+
+The distance increment is added to the cumulative trip distance. The 3D central HMI displays `TRIP 0.000 KM`; the Driving operations panel also displays the trip distance to three decimal places. Distance is not added while stationary.
+
+### 41.3 Distance-based H2 calculation
+The H2 model uses an illustrative consumption factor of `3.6 percentage points per kilometre`:
+
+`H2 reduction (percentage points) = distanceDeltaKm × 3.6`
+
+This rate preserves the approximate rate implied by the previous V2.31 speed-and-time formula. At 15 km/h, the vehicle accumulates approximately 0.25 km per minute and H2 reduces by approximately 0.9 percentage points per minute. At other speeds, both distance and consumption change proportionally. H2 remains clamped between 0% and 100%.
+
+### 41.4 Operating behaviour
+- Initial / Reset: trip distance `0.000 km`, H2 `100.0%`.
+- Accelerator after the existing simulated authority acknowledgement: speed increases; trip kilometres and H2 consumption accumulate while moving.
+- Braking with speed still above zero: distance and consumption continue at the reduced speed.
+- Controlled stop / speed zero: trip distance and H2 level hold.
+- The movement-authority sequence is unchanged; the kilometre counter does not bypass the OCC grant and driver acknowledgement requirements.
+
+### 41.5 Verification boundary
+The source was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved element references, trip-distance HMI bindings, distance-per-frame calculation, H2-per-kilometre calculation, reset behaviour, and unchanged speed gauge settings. This is source-level verification only. The displayed kilometre increment and H2 reduction rate require visual checking in the browser. The consumption factor is an arbitrary training value and is not actual ART hydrogen consumption, vehicle efficiency, tank capacity or range information. The prototype has no live vehicle or OCC connection.
