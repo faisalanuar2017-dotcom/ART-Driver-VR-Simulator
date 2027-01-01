@@ -1596,3 +1596,26 @@ The HMI route selector is restricted to the next station in the sequence. After 
 Source checks cover JavaScript syntax, unique IDs, resolved DOM references, all 28 TSP records and marker IDs, marker positions at mapped chainages, exclusion from scenery recycling, TSP/station restriction windows, strictest-overlap selection, speed-boundary values, dwell remaining at 0 / 60 / 299 / 300 / 360 seconds, door-close inhibition until 300 seconds, live countdown refresh and next-station-only route selection. Browser, tablet and Meta Quest rendering still requires user testing.
 
 All TSP locations, chainages, speed limits, station approach speed, five-minute dwell and door rules are illustrative training settings. Confirm TSP chainages against the approved register/alignment and verify operating rules against approved ART documentation before formal use. The prototype has no live ATP, traffic-signal, TSP, passenger-door or OCC connection.
+
+
+## 57. V2.48 — Route selector repair and motion/audio response tuning
+
+### 57.1 Route selector repair
+The destination selector change event now refreshes the HMI route panel and recalculates the SET ROUTE button enabled state. On arrival at a station and completion of the route leg, a stale previous destination is cleared and only the next station in sequence remains selectable.
+
+### 57.2 Visual movement scale
+The scenery progression scale changes from 120 to 900 virtual metres per route kilometre, equivalent to 0.90 visual metres per route metre. The station scene groups and 28 TSP markers are repositioned at their chainages using the same factor. The road/terrain corridor is extended to 24.3 km. Route odometer, station chainages, ATP zone boundaries and displayed speed values are unchanged.
+
+| Displayed speed | V2.47 scenery rate | V2.48 scenery rate |
+|---:|---:|---:|
+| 20 km/h | 0.67 m/s | 5.00 m/s |
+| 30 km/h | 1.00 m/s | 7.50 m/s |
+| 75 km/h | 2.50 m/s | 18.75 m/s |
+
+### 57.3 Audio response
+Motor and rolling sound gain curves now use the square root of normalised speed to improve low-speed audibility. Motor gain target is 0.040 and rolling target 0.014 at the 80 km/h model ceiling. Fundamental motor frequency is 40 + speed in Hz. Filter/gain transitions are slightly quicker so audio follows acceleration/deceleration more consistently. Cabin ambience, radio and warning tones are unchanged.
+
+### 57.4 Verification boundary
+Source verification covers JavaScript syntax, unique HTML IDs, resolved DOM references, HMI selection-change binding, stale-selection clearing, 15 station scene positions, 28 TSP marker positions, extended roadway/terrain geometry, calculated motion rates at 20 / 30 / 75 km/h, and revised audio curve source checks. Tablet touch, browser audio levels and Meta Quest rendering remain subject to user testing.
+
+All visual dynamics and sound are training-only approximations, not calibrated ART vehicle performance or acoustic characteristics.
