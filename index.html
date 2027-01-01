@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.46</title>
+<title>ART Driver Operational Simulator — Concept V2.47</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -166,7 +166,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.46 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.47 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -200,7 +200,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="route-station" data-route-index="12"><span class="route-station-code">SM12</span><span class="route-station-name">Batu Lintang</span><span class="route-station-km">KM 23.9</span><span class="route-station-state">UPCOMING</span></div>
 <div class="route-station" data-route-index="13"><span class="route-station-code">SM13</span><span class="route-station-name">Sarawak General Hospital</span><span class="route-station-km">KM 25.2</span><span class="route-station-state">UPCOMING</span></div>
 <div class="route-station" data-route-index="14"><span class="route-station-code">SM14</span><span class="route-station-name">Hikmah Exchange</span><span class="route-station-km">KM 27.0</span><span class="route-station-state">UPCOMING</span></div></div>
-  <p class="route-note">This revision models the Blue Line only. The provisional Green and Red Line branches shown in the supplied schematic are not yet part of the driving scenario. Open-area ATP supervision is 75 km/h; station-approach supervision is 45 km/h for the final 300 m before each station. The vehicle-model ceiling remains 80 km/h.</p>
+  <p class="route-note">This revision models the Blue Line only. The provisional Green and Red Line branches shown in the supplied schematic are not yet part of the driving scenario. Open-area ATP supervision is 75 km/h; the 150 m approach to each mapped TSP crossing is 45 km/h; the final 200 m before each station is 20 km/h. The vehicle-model ceiling remains 80 km/h.</p>
 </div>
 <div id="overview" class="page active">
 <div class="grid">
@@ -250,11 +250,12 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>ATP INTERVENTION / RESET</b><span id="atpEventStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
 <div class="tile"><b>DOCKING STATUS</b><span id="hmiDockingStatus" class="pending">NOT DOCKED</span></div>
 <div class="tile"><b>PASSENGER DOOR STATUS</b><span id="hmiDoorStatus" class="pending">CLOSED</span></div>
+<div class="tile"><b>PASSENGER DWELL TIMER</b><span id="hmiDwellStatus" class="pending">NOT AT STATION</span></div>
 </div>
 
 <div class="hmi-route-panel">
   <div class="hmi-route-heading">ROUTE SET-UP · STATION TO STATION</div>
-  <p>Set the destination from the vehicle's current location before transmitting a movement-authority request.</p>
+  <p>Set the next station destination from the vehicle's current location before transmitting a fresh movement-authority request.</p>
   <div class="hmi-route-fields">
     <div class="tile"><b>FROM / CURRENT LOCATION</b><span id="hmiRouteFromStatus">REMBUS DEPOT</span></div>
     <div class="tile"><b>TO / DESTINATION STATION</b>
@@ -319,6 +320,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>ACTIVE SPEED RESTRICTION</b><span id="driveSpeedLimitStatus" class="good">OPEN AREA — 75 km/h</span></div>
 <div class="tile"><b>DOCKING STATUS</b><span id="driveDockingStatus" class="pending">NOT DOCKED</span></div>
 <div class="tile"><b>PASSENGER DOOR STATUS</b><span id="driveDoorStatus" class="pending">CLOSED</span></div>
+<div class="tile"><b>PASSENGER DWELL TIMER</b><span id="driveDwellStatus" class="pending">NOT AT STATION</span></div>
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
 <p style="font-size:10px;color:#b8c9d3">KUTS Blue Line: Rembus KM 0.2 to Hikmah Exchange KM 27.0, 15 schematic stations. ATP limits: 75 km/h open area; 45 km/h within 300 m of each station. Vehicle model ceiling: 80 km/h.</p>
 <div class="actions"><button id="openStationDoors" disabled>OPEN DOORS / START DISEMBARKATION</button><button id="completePassengerExchange" disabled>COMPLETE DISEMBARKATION</button><button id="closeDoorsDepart" disabled>CLOSE DOORS / DEPART</button></div>
@@ -327,7 +329,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open areas and 45 km/h on approaches to ART Station 01 and ART Station 02 for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h station-approach limits and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The Blue Line station distances are transcribed from the provisional schematic dated 30.08.2023. In the SATO training scenario, doors open automatically when the simulator detects station docking and the driver manually commands door closure before departure. This is a demonstrator rule, not a validated actual ART door-control specification. The 3D road alignment is a compressed straight-corridor representation, not a surveyed reproduction of all curves, junctions, depots, grade separations or TSP crossings. The 75 km/h open limit, 45 km/h station-approach limits, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open sections, 45 km/h for the 150 m approach to mapped Blue Line TSP crossings and 20 km/h for the final 200 m before each station stop for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h TSP-approach limit, 20 km/h station-approach limit, five-minute passenger dwell and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The Blue Line station distances are transcribed from the provisional schematic dated 30.08.2023. In the SATO training scenario, doors open automatically when the simulator detects station docking and the driver manually commands door closure before departure. This is a demonstrator rule, not a validated actual ART door-control specification. The 3D road alignment is a compressed straight-corridor representation, not a surveyed reproduction of all curves, junctions, depots, grade separations or TSP crossings. The 75 km/h open limit, 45 km/h TSP approaches, 20 km/h station approaches, five-minute passenger dwell, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:55;far:140;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -421,6 +423,147 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box id="building3" position="-10 1.7 -58" width="4.0" height="3.4" depth="5.0" color="#93a49a"></a-box>
 <a-box id="building4" position="10 1.8 -63" width="4.0" height="3.6" depth="5.0" color="#9aa79e"></a-box>
 <a-text value="SIMULATED ART ROAD" position="0 4.2 -76" align="center" width="8" color="#ffffff"></a-text>
+<!-- TSP crossing visual markers at provisional Blue Line chainages. -->
+<a-entity id="tspSignal_4_3" position="0 0 -516.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 4.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_4_5" position="0 0 -540.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 4.5" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_6_2" position="0 0 -744.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 6.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_6_3" position="0 0 -756.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 6.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_8_1" position="0 0 -972.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.1" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_8_2" position="0 0 -984.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_8_5" position="0 0 -1020.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.5" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_8_6" position="0 0 -1032.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.6" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_9_2" position="0 0 -1104.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 9.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_10_3" position="0 0 -1236.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 10.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_10_5" position="0 0 -1260.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 10.5" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_12_2" position="0 0 -1464.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 12.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_12_4" position="0 0 -1488.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 12.4" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_12_8" position="0 0 -1536.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 12.8" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_13_0" position="0 0 -1560.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 13.0" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_13_3" position="0 0 -1596.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 13.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_14_9" position="0 0 -1788.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 14.9" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_15_0" position="0 0 -1800.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.0" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_15_4" position="0 0 -1848.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.4" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_15_7" position="0 0 -1884.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.7" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_15_8" position="0 0 -1896.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.8" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_15_9" position="0 0 -1908.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.9" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_16_4" position="0 0 -1968.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 16.4" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_23_0" position="0 0 -2760.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 23.0" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_25_3" position="0 0 -3036.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 25.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_25_8" position="0 0 -3096.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 25.8" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_26_3" position="0 0 -3156.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 26.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
+<a-entity id="tspSignal_26_4" position="0 0 -3168.0">
+<a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
+<a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
+<a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
+<a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 26.4" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
 
 <!-- Rembus Depot departure location before the first Blue Line passenger station. -->
 <a-entity id="rembusDepotGroup" position="0 0 -14">
@@ -760,7 +903,7 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station_SM00P","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station_SM00P","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
 const initialRouteObjects={};
 roadMotionIds.forEach(id=>{const el=$(id);if(el&&el.object3D){const p=el.object3D.position;initialRouteObjects[id]={x:p.x,y:p.y,z:p.z,visible:el.object3D.visible};}});
 function resetRouteScene(){roadMotionIds.forEach(id=>{const el=$(id),p=initialRouteObjects[id];if(el&&el.object3D&&p){el.object3D.position.set(p.x,p.y,p.z);el.object3D.visible=p.visible;}});}
@@ -859,20 +1002,30 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,stationDwellStartMs:0,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=75; // Training ATP limit for open Blue Line sections.
-const ART_SIM_STATION_APPROACH_LIMIT_KMH=45; // Training-only approach limit before each station.
-const ROUTE_VISUAL_METRES_PER_KM=120; // Four-times stronger scenery progression; route odometer and station chainages remain unchanged.
+const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Training-only limit while approaching a mapped TSP crossing.
+const ART_SIM_STATION_APPROACH_LIMIT_KMH=20; // Provisional low-speed station approach.
+const TSP_APPROACH_DISTANCE_KM=0.150; // 150 m before each TSP crossing.
+const STATION_APPROACH_DISTANCE_KM=0.200; // Final 200 m before station docking.
+const STATION_DWELL_DURATION_SEC=300; // Five-minute passenger dwell with doors open.
+const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
+const ROUTE_VISUAL_METRES_PER_KM=120; // Route odometer and station chainages retain their existing scale.
 const ROUTE_START_KM=0.0;
 const ROUTE_END_KM=27.0;
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
 const ART_STATIONS=[{"id":"station_SM00P","code":"SM00P","name":"Rembus","distanceKm":0.2,"terminal":false},{"id":"station_SM01","code":"SM01","name":"Universiti","distanceKm":4.8,"terminal":false},{"id":"station_SM02","code":"SM02","name":"Melaban","distanceKm":5.8,"terminal":false},{"id":"station_SM03","code":"SM03","name":"Sigitin","distanceKm":7.8,"terminal":false},{"id":"station_SM04","code":"SM04","name":"Unimas","distanceKm":9.1,"terminal":false},{"id":"station_SM05","code":"SM05","name":"Heart Centre","distanceKm":10,"terminal":false},{"id":"station_SM06","code":"SM06","name":"Riveria","distanceKm":13.5,"terminal":false},{"id":"station_SM07","code":"SM07","name":"Stutong","distanceKm":15.6,"terminal":false},{"id":"station_SM08","code":"SM08","name":"Wan Alwi","distanceKm":17.8,"terminal":false},{"id":"station_SM09","code":"SM09","name":"Viva City Mall","distanceKm":19.1,"terminal":false},{"id":"station_SM10SR10","code":"SM10/SR10","name":"Simpang Tiga","distanceKm":20.9,"terminal":false},{"id":"station_SM11","code":"SM11","name":"The Spring","distanceKm":21.6,"terminal":false},{"id":"station_SM12","code":"SM12","name":"Batu Lintang","distanceKm":23.9,"terminal":false},{"id":"station_SM13","code":"SM13","name":"Sarawak General Hospital","distanceKm":25.2,"terminal":false},{"id":"station_SM14","code":"SM14","name":"Hikmah Exchange","distanceKm":27,"terminal":true}];
-const SPEED_RESTRICTION_ZONES=ART_STATIONS.slice(1).map(station=>({label:station.name.toUpperCase()+" APPROACH",limit:ART_SIM_STATION_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,station.distanceKm-.300),endKm:station.distanceKm}));
+const SPEED_RESTRICTION_ZONES=[
+ ...TSP_CROSSINGS_KM.map((km,index)=>({id:"TSP-"+(index+1),label:"TSP APPROACH KM "+km.toFixed(1),limit:ART_SIM_TSP_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,km-TSP_APPROACH_DISTANCE_KM),endKm:km,type:"TSP"})),
+ ...ART_STATIONS.map(station=>({id:"STATION-"+station.code,label:station.name.toUpperCase()+" STATION APPROACH",limit:ART_SIM_STATION_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,station.distanceKm-STATION_APPROACH_DISTANCE_KM),endKm:station.distanceKm,type:"STATION"}))
+].sort((a,b)=>a.startKm-b.startKm||a.limit-b.limit);
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Submit a movement-authority request for the selected CBTC mode.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function getSpeedZone(distanceKm=S.tripKm){
-  return SPEED_RESTRICTION_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm)||{label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity};
+ const activeZones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
+ if(!activeZones.length)return {label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"OPEN"};
+ return activeZones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest);
 }
 function routeStationLabel(index){return index<0?"REMBUS DEPOT":(ART_STATIONS[index]?ART_STATIONS[index].code+" "+ART_STATIONS[index].name:"UNKNOWN LOCATION");}
 function setHmiRoute(){
@@ -881,7 +1034,7 @@ function setHmiRoute(){
   if(!selector||selector.value===""){log("Select a destination station on the Vehicle HMI before setting the route.","SYSTEM");refresh();return;}
   const originIndex=S.stationIndex-1;
   const destinationIndex=Number(selector.value);
-  if(!Number.isInteger(destinationIndex)||destinationIndex<0||destinationIndex>=ART_STATIONS.length||destinationIndex<=originIndex){log("Invalid route. The destination must be a station ahead of the current location.","SYSTEM");refresh();return;}
+  if(!Number.isInteger(destinationIndex)||destinationIndex!==S.stationIndex||destinationIndex<0||destinationIndex>=ART_STATIONS.length){log("Select the next station in sequence. This training route is set one station at a time from the current location.","SYSTEM");refresh();return;}
   S.routeOriginIndex=originIndex;S.routeDestinationIndex=destinationIndex;S.routeSet=true;S.routeLegComplete=false;S.routeCompleted=false;
   log("Driver route set on Vehicle HMI: "+routeStationLabel(originIndex)+" to "+routeStationLabel(destinationIndex)+". Complete the OCC movement-authority request, grant and driver acknowledgement before departure.","DRIVER");refresh();
 }
@@ -905,19 +1058,18 @@ function resetCbtcMode(){
   log("OCC: CBTC mode reset received. Select/register the required mode and transmit a fresh movement request. OCC approval and a separate driver acknowledgement are required before movement.","OCC");
   refresh();
 }
+function getStationDwellRemainingSeconds(now=Date.now()){if(!S.stationDocked||!S.stationDoorsOpen||!S.stationDwellStartMs)return STATION_DWELL_DURATION_SEC;const elapsed=Math.floor((now-S.stationDwellStartMs)/1000);return Math.max(0,STATION_DWELL_DURATION_SEC-elapsed);}
+function formatDwellTime(totalSeconds){const minutes=Math.floor(totalSeconds/60),seconds=totalSeconds%60;return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");}
 function arriveAtStation(station){
-  S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;
-  S.stationArrived=true;S.stationDocked=true;S.stationDoorsOpen=S.cbtcMode==="SATO";S.passengersDisembarked=false;
-  S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";
-  log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");
-  if(S.cbtcMode==="SATO")log("SATO station-door sequence: passenger doors opened automatically after simulated docking. Driver must manually select CLOSE DOORS after passenger exchange.","SYSTEM");
-  else log("Passenger doors remain closed for this non-SATO training mode. Use the manual door-open control before passenger disembarkation.","SYSTEM");
-  log("OCC: Station docking reported. Existing acknowledged simulated movement authority remains in force for normal departure after the door-close command.","OCC");refresh();
+ S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.stationArrived=true;S.stationDocked=true;S.stationDoorsOpen=S.cbtcMode==="SATO";S.passengersDisembarked=false;S.stationDwellStartMs=S.stationDoorsOpen?Date.now():0;S.stationDwellCompletionAnnounced=false;
+ S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");
+ if(S.cbtcMode==="SATO")log("SATO: passenger doors opened automatically on docking. Five-minute passenger dwell started; driver CLOSE DOORS control unlocks when dwell is complete.","SYSTEM");else log("Passenger doors remain closed in this non-SATO mode. Select OPEN DOORS to start the five-minute passenger dwell.","SYSTEM");
+ log("OCC: station docking reported. Vehicle stopped; passenger exchange and driver door closure are required before the next movement request.","OCC");refresh();
 }
 function openStationDoors(){
   if(S.cbtcMode==="SATO"){log("SATO door opening is automatic on docking. The driver is required to select CLOSE DOORS manually after passenger exchange.","SYSTEM");refresh();return;}
   if(!S.stationDocked||!S.stationArrived||S.speed>0||S.stationDoorsOpen){log("Manual door opening is available only when the vehicle is docked and stationary.","SYSTEM");refresh();return;}
-  S.stationDoorsOpen=true;S.pedal="DOORS OPEN";log(S.currentStationName+": simulated passenger doors opened manually. Passenger disembarkation may proceed.","DRIVER");refresh();
+  S.stationDoorsOpen=true;S.stationDwellStartMs=Date.now();S.stationDwellCompletionAnnounced=false;S.pedal="DOORS OPEN";log(S.currentStationName+": simulated passenger doors opened manually. Five-minute passenger dwell started.","DRIVER");refresh();
 }
 function completePassengerExchange(){
   if(S.cbtcMode==="SATO"){log("SATO passenger exchange proceeds with doors open. Select CLOSE DOORS manually when ready to depart.","SYSTEM");refresh();return;}
@@ -926,8 +1078,9 @@ function completePassengerExchange(){
 }
 function closeDoorsAndDepart(){
   if(!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0){log("Door close command unavailable. The vehicle must be docked, stationary and the passenger doors must be open.","SYSTEM");refresh();return;}
+  const dwellRemaining=getStationDwellRemainingSeconds();if(dwellRemaining>0){log("Passenger dwell is still in progress ("+formatDwellTime(dwellRemaining)+" remaining). Keep the doors open; manual CLOSE DOORS unlocks after five minutes.","SYSTEM");refresh();return;}
   if(S.cbtcMode!=="SATO"&&!S.passengersDisembarked){log("Departure is locked. Complete the passenger disembarkation step before closing the doors.","SYSTEM");refresh();return;}
-  S.passengersDisembarked=true;S.stationDoorsOpen=false;S.stationDocked=false;S.stationArrived=false;S.lastStationServed=S.currentStationName;S.pedal="DOORS CLOSED — READY TO DEPART";
+  S.passengersDisembarked=true;S.stationDoorsOpen=false;S.stationDocked=false;S.stationArrived=false;S.stationDwellStartMs=0;S.stationDwellCompletionAnnounced=false;S.lastStationServed=S.currentStationName;S.pedal="DOORS CLOSED — READY TO DEPART";
   log(S.currentStationName+": driver CLOSE DOORS command accepted. Passenger doors are now CLOSED.","DRIVER");
   const station=ART_STATIONS.find(item=>item.name===S.currentStationName);const stationIndex=ART_STATIONS.findIndex(item=>item.name===S.currentStationName);
   if(station){const group=$(station.id);if(group&&group.object3D)group.object3D.visible=false;}
@@ -1076,7 +1229,7 @@ function roadMotionFrame(now){
       if(!el||!el.object3D)return;
       el.object3D.position.z+=travel;
       if(id==="rembusDepotGroup"&&S.tripKm>=0.08)el.object3D.visible=false;
-      if(!id.startsWith("station_")&&id!=="rembusDepotGroup"&&el.object3D.position.z>2)el.object3D.position.z-=150;
+      if(!id.startsWith("station_")&&!id.startsWith("tspSignal_")&&id!=="rembusDepotGroup"&&el.object3D.position.z>2)el.object3D.position.z-=150;
     });
     if(violationZone)triggerAtpIntervention(violationZone,S.tripKm);
     else if(stationCrossed)arriveAtStation(nextStation);
@@ -1127,7 +1280,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   put("hmiRouteFromStatus",currentOriginLabel,"good");
   put("hmiRouteStatus",routeDescription,S.routeSet?"good":S.routeLegComplete?"pending":"fault");
   const destinationSelector=$("hmiRouteDestination");
-  if(destinationSelector){if(S.routeSet)destinationSelector.value=String(S.routeDestinationIndex);destinationSelector.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted;}
+  if(destinationSelector){if(S.routeSet)destinationSelector.value=String(S.routeDestinationIndex);Array.from(destinationSelector.options).forEach(option=>{if(option.value==="")return;option.disabled=Number(option.value)!==S.stationIndex;});destinationSelector.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted;}
   const setRouteButton=$("setHmiRoute");
   if(setRouteButton){setRouteButton.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted||!destinationSelector||destinationSelector.value==="";setRouteButton.textContent=S.routeSet?"ROUTE ACTIVE":S.routeLegComplete?"SET NEXT ROUTE":"SET ROUTE";}
   const routeProgressFill=$("routeProgressFill");if(routeProgressFill)routeProgressFill.style.width=routeProgress+"%";
@@ -1136,10 +1289,10 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   const doorText=S.stationDoorsOpen?"OPEN":"CLOSED";
   const dockingClass=S.stationDocked?"good":"pending";
   const doorClass=S.stationDoorsOpen?"good":"pending";
-  put("hmiDockingStatus",dockingText,dockingClass);
-  put("driveDockingStatus",dockingText,dockingClass);
-  put("hmiDoorStatus",doorText,doorClass);
-  put("driveDoorStatus",doorText,doorClass);
+  const dwellRemaining=getStationDwellRemainingSeconds();
+  const dwellText=!S.stationDocked?"NOT AT STATION":!S.stationDoorsOpen?"WAITING FOR DOORS TO OPEN":dwellRemaining>0?"DWELL "+formatDwellTime(dwellRemaining)+" / 05:00":"DWELL COMPLETE — DRIVER MAY CLOSE DOORS";
+  const dwellClass=S.stationDocked&&S.stationDoorsOpen&&dwellRemaining===0?"good":"pending";
+  put("hmiDockingStatus",dockingText,dockingClass);put("driveDockingStatus",dockingText,dockingClass);put("hmiDoorStatus",doorText,doorClass);put("driveDoorStatus",doorText,doorClass);put("hmiDwellStatus",dwellText,dwellClass);put("driveDwellStatus",dwellText,dwellClass);
   put("atpEventStatus",cbtcAtp,atpClass);
   put("driveAtpStatus",cbtcAtp,atpClass);
   const mini=(valueId,markerId,message,state)=>{
@@ -1182,7 +1335,8 @@ $("openStationDoors").disabled=S.cbtcMode==="SATO"||!S.stationDocked||S.speed>0|
 $("openStationDoors").style.display=S.cbtcMode==="SATO"?"none":"";
 $("completePassengerExchange").disabled=S.cbtcMode==="SATO"||!S.stationDocked||!S.stationDoorsOpen||S.passengersDisembarked;
 $("completePassengerExchange").style.display=S.cbtcMode==="SATO"?"none":"";
-$("closeDoorsDepart").disabled=!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0||(S.cbtcMode!=="SATO"&&!S.passengersDisembarked);
+$("closeDoorsDepart").disabled=!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0||getStationDwellRemainingSeconds()>0||(S.cbtcMode!=="SATO"&&!S.passengersDisembarked);
+$("closeDoorsDepart").textContent=S.cbtcMode==="SATO"?"CLOSE DOORS (DRIVER) / DEPART":"CLOSE DOORS / DEPART";
 $("closeDoorsDepart").textContent=S.cbtcMode==="SATO"?"CLOSE DOORS (DRIVER) / DEPART":"CLOSE DOORS / DEPART";
 $("call").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("request").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
 $("radioConnect").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("movementRequest").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;
@@ -1372,7 +1526,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,stationDwellStartMs:0,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
@@ -1390,6 +1544,7 @@ brakeButton.addEventListener("pointerdown",event=>{event.preventDefault();brakeB
 window.addEventListener("pointerup",releaseDriverInputs);window.addEventListener("blur",releaseDriverInputs);
 $("releasePedals").onclick=()=>{releaseDriverInputs();release()};$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
 $("openStationDoors").onclick=openStationDoors;$("completePassengerExchange").onclick=completePassengerExchange;$("closeDoorsDepart").onclick=closeDoorsAndDepart;$("setHmiRoute").onclick=setHmiRoute;
+setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Five-minute passenger dwell complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
 $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
