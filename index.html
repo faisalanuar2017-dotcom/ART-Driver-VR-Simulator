@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.47</title>
+<title>ART Driver Operational Simulator — Concept V2.48</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -166,7 +166,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.47 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.48 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -338,15 +338,15 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
 <!-- V2.21 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
-<a-box position="0 -.27 -1620" width="110" height=".20" depth="3260" color="#849b83"></a-box>
+<a-box position="0 -.27 -12150" width="110" height=".20" depth="24360" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
-<a-box id="roadSurface" position="0 -.09 -1620" width="8.6" height=".16" depth="3240" color="#3d454a"></a-box>
+<a-box id="roadSurface" position="0 -.09 -12150" width="8.6" height=".16" depth="24300" color="#3d454a"></a-box>
 <!-- High-contrast road-edge markings -->
-<a-box id="roadEdgeLeft" position="-4.12 .002 -1620" width=".14" height=".035" depth="3240" color="#eeeadd"></a-box>
-<a-box id="roadEdgeRight" position="4.12 .002 -1620" width=".14" height=".035" depth="3240" color="#eeeadd"></a-box>
+<a-box id="roadEdgeLeft" position="-4.12 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
+<a-box id="roadEdgeRight" position="4.12 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
 <!-- Narrow visual guidance corridor markings -->
-<a-box id="guideLineLeft" position="-1.72 .003 -1620" width=".045" height=".025" depth="3240" color="#bba56c"></a-box>
-<a-box id="guideLineRight" position="1.72 .003 -1620" width=".045" height=".025" depth="3240" color="#bba56c"></a-box>
+<a-box id="guideLineLeft" position="-1.72 .003 -12150" width=".045" height=".025" depth="24300" color="#bba56c"></a-box>
+<a-box id="guideLineRight" position="1.72 .003 -12150" width=".045" height=".025" depth="24300" color="#bba56c"></a-box>
 <!-- Broken centre line, starting near the windscreen -->
 <a-box id="roadDash1" position="0 .004 -8" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <a-box id="roadDash2" position="0 .004 -14" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
@@ -424,142 +424,142 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box id="building4" position="10 1.8 -63" width="4.0" height="3.6" depth="5.0" color="#9aa79e"></a-box>
 <a-text value="SIMULATED ART ROAD" position="0 4.2 -76" align="center" width="8" color="#ffffff"></a-text>
 <!-- TSP crossing visual markers at provisional Blue Line chainages. -->
-<a-entity id="tspSignal_4_3" position="0 0 -516.0">
+<a-entity id="tspSignal_4_3" position="0 0 -3870.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 4.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_4_5" position="0 0 -540.0">
+<a-entity id="tspSignal_4_5" position="0 0 -4050.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 4.5" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_6_2" position="0 0 -744.0">
+<a-entity id="tspSignal_6_2" position="0 0 -5580.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 6.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_6_3" position="0 0 -756.0">
+<a-entity id="tspSignal_6_3" position="0 0 -5670.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 6.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_8_1" position="0 0 -972.0">
+<a-entity id="tspSignal_8_1" position="0 0 -7290.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.1" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_8_2" position="0 0 -984.0">
+<a-entity id="tspSignal_8_2" position="0 0 -7380.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_8_5" position="0 0 -1020.0">
+<a-entity id="tspSignal_8_5" position="0 0 -7650.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.5" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_8_6" position="0 0 -1032.0">
+<a-entity id="tspSignal_8_6" position="0 0 -7740.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 8.6" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_9_2" position="0 0 -1104.0">
+<a-entity id="tspSignal_9_2" position="0 0 -8280.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 9.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_10_3" position="0 0 -1236.0">
+<a-entity id="tspSignal_10_3" position="0 0 -9270.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 10.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_10_5" position="0 0 -1260.0">
+<a-entity id="tspSignal_10_5" position="0 0 -9450.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 10.5" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_12_2" position="0 0 -1464.0">
+<a-entity id="tspSignal_12_2" position="0 0 -10980.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 12.2" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_12_4" position="0 0 -1488.0">
+<a-entity id="tspSignal_12_4" position="0 0 -11160.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 12.4" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_12_8" position="0 0 -1536.0">
+<a-entity id="tspSignal_12_8" position="0 0 -11520.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 12.8" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_13_0" position="0 0 -1560.0">
+<a-entity id="tspSignal_13_0" position="0 0 -11700.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 13.0" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_13_3" position="0 0 -1596.0">
+<a-entity id="tspSignal_13_3" position="0 0 -11970.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 13.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_14_9" position="0 0 -1788.0">
+<a-entity id="tspSignal_14_9" position="0 0 -13410.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 14.9" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_15_0" position="0 0 -1800.0">
+<a-entity id="tspSignal_15_0" position="0 0 -13500.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.0" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_15_4" position="0 0 -1848.0">
+<a-entity id="tspSignal_15_4" position="0 0 -13860.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.4" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_15_7" position="0 0 -1884.0">
+<a-entity id="tspSignal_15_7" position="0 0 -14130.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.7" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_15_8" position="0 0 -1896.0">
+<a-entity id="tspSignal_15_8" position="0 0 -14220.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.8" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_15_9" position="0 0 -1908.0">
+<a-entity id="tspSignal_15_9" position="0 0 -14310.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 15.9" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_16_4" position="0 0 -1968.0">
+<a-entity id="tspSignal_16_4" position="0 0 -14760.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 16.4" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_23_0" position="0 0 -2760.0">
+<a-entity id="tspSignal_23_0" position="0 0 -20700.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 23.0" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_25_3" position="0 0 -3036.0">
+<a-entity id="tspSignal_25_3" position="0 0 -22770.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 25.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_25_8" position="0 0 -3096.0">
+<a-entity id="tspSignal_25_8" position="0 0 -23220.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 25.8" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_26_3" position="0 0 -3156.0">
+<a-entity id="tspSignal_26_3" position="0 0 -23670.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
 <a-box position="4.85 4.12 0" width="1.0" height=".28" depth=".10" color="#17384b"></a-box><a-text value="TSP 26.3" position="4.37 4.07 .08" width="2.2" color="#ffffff" scale=".30 .30 .30"></a-text></a-entity>
-<a-entity id="tspSignal_26_4" position="0 0 -3168.0">
+<a-entity id="tspSignal_26_4" position="0 0 -23760.0">
 <a-box position="4.85 1.55 0" width=".13" height="3.1" depth=".13" color="#59656a"></a-box>
 <a-box position="4.85 3.35 0" width=".52" height="1.12" depth=".28" color="#20292e"></a-box>
 <a-sphere position="4.85 3.68 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.35 .16" radius=".115" color="#4d5559"></a-sphere><a-sphere position="4.85 3.02 .16" radius=".115" color="#4d5559"></a-sphere>
@@ -577,7 +577,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </a-entity>
 
 <!-- KUTS Blue Line station scene, compressed from the provisional KM chain. -->
-<a-entity id="station_SM00P" position="0 0 -24.0">
+<a-entity id="station_SM00P" position="0 0 -180.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -591,7 +591,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 0.2" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM01" position="0 0 -576.0">
+<a-entity id="station_SM01" position="0 0 -4320.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -605,7 +605,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 4.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM02" position="0 0 -696.0">
+<a-entity id="station_SM02" position="0 0 -5220.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -619,7 +619,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 5.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM03" position="0 0 -936.0">
+<a-entity id="station_SM03" position="0 0 -7020.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -633,7 +633,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 7.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM04" position="0 0 -1092.0">
+<a-entity id="station_SM04" position="0 0 -8190.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -647,7 +647,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 9.1" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM05" position="0 0 -1200.0">
+<a-entity id="station_SM05" position="0 0 -9000.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -661,7 +661,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 10.0" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM06" position="0 0 -1620.0">
+<a-entity id="station_SM06" position="0 0 -12150.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -675,7 +675,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 13.5" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM07" position="0 0 -1872.0">
+<a-entity id="station_SM07" position="0 0 -14040.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -689,7 +689,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 15.6" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM08" position="0 0 -2136.0">
+<a-entity id="station_SM08" position="0 0 -16020.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -703,7 +703,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 17.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM09" position="0 0 -2292.0">
+<a-entity id="station_SM09" position="0 0 -17190.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -717,7 +717,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 19.1" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM10SR10" position="0 0 -2508.0">
+<a-entity id="station_SM10SR10" position="0 0 -18810.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -731,7 +731,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 20.9" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM11" position="0 0 -2592.0">
+<a-entity id="station_SM11" position="0 0 -19440.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -745,7 +745,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 21.6" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM12" position="0 0 -2868.0">
+<a-entity id="station_SM12" position="0 0 -21510.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -759,7 +759,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 23.9" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM13" position="0 0 -3024.0">
+<a-entity id="station_SM13" position="0 0 -22680.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -773,7 +773,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-text value="KM 25.2" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station_SM14" position="0 0 -3240.0">
+<a-entity id="station_SM14" position="0 0 -24300.0">
   <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
@@ -956,16 +956,17 @@ function updateArtMovementSound(){
   const now=audioContext.currentTime;
   const moving=!!(soundEnabled&&S&&S.moving&&S.speed>.05);
   const speedRatio=Math.max(0,Math.min(1,(S&&S.speed||0)/CBTC_SIM_SPEED_LIMIT_KMH));
-  const motorTarget=moving?.030*(.25+.75*speedRatio):0;
-  const rollingTarget=moving?.011*(.18+.82*speedRatio):0;
-  const basePitch=36+((S&&S.speed||0)*.90);
+  const speedCurve=Math.sqrt(speedRatio);
+  const motorTarget=moving?.040*(.20+.80*speedCurve):0;
+  const rollingTarget=moving?.014*(.15+.85*speedCurve):0;
+  const basePitch=40+((S&&S.speed||0)*1.0);
   artMovementSound.oscillators[0].frequency.setTargetAtTime(basePitch,now,.22);
   artMovementSound.oscillators[1].frequency.setTargetAtTime(basePitch*2,now,.22);
   artMovementSound.oscillators[2].frequency.setTargetAtTime(basePitch*4,now,.22);
-  artMovementSound.motorFilter.frequency.setTargetAtTime(230+(speedRatio*260),now,.25);
-  artMovementSound.rollingFilter.frequency.setTargetAtTime(180+(speedRatio*360),now,.3);
-  artMovementSound.motorGain.gain.setTargetAtTime(motorTarget,now,.32);
-  artMovementSound.rollingGain.gain.setTargetAtTime(rollingTarget,now,.38);
+  artMovementSound.motorFilter.frequency.setTargetAtTime(230+(speedRatio*260),now,.18);
+  artMovementSound.rollingFilter.frequency.setTargetAtTime(180+(speedRatio*360),now,.22);
+  artMovementSound.motorGain.gain.setTargetAtTime(motorTarget,now,.20);
+  artMovementSound.rollingGain.gain.setTargetAtTime(rollingTarget,now,.24);
 }
 
 function makeAudio(){
@@ -1011,7 +1012,7 @@ const TSP_APPROACH_DISTANCE_KM=0.150; // 150 m before each TSP crossing.
 const STATION_APPROACH_DISTANCE_KM=0.200; // Final 200 m before station docking.
 const STATION_DWELL_DURATION_SEC=300; // Five-minute passenger dwell with doors open.
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
-const ROUTE_VISUAL_METRES_PER_KM=120; // Route odometer and station chainages retain their existing scale.
+const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
 const ROUTE_START_KM=0.0;
 const ROUTE_END_KM=27.0;
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
@@ -1275,12 +1276,12 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   const currentOriginIndex=S.routeSet?S.routeOriginIndex:S.stationIndex-1;
   const currentOriginLabel=routeStationLabel(currentOriginIndex);
   const selectedDestinationLabel=S.routeDestinationIndex>=0?routeStationLabel(S.routeDestinationIndex):"";
-  const routeDescription=S.routeSet?currentOriginLabel+" → "+selectedDestinationLabel:S.routeLegComplete?"ARRIVED AT "+currentOriginLabel+" — SET NEXT ROUTE":"ROUTE NOT SET — SELECT ON VEHICLE HMI";
+  const routeDescription=S.routeSet?currentOriginLabel+" → "+selectedDestinationLabel:S.routeLegComplete?"ARRIVED AT "+currentOriginLabel+" — SELECT NEXT STATION":"ROUTE NOT SET — SELECT DESTINATION";
   put("routeJourneyText",routeDescription,S.routeSet?"good":S.routeLegComplete?"pending":"fault");
   put("hmiRouteFromStatus",currentOriginLabel,"good");
   put("hmiRouteStatus",routeDescription,S.routeSet?"good":S.routeLegComplete?"pending":"fault");
   const destinationSelector=$("hmiRouteDestination");
-  if(destinationSelector){if(S.routeSet)destinationSelector.value=String(S.routeDestinationIndex);Array.from(destinationSelector.options).forEach(option=>{if(option.value==="")return;option.disabled=Number(option.value)!==S.stationIndex;});destinationSelector.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted;}
+  if(destinationSelector){if(S.routeSet)destinationSelector.value=String(S.routeDestinationIndex);else if(destinationSelector.value!==""&&Number(destinationSelector.value)!==S.stationIndex)destinationSelector.value="";Array.from(destinationSelector.options).forEach(option=>{if(option.value==="")return;option.disabled=Number(option.value)!==S.stationIndex;});destinationSelector.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted;}
   const setRouteButton=$("setHmiRoute");
   if(setRouteButton){setRouteButton.disabled=S.routeSet||S.stationDocked||S.speed>0||S.moving||S.atpTripLatched||S.routeCompleted||!destinationSelector||destinationSelector.value==="";setRouteButton.textContent=S.routeSet?"ROUTE ACTIVE":S.routeLegComplete?"SET NEXT ROUTE":"SET ROUTE";}
   const routeProgressFill=$("routeProgressFill");if(routeProgressFill)routeProgressFill.style.width=routeProgress+"%";
@@ -1544,6 +1545,7 @@ brakeButton.addEventListener("pointerdown",event=>{event.preventDefault();brakeB
 window.addEventListener("pointerup",releaseDriverInputs);window.addEventListener("blur",releaseDriverInputs);
 $("releasePedals").onclick=()=>{releaseDriverInputs();release()};$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
 $("openStationDoors").onclick=openStationDoors;$("completePassengerExchange").onclick=completePassengerExchange;$("closeDoorsDepart").onclick=closeDoorsAndDepart;$("setHmiRoute").onclick=setHmiRoute;
+$("hmiRouteDestination").addEventListener("change",()=>{refresh();});
 setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Five-minute passenger dwell complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
