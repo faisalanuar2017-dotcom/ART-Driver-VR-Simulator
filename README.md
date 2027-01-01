@@ -596,3 +596,16 @@ V2.41 changes the Driving-page controls from one-step speed changes to press-and
 - The 3D VR pedal click retains a discrete +10 / -10 km/h training input for controller / ray interaction.
 
 These rates are prototype dynamics for interaction feedback, not measured ART acceleration, deceleration or braking performance. The 80 km/h value and route restrictions remain illustrative only.
+
+
+## V2.42 — Updated local speed restrictions
+
+V2.42 revises the two location-based training speed zones while retaining the 80 km/h open-section maximum:
+
+- **Building Area:** trip reference 0.150 km to 0.300 km; maximum **45 km/h**.
+- **Tangen Area:** trip reference 0.450 km to 0.600 km; maximum **75 km/h**.
+- **Other / open sections:** maximum **80 km/h**.
+
+The generic ATP intervention for SATO / RM now monitors the 45 km/h Building Area limit and the 75 km/h Tangen Area limit. Exceeding the active limit triggers the simulated automatic stop, cancels the previous authority state, and requires CBTC mode reset, mode re-selection / registration, a fresh OCC movement-authority request, an explicit OCC grant and separate driver acknowledgement. The ATP-CutOut selection continues to display ATP as not active and disables this prototype intervention.
+
+These route distances and limits are illustrative simulator settings, not approved ART route restrictions or operating limits. The name “Tangen Area” is used as the location label supplied for this iteration; confirm spelling / route reference before formal training use.
