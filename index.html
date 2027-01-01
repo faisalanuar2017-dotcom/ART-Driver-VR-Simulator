@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.43</title>
+<title>ART Driver Operational Simulator — Concept V2.44</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -16,6 +16,25 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 #stage{font-weight:bold;color:#83ddb0;font-size:12px;margin:8px 0 4px}#instruction{font-size:11px;color:#d3e0e8;line-height:1.35}
 .tabs{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}.tabs button{flex:1;min-width:72px}
 .page{display:none}.page.active{display:block}
+.route-header{padding:10px 12px;border:1px solid #3d5c70;border-radius:9px;background:#102436;margin-bottom:9px}
+.route-kicker{font-size:9px;letter-spacing:1px;color:#84b8cf;font-weight:800}
+.route-header h2{margin:5px 0;color:#e7f3f8;font-size:17px}
+.route-header p,.route-note{font-size:10px;line-height:1.45;color:#b8c9d3}
+.route-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.route-progress-track{height:7px;border-radius:5px;background:#29414c;overflow:hidden;margin-top:7px}
+#routeProgressFill{height:100%;width:0%;background:#38a9dc;transition:width .2s linear}
+.route-direction{display:flex;justify-content:space-between;gap:5px;font-size:8px;color:#a8c7d8;font-weight:800;margin:8px 2px}
+.route-station-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.route-station{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:7px 8px;border:1px solid #365166;border-radius:7px;background:#152a3a;min-width:0}
+.route-station-code{font-size:9px;color:#8fcce7;font-weight:800}
+.route-station-name{font-size:11px;color:#edf5f8;font-weight:700;overflow-wrap:anywhere}
+.route-station-km{font-size:9px;color:#b2c5d2;text-align:right}
+.route-station-state{grid-column:1/-1;font-size:8px;color:#7f9cae;font-weight:800}
+.route-station.served{border-color:#3d927a;background:#102f32}.route-station.served .route-station-state{color:#80d8b8}
+.route-station.current{border:2px solid #f0c45d;background:#3a3120}.route-station.current .route-station-state{color:#f4d887}
+.route-station.next{border-color:#55a9cf;background:#132f47}.route-station.next .route-station-state{color:#8ed9f4}
+.route-note{margin-top:9px}
+@media(max-width:600px){.route-station-list{grid-template-columns:1fr}.route-direction{font-size:7px}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
 .tile{border:1px solid #344f61;background:#142838;border-radius:7px;padding:7px;font-size:10px;min-height:43px}
 .tile b{display:block;color:#9db3c1;font-size:9px;margin-bottom:4px}.good{color:#7de0a8}.pending{color:#ffd166}.fault{color:#ff8585}
@@ -141,10 +160,40 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.43 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.44 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
-<button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
+<button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
+</div>
+<div id="route" class="page">
+  <div class="route-header">
+    <div class="route-kicker">KUTS PROVISIONAL VIRTUAL TRACK LAYOUT · BLUE LINE</div>
+    <h2>REMBUS → HIKMAH EXCHANGE</h2>
+    <p>Station order and kilometre references transcribed from the schematic dated 30.08.2023. 3D route geometry is a compressed training representation, not a surveyed alignment.</p>
+  </div>
+  <div class="route-stats">
+    <div class="tile"><b>ROUTE PROGRESS</b><span id="routeProgressText">KM 0.2 / 27.0</span><div class="route-progress-track"><div id="routeProgressFill"></div></div></div>
+    <div class="tile"><b>LAST / CURRENT STATION</b><span id="routeCurrentStation">REMBUS — ORIGIN</span></div>
+    <div class="tile"><b>NEXT STATION</b><span id="routeNextStation">SM01 UNIVERSITI — KM 4.8</span></div>
+    <div class="tile"><b>ACTIVE ATP LIMIT</b><span id="routeActiveLimit">OPEN AREA — 75 km/h</span></div>
+  </div>
+  <div class="route-direction"><span>START · REMBUS (KM 0.2)</span><span>BLUE LINE · 26.8 KM</span><span>TERMINUS · HIKMAH EXCHANGE (KM 27.0)</span></div>
+  <div id="routeStationList" class="route-station-list"><div class="route-station" data-route-index="0"><span class="route-station-code">SM00P</span><span class="route-station-name">Rembus</span><span class="route-station-km">KM 0.2</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="1"><span class="route-station-code">SM01</span><span class="route-station-name">Universiti</span><span class="route-station-km">KM 4.8</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="2"><span class="route-station-code">SM02</span><span class="route-station-name">Melaban</span><span class="route-station-km">KM 5.8</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="3"><span class="route-station-code">SM03</span><span class="route-station-name">Sigitin</span><span class="route-station-km">KM 7.8</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="4"><span class="route-station-code">SM04</span><span class="route-station-name">Unimas</span><span class="route-station-km">KM 9.1</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="5"><span class="route-station-code">SM05</span><span class="route-station-name">Heart Centre</span><span class="route-station-km">KM 10.0</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="6"><span class="route-station-code">SM06</span><span class="route-station-name">Riveria</span><span class="route-station-km">KM 13.5</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="7"><span class="route-station-code">SM07</span><span class="route-station-name">Stutong</span><span class="route-station-km">KM 15.6</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="8"><span class="route-station-code">SM08</span><span class="route-station-name">Wan Alwi</span><span class="route-station-km">KM 17.8</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="9"><span class="route-station-code">SM09</span><span class="route-station-name">Viva City Mall</span><span class="route-station-km">KM 19.1</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="10"><span class="route-station-code">SM10/SR10</span><span class="route-station-name">Simpang Tiga</span><span class="route-station-km">KM 20.9</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="11"><span class="route-station-code">SM11</span><span class="route-station-name">The Spring</span><span class="route-station-km">KM 21.6</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="12"><span class="route-station-code">SM12</span><span class="route-station-name">Batu Lintang</span><span class="route-station-km">KM 23.9</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="13"><span class="route-station-code">SM13</span><span class="route-station-name">Sarawak General Hospital</span><span class="route-station-km">KM 25.2</span><span class="route-station-state">UPCOMING</span></div>
+<div class="route-station" data-route-index="14"><span class="route-station-code">SM14</span><span class="route-station-name">Hikmah Exchange</span><span class="route-station-km">KM 27.0</span><span class="route-station-state">UPCOMING</span></div></div>
+  <p class="route-note">This revision models the Blue Line only. The provisional Green and Red Line branches shown in the supplied schematic are not yet part of the driving scenario. Open-area ATP supervision is 75 km/h; station-approach supervision is 45 km/h for the final 300 m before each station. The vehicle-model ceiling remains 80 km/h.</p>
 </div>
 <div id="overview" class="page active">
 <div class="grid">
@@ -193,7 +242,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>SIMULATED POSITION</b><span id="cbtcPositionStatus" class="pending">Trip reference 0.000 km</span></div>
 <div class="tile"><b>ACTIVE SPEED ZONE / LIMIT</b><span id="activeSpeedLimitStatus" class="good">OPEN SECTION — 80 km/h</span></div>
 <div class="tile"><b>ATP INTERVENTION / RESET</b><span id="atpEventStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
-<div class="tile"><b>NEXT / CURRENT STATION</b><span id="hmiStationStatus" class="pending">ART STATION 01 — 0.150 km</span></div>
+<div class="tile"><b>NEXT / CURRENT STATION</b><span id="hmiStationStatus" class="pending">REMBUS — KM 0.2</span></div>
 </div>
 <p style="font-size:10px;color:#b8c9d3">HMI values are illustrative training indicators. No real hydrogen pressure, fuel-cell limits, safety interlocks or vehicle diagnostic data are represented.</p>
 <button id="hmiCheck">RUN SIMULATED HMI STATUS REVIEW</button>
@@ -234,14 +283,14 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>NEXT STATION / ARRIVAL</b><span id="stationStatus" class="pending">ART STATION 01 — 0.150 km</span></div>
 <div class="tile"><b>PASSENGER EXCHANGE</b><span id="passengerStatus" class="pending">NOT AT STATION</span></div>
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
-<p style="font-size:10px;color:#b8c9d3">Route profile: open area ATP limit 75 km/h; station approaches 45 km/h. Stop points: ART Station 01 at 150 m and ART Station 02 at 200 m. Vehicle model capability ceiling: 80 km/h.</p>
+<p style="font-size:10px;color:#b8c9d3">KUTS Blue Line: Rembus KM 0.2 to Hikmah Exchange KM 27.0, 15 schematic stations. ATP limits: 75 km/h open area; 45 km/h within 300 m of each station. Vehicle model ceiling: 80 km/h.</p>
 <div class="actions"><button id="openStationDoors" disabled>OPEN DOORS / START DISEMBARKATION</button><button id="completePassengerExchange" disabled>COMPLETE DISEMBARKATION</button><button id="closeDoorsDepart" disabled>CLOSE DOORS / DEPART</button></div>
 <div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · HOLD TO ACCELERATE</button><button id="brake" class="danger">BRAKE · HOLD TO SLOW</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
 <div class="tile"><b>VEHICLE MOTION</b><span id="motionState" class="pending">STOPPED — WAITING FOR ACKNOWLEDGEMENT</span></div>
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open areas and 45 km/h on approaches to ART Station 01 and ART Station 02 for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h station-approach limits and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The station positions, platform geometry, 75 km/h open limit, 45 km/h station-approach limits, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not surveyed route data or approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open areas and 45 km/h on approaches to ART Station 01 and ART Station 02 for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h station-approach limits and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The Blue Line station distances are transcribed from the provisional schematic dated 30.08.2023. The 3D road alignment is a compressed straight-corridor representation, not a surveyed reproduction of all curves, junctions, depots, grade separations or TSP crossings. The 75 km/h open limit, 45 km/h station-approach limits, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:55;far:140;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -250,15 +299,15 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
 <!-- V2.21 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
-<a-box position="0 -.27 -130" width="110" height=".20" depth="266" color="#849b83"></a-box>
+<a-box position="0 -.27 -410" width="110" height=".20" depth="826" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
-<a-box id="roadSurface" position="0 -.09 -130" width="8.6" height=".16" depth="266" color="#3d454a"></a-box>
+<a-box id="roadSurface" position="0 -.09 -410" width="8.6" height=".16" depth="826" color="#3d454a"></a-box>
 <!-- High-contrast road-edge markings -->
-<a-box id="roadEdgeLeft" position="-4.12 .002 -130" width=".14" height=".035" depth="266" color="#eeeadd"></a-box>
-<a-box id="roadEdgeRight" position="4.12 .002 -130" width=".14" height=".035" depth="266" color="#eeeadd"></a-box>
+<a-box id="roadEdgeLeft" position="-4.12 .002 -410" width=".14" height=".035" depth="826" color="#eeeadd"></a-box>
+<a-box id="roadEdgeRight" position="4.12 .002 -410" width=".14" height=".035" depth="826" color="#eeeadd"></a-box>
 <!-- Narrow visual guidance corridor markings -->
-<a-box id="guideLineLeft" position="-1.72 .003 -130" width=".045" height=".025" depth="266" color="#bba56c"></a-box>
-<a-box id="guideLineRight" position="1.72 .003 -130" width=".045" height=".025" depth="266" color="#bba56c"></a-box>
+<a-box id="guideLineLeft" position="-1.72 .003 -410" width=".045" height=".025" depth="826" color="#bba56c"></a-box>
+<a-box id="guideLineRight" position="1.72 .003 -410" width=".045" height=".025" depth="826" color="#bba56c"></a-box>
 <!-- Broken centre line, starting near the windscreen -->
 <a-box id="roadDash1" position="0 .004 -8" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <a-box id="roadDash2" position="0 .004 -14" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
@@ -336,39 +385,217 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box id="building4" position="10 1.8 -63" width="4.0" height="3.6" depth="5.0" color="#9aa79e"></a-box>
 <a-text value="SIMULATED ART ROAD" position="0 4.2 -76" align="center" width="8" color="#ffffff"></a-text>
 
-<!-- Two ART passenger stations on the existing straight road route; trip references 150 m and 200 m. -->
-<a-entity id="station01Group" position="0 0 -150">
-  <a-box position="5.7 .15 0" width="2.7" height=".30" depth="18" color="#b9c3c5"></a-box>
-  <a-box position="5.7 3.05 0" width="3.2" height=".18" depth="18" color="#294454"></a-box>
-  <a-box position="4.25 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="7.15 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="4.25 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="7.15 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="5.7 3.62 -8.4" width="3.0" height=".75" depth=".12" color="#12384a"></a-box>
-  <a-text value="ART STATION 01" position="4.35 3.48 -8.32" width="2.7" color="#ffffff" scale=".75 .75 .75"></a-text>
-  <a-text value="PASSENGER STOP" position="4.75 2.70 -8.30" width="2.0" color="#f3cf72" scale=".38 .38 .38"></a-text>
-  <a-cylinder position="5.0 .83 -1.6" radius=".13" height=".95" color="#397a9a"></a-cylinder>
-  <a-sphere position="5.0 1.43 -1.6" radius=".17" color="#d6a77f"></a-sphere>
-  <a-cylinder position="6.0 .83 2.4" radius=".13" height=".95" color="#a66d4e"></a-cylinder>
-  <a-sphere position="6.0 1.43 2.4" radius=".17" color="#d3a17b"></a-sphere>
+<!-- KUTS Blue Line station scene, compressed from the provisional KM chain. -->
+<a-entity id="station_SM00P" position="0 0 -15.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM00P · REMBUS" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 0.2" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-<a-entity id="station02Group" position="0 0 -200">
-  <a-box position="-5.7 .15 0" width="2.7" height=".30" depth="18" color="#b9c3c5"></a-box>
-  <a-box position="-5.7 3.05 0" width="3.2" height=".18" depth="18" color="#294454"></a-box>
-  <a-box position="-4.25 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="-7.15 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="-4.25 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="-7.15 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="-5.7 3.62 -8.4" width="3.0" height=".75" depth=".12" color="#12384a"></a-box>
-  <a-text value="ART STATION 02" position="-7.05 3.48 -8.32" width="2.7" color="#ffffff" scale=".75 .75 .75"></a-text>
-  <a-text value="PASSENGER STOP" position="-6.65 2.70 -8.30" width="2.0" color="#f3cf72" scale=".38 .38 .38"></a-text>
-  <a-cylinder position="-6.3 .83 -1.6" radius=".13" height=".95" color="#397a9a"></a-cylinder>
-  <a-sphere position="-6.3 1.43 -1.6" radius=".17" color="#d6a77f"></a-sphere>
-  <a-cylinder position="-5.3 .83 2.4" radius=".13" height=".95" color="#a66d4e"></a-cylinder>
-  <a-sphere position="-5.3 1.43 2.4" radius=".17" color="#d3a17b"></a-sphere>
+<a-entity id="station_SM01" position="0 0 -153.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM01 · UNIVERSITI" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 4.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
-
-
+<a-entity id="station_SM02" position="0 0 -183.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM02 · MELABAN" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 5.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM03" position="0 0 -243.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM03 · SIGITIN" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 7.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM04" position="0 0 -282.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM04 · UNIMAS" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 9.1" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM05" position="0 0 -309.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM05 · HEART CENTRE" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 10.0" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM06" position="0 0 -414.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM06 · RIVERIA" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 13.5" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM07" position="0 0 -477.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM07 · STUTONG" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 15.6" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM08" position="0 0 -543.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM08 · WAN ALWI" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 17.8" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM09" position="0 0 -582.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM09 · VIVA CITY MALL" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 19.1" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM10SR10" position="0 0 -636.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM10/SR10 · SIMPANG TIGA" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 20.9" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM11" position="0 0 -657.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM11 · THE SPRING" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 21.6" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM12" position="0 0 -726.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM12 · BATU LINTANG" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 23.9" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM13" position="0 0 -765.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM13 · SARAWAK GENERAL HOSPITAL" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 25.2" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
+<a-entity id="station_SM14" position="0 0 -819.0">
+  <a-box position="5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
+  <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
+  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
+  <a-text value="SM14 · HIKMAH EXCHANGE" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
+  <a-text value="KM 27.0" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
+</a-entity>
 <!-- DRIVER CABIN: compact integrated cockpit -->
 <a-plane rotation="-90 0 0" position="0 0 0" width="6.4" height="8" color="#39464d"></a-plane>
 <a-box position="-3.12 1.62 -1" width=".16" height="3.25" depth="8" color="#465860"></a-box>
@@ -485,7 +712,7 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station01Group","station02Group"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station_SM00P","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14"];
 const initialRouteObjects={};
 roadMotionIds.forEach(id=>{const el=$(id);if(el&&el.object3D){const p=el.object3D.position;initialRouteObjects[id]={x:p.x,y:p.y,z:p.z,visible:el.object3D.visible};}});
 function resetRouteScene(){roadMotionIds.forEach(id=>{const el=$(id),p=initialRouteObjects[id];if(el&&el.object3D&&p){el.object3D.position.set(p.x,p.y,p.z);el.object3D.visible=p.visible;}});}
@@ -584,22 +811,20 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:""};
-const ART_SIM_MAX_SPEED_KMH=80; // Absolute simulator capability ceiling; not an approved ART performance figure.
-const ART_SIM_OPEN_SPEED_LIMIT_KMH=75; // Illustrative ATP line-speed limit for open sections.
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:1,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus",routeCompleted:false};
+const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
+const ART_SIM_OPEN_SPEED_LIMIT_KMH=75; // Training ATP limit for open Blue Line sections.
+const ART_SIM_STATION_APPROACH_LIMIT_KMH=45; // Training-only approach limit before each station.
+const ROUTE_VISUAL_METRES_PER_KM=30; // Compress 26.8 km into an 804 m 3D visual corridor.
+const ROUTE_START_KM=0.2;
+const ROUTE_END_KM=27.0;
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
-const SPEED_RESTRICTION_ZONES=[
-  {label:"STATION 01 APPROACH",limit:45,startKm:0.100,endKm:0.150},
-  {label:"STATION 02 APPROACH",limit:45,startKm:0.150,endKm:0.200}
-];
-const ART_STATIONS=[
-  {id:"station01Group",name:"ART STATION 01",distanceKm:0.150},
-  {id:"station02Group",name:"ART STATION 02",distanceKm:0.200}
-];
+const ART_STATIONS=[{"id":"station_SM00P","code":"SM00P","name":"Rembus","distanceKm":0.2,"terminal":false},{"id":"station_SM01","code":"SM01","name":"Universiti","distanceKm":4.8,"terminal":false},{"id":"station_SM02","code":"SM02","name":"Melaban","distanceKm":5.8,"terminal":false},{"id":"station_SM03","code":"SM03","name":"Sigitin","distanceKm":7.8,"terminal":false},{"id":"station_SM04","code":"SM04","name":"Unimas","distanceKm":9.1,"terminal":false},{"id":"station_SM05","code":"SM05","name":"Heart Centre","distanceKm":10,"terminal":false},{"id":"station_SM06","code":"SM06","name":"Riveria","distanceKm":13.5,"terminal":false},{"id":"station_SM07","code":"SM07","name":"Stutong","distanceKm":15.6,"terminal":false},{"id":"station_SM08","code":"SM08","name":"Wan Alwi","distanceKm":17.8,"terminal":false},{"id":"station_SM09","code":"SM09","name":"Viva City Mall","distanceKm":19.1,"terminal":false},{"id":"station_SM10SR10","code":"SM10/SR10","name":"Simpang Tiga","distanceKm":20.9,"terminal":false},{"id":"station_SM11","code":"SM11","name":"The Spring","distanceKm":21.6,"terminal":false},{"id":"station_SM12","code":"SM12","name":"Batu Lintang","distanceKm":23.9,"terminal":false},{"id":"station_SM13","code":"SM13","name":"Sarawak General Hospital","distanceKm":25.2,"terminal":false},{"id":"station_SM14","code":"SM14","name":"Hikmah Exchange","distanceKm":27,"terminal":true}];
+const SPEED_RESTRICTION_ZONES=ART_STATIONS.slice(1).map(station=>({label:station.name.toUpperCase()+" APPROACH",limit:ART_SIM_STATION_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,station.distanceKm-.300),endKm:station.distanceKm}));
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Submit a movement-authority request for the selected CBTC mode.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function getSpeedZone(distanceKm=S.tripKm){
-  return SPEED_RESTRICTION_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm)||{label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:0,endKm:Infinity};
+  return SPEED_RESTRICTION_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm)||{label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity};
 }
 function atpEnforcementActive(){return !!S.cbtcMode&&S.cbtcMode!=="ATP-CutOut";}
 function triggerAtpIntervention(zone,positionKm=S.tripKm){
@@ -624,7 +849,7 @@ function resetCbtcMode(){
 function arriveAtStation(station){
   S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;
   S.stationArrived=true;S.stationDoorsOpen=false;S.passengersDisembarked=false;
-  S.currentStationName=station.name;S.stationIndex++;S.pedal="STATION STOP";
+  S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION STOP";
   log("ART-01 arrived at "+station.name+" at trip reference "+station.distanceKm.toFixed(3)+" km. Vehicle stopped for passenger exchange. Open the doors to begin simulated disembarkation.","SYSTEM");
   log("OCC: Station arrival reported for "+station.name+". Existing simulated movement authority remains in force for departure after passenger exchange and door closure.","OCC");refresh();
 }
@@ -640,7 +865,9 @@ function closeDoorsAndDepart(){
   if(!S.stationArrived||!S.stationDoorsOpen||!S.passengersDisembarked){log("Departure is locked. Complete passenger disembarkation and close the doors in sequence first.","SYSTEM");refresh();return;}
   S.stationDoorsOpen=false;S.stationArrived=false;S.lastStationServed=S.currentStationName;S.pedal="READY TO DEPART";
   const station=ART_STATIONS.find(item=>item.name===S.currentStationName);if(station){const group=$(station.id);if(group&&group.object3D)group.object3D.visible=false;}
-  log(S.currentStationName+": doors closed. Passenger exchange complete. ART-01 may depart under the existing acknowledged simulated movement authority; a new OCC grant is not required for a normal station departure.","DRIVER");refresh();
+  if(station&&station.terminal){S.routeCompleted=true;S.pedal="ROUTE COMPLETE";log(S.currentStationName+": terminal passenger exchange complete. Blue Line training route finished at KM "+station.distanceKm.toFixed(1)+". Reset the scenario to run again.","DRIVER");}
+  else{log(S.currentStationName+": doors closed. Passenger exchange complete. ART-01 may depart under the existing acknowledged simulated movement authority; a new OCC grant is not required for a normal station departure.","DRIVER");}
+  refresh();
 }
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
 let radioRecognition=null,radioListening=false;
@@ -770,9 +997,9 @@ function roadMotionFrame(now){
       if(enteringZone&&S.speed>enteringZone.limit)violationZone=enteringZone;
       else if(S.speed>zoneAtNextPosition.limit)violationZone=zoneAtNextPosition;
     }
-    const targetKm=violationZone?(previousKm<violationZone.startKm?violationZone.startKm:previousKm):stationCrossed?nextStation.distanceKm:proposedKm;
+    const targetKm=violationZone?(previousKm<violationZone.startKm?violationZone.startKm:previousKm):stationCrossed?nextStation.distanceKm:Math.min(ROUTE_END_KM,proposedKm);
     const distanceDeltaKm=Math.max(0,targetKm-previousKm);
-    const travel=distanceDeltaKm*1000;
+    const travel=distanceDeltaKm*ROUTE_VISUAL_METRES_PER_KM;
     S.tripKm=targetKm;
     if(S.started){S.h2Level=Math.max(0,S.h2Level-(distanceDeltaKm*H2_CONSUMPTION_PERCENT_PER_KM));}
     updateH2Hmi();updateCbtcPositionDisplay();
@@ -821,7 +1048,14 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   put("activeSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   put("driveSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   const nextStation=ART_STATIONS[S.stationIndex]||null;
-  const stationText=S.stationArrived?S.currentStationName+" — VEHICLE STOPPED":nextStation?"NEXT: "+nextStation.name+" — "+(nextStation.distanceKm*1000).toFixed(0)+" m":"ALL PLANNED STATIONS SERVED";
+  const stationText=S.stationArrived?S.currentStationName+" — VEHICLE STOPPED":S.routeCompleted?"BLUE LINE ROUTE COMPLETE":nextStation?"NEXT: "+nextStation.code+" "+nextStation.name+" — KM "+nextStation.distanceKm.toFixed(1):"ALL PLANNED STATIONS SERVED";
+  const routeProgress=Math.max(0,Math.min(100,((S.tripKm-ROUTE_START_KM)/(ROUTE_END_KM-ROUTE_START_KM))*100));
+  put("routeProgressText","KM "+S.tripKm.toFixed(1)+" / "+ROUTE_END_KM.toFixed(1),S.routeCompleted?"good":"pending");
+  put("routeCurrentStation",S.stationArrived?S.currentStationName:(S.lastStationServed||"REMBUS — ORIGIN"),S.stationArrived?"good":"pending");
+  put("routeNextStation",S.routeCompleted?"BLUE LINE TERMINUS":nextStation?nextStation.code+" "+nextStation.name+" — KM "+nextStation.distanceKm.toFixed(1):"ROUTE COMPLETE",S.routeCompleted?"good":"pending");
+  put("routeActiveLimit",activeZone.label+" — "+activeZone.limit+" km/h",activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
+  const routeProgressFill=$("routeProgressFill");if(routeProgressFill)routeProgressFill.style.width=routeProgress+"%";
+  document.querySelectorAll("[data-route-index]").forEach(node=>{const index=Number(node.dataset.routeIndex);let state=S.routeCompleted||(!S.stationArrived&&index<S.stationIndex)? "SERVED":S.stationArrived&&index===S.stationIndex-1?"CURRENT STOP":index===S.stationIndex?"NEXT":"UPCOMING";node.classList.toggle("served",state==="SERVED");node.classList.toggle("current",state==="CURRENT STOP");node.classList.toggle("next",state==="NEXT");const stateNode=node.querySelector(".route-station-state");if(stateNode)stateNode.textContent=state;});
   const passengerText=!S.stationArrived?S.lastStationServed?(S.lastStationServed+" — PASSENGER EXCHANGE COMPLETE"):"NOT AT STATION":!S.stationDoorsOpen?"STOPPED — OPEN DOORS TO DISEMBARK":!S.passengersDisembarked?"DOORS OPEN — PASSENGERS DISEMBARKING":"DISEMBARKATION COMPLETE — CLOSE DOORS";
   put("stationStatus",stationText,S.stationArrived?"pending":"good");
   put("hmiStationStatus",stationText,S.stationArrived?"pending":"good");
@@ -875,7 +1109,7 @@ $("h2detail").textContent=S.started?"Start-up state: simulated ready":"Standby �
 $("driveReady").textContent=S.started?"Simulated ready":"Unavailable";$("driveReady").className=S.started?"good":"pending";$("guideReady").textContent=S.checked?"Simulated available":"Not checked";$("guideReady").className=S.checked?"good":"pending";
 $("brakeReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("brakeReady").className=S.checked?"good":"pending";$("steerReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("steerReady").className=S.checked?"good":"pending";
 $("drivePermission").textContent=S.atpTripLatched?"ATP TRIP — RESET MODE / REAUTHORISE":S.stationArrived?"STATION STOP — COMPLETE PASSENGER EXCHANGE":S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY";$("drivePermission").className=S.atpTripLatched?"fault":S.stationArrived?"pending":S.acked?"good":"pending";
-$("motionTest").disabled=S.atpTripLatched||S.stationArrived||!S.acked||!S.maIssued||!S.cbtcMode;$("motionState").textContent=S.atpTripLatched?"ATP AUTOMATIC STOP — RESET CBTC MODE":S.stationArrived?"STOPPED AT "+S.currentStationName:S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.atpTripLatched?"fault":S.stationArrived?"pending":S.speed>0?"good":"pending";
+$("motionTest").disabled=S.atpTripLatched||S.stationArrived||S.routeCompleted||!S.acked||!S.maIssued||!S.cbtcMode;$("motionState").textContent=S.atpTripLatched?"ATP AUTOMATIC STOP — RESET CBTC MODE":S.routeCompleted?"BLUE LINE ROUTE COMPLETE":S.stationArrived?"STOPPED AT "+S.currentStationName:S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.atpTripLatched?"fault":S.stationArrived?"pending":S.speed>0?"good":"pending";
 $("speed").textContent=S.speed.toFixed(1);$("speedTile").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedReadout").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedFill").style.width=(Math.min(ART_SIM_MAX_SPEED_KMH,S.speed)/ART_SIM_MAX_SPEED_KMH*100)+"%";$("hmiSpeedFill").style.background=S.speed>=getSpeedZone().limit?"#e5ac45":"#43b99a";$("steerAngle").textContent=S.steer+"°";$("pedalState").textContent=S.pedal;
 updateCockpitHmi();
 updateArtMovementSound();
@@ -1024,7 +1258,7 @@ function animatePedal(which){
 }
 
 function steer(delta){if(!S.acked||!S.maIssued||!S.cbtcMode)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
-function canDriverMove(){return !S.atpTripLatched&&!S.stationArrived&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
+function canDriverMove(){return !S.atpTripLatched&&!S.stationArrived&&!S.routeCompleted&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
 function setAcceleratorHeld(held){
   if(!held){if(S.acceleratorHeld){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="RELEASED";refresh();}return;}
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
@@ -1055,7 +1289,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:""});resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:1,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus",routeCompleted:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
