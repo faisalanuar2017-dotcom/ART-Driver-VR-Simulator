@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.26
+# ART Driver Operational Simulator — Concept Prototype V2.27
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.26  
+**Current version:** Concept V2.27  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -404,3 +404,16 @@ V2.26 applies the approved central speed-readout proportions to the live prototy
 - The dynamic speed value continues to update from the simulator state.
 
 These are visual prototype settings and require confirmation on the target tablet and VR headset. The simulator remains training-only and has no live ART or OCC connection.
+
+
+## V2.27 — Consistent and more legible 3D HMI typography
+
+V2.27 improves the visual consistency and readability of the three cockpit HMI panels.
+
+- All three panel headings use text scale `0.26` and high-contrast white text.
+- Operational status text across the left, centre and right panels uses text scale `0.24` with a consistent light text colour.
+- Status content is shortened and reorganised into four lines on the side panels and three lines on the central panel to reduce wrapping and improve scanning.
+- Dashboard control labels are slightly enlarged.
+- The central speed numeral remains at `2.0 2.0 2.0`; the ring remains at inner/outer radii `0.095 / 0.112`.
+
+This is a visual prototype refinement. Actual legibility, line fit and viewing angles remain subject to confirmation on the HONOR Pad 9 and Meta Quest 3. The simulator remains training-only and has no live ART or OCC connection.
