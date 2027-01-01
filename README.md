@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.36
+# ART Driver Operational Simulator — Concept Prototype V2.37
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.36  
+**Current version:** Concept V2.37  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -526,3 +526,18 @@ The cockpit dashboard now includes a conceptual CBTC train-control panel alongsi
 - The CBTC panel, Overview tiles and Vehicle HMI statuses use the same scenario state. The train-position readout follows the trip-distance counter while moving.
 
 **Architecture caveat:** This is a conceptual CBTC training layer requested for simulator experimentation. It is not confirmation that the actual ART/KUTS vehicle uses CBTC. LiDAR guidance remains a separate function in the model. Real route setting, interlocking, train separation, radio/data communications, train localisation and safety-certified ATP/ATO functions are not implemented. The 35 km/h cap is a prototype value, not an approved ART speed limit.
+
+
+## V2.37 — CBTC mode selection before movement
+
+V2.37 adds a mandatory CBTC mode selector with the three project-provided labels:
+
+- `SATO`
+- `RM`
+- `ATP-CutOut`
+
+The selector is available in both the Overview operations page and the cockpit CBTC Train Control panel. It becomes available after the simulated system check. A mode must be selected before a movement-authority request can be submitted. The selected mode is reflected in the cockpit, Overview and Vehicle HMI status displays.
+
+Changing the selected mode while stationary clears any existing movement request, OCC grant, MA issue, withhold or driver acknowledgement; the request/approval sequence must be repeated for the new selection. Mode selection is locked while the training vehicle is moving.
+
+The ATP status panel explicitly shows `ATP CUT OUT — NOT ACTIVE` when ATP-CutOut is selected. For SATO and RM, mode-specific ATP rules are labelled as not modelled. The three options currently act as selection/state labels only; their detailed driving behaviour, speed limits, braking curves, interlocks and operating restrictions are not implemented because these require confirmation against approved system documentation. The prototype's 35 km/h demonstration cap remains a software cap and is not an approved operating limit.
