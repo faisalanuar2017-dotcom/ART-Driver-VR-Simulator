@@ -1422,3 +1422,29 @@ The active route-zone limit remains 30 km/h in Area A, 60 km/h in Area B and 80 
 
 ### 50.4 Verification boundary
 Source-level checks passed for JavaScript syntax, unique element IDs, resolved DOM references, continuous accelerator/brake rates, pointer press/release event wiring, input clear on reset / stop / ATP intervention, 80 km/h maximum clamp, and retention of speed-zone ATP logic. Browser-level testing is still required on the HONOR Pad 9 and Meta Quest 3. Speed response rates are invented interaction settings and do not represent ART vehicle performance or validated safety behaviour.
+
+
+## 51. V2.42 — Building Area 45 km/h and Tangen Area 75 km/h
+
+### 51.1 Change objective
+Update the two user-specified restricted-area speed limits and identify the corresponding demonstration locations, retaining the 80 km/h open-section maximum.
+
+### 51.2 Current demonstration route profile
+
+| Route trip-reference interval | Location label | Current simulated limit |
+|---|---|---:|
+| 0.000 km to 0.150 km | Open section | 80 km/h |
+| 0.150 km to 0.300 km | Building Area | 45 km/h |
+| 0.300 km to 0.450 km | Open section | 80 km/h |
+| 0.450 km to 0.600 km | Tangen Area | 75 km/h |
+| Beyond 0.600 km | Open section | 80 km/h |
+
+The distance references are retained from V2.40; only the restriction values and location labels have changed in V2.42. The trip odometer remains a simulated route-progress reference, not an absolute or surveyed ART location.
+
+### 51.3 ATP and OCC sequence
+For SATO / RM, the generic training ATP layer monitors 45 km/h at the Building Area and 75 km/h at the Tangen Area. On overspeed, the training vehicle automatically stops, previous request / OCC grant / MA / acknowledgement states are cancelled, and the driver must reset CBTC mode, select and register again, submit a new movement request, obtain explicit simulated OCC grant and separately acknowledge it. ATP-CutOut remains represented as ATP not active and does not trigger this demonstrator intervention.
+
+### 51.4 Verification boundary
+The committed source was checked for JavaScript syntax, unique element IDs, resolved DOM references, retained 80 km/h maximum, the two exact zone boundaries, updated 45 / 75 km/h values, dynamic active-zone status, automatic stop and authority cancellation, CBTC reset and fresh OCC grant / acknowledgement gates, and updated version / documentation labels. These are source-level checks only. The browser deployment and physical tablet / VR interactions still require user-side verification.
+
+The 45 / 75 / 80 km/h values and distance references are illustrative training parameters only. They are not an approved ART speed profile, surveyed alignment, building proximity rule, tangent / curve restriction, certified ATP curve or safety case. “Tangen” is retained as the user-provided zone name pending confirmation of the official place / route spelling.
