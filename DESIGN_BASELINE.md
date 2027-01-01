@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.10
+# ART Driver Operational Simulator — Design Baseline V2.11
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.10  
+**Simulator version:** Concept Prototype V2.11  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -550,3 +550,58 @@ No measured ART cab data or human-factors standard compliance is claimed by this
 
 ### 23.6 Version history update
 - **V2.10:** Moved the conceptual seat, eye point and steering wheel forward by 200 mm, lowered the HMI cluster into a lower glance zone and retained the road and scenario-interaction features.
+
+
+## 24. V2.11 — Raised driver station, relocated pedals and angled HMI
+
+### 24.1 Design review input
+The V2.10 first-person view prompted a further ergonomic adjustment:
+- Driver seat should move forward and rise.
+- Brake and accelerator pedals should be moved forward into a footwell beneath the cockpit / dashboard.
+- Steering wheel should rise into closer vertical alignment with the HMI.
+- HMI screens should be tilted toward the driver rather than remaining in a flat, straight vertical plane.
+
+### 24.2 Driver seat and eye-point update
+The conceptual driver seat is moved forward and lifted:
+- Seat cushion centre: (x=0, y=0.72 m, z=0.23 m).
+- Seat backrest centre: (x=0, y=1.30 m, z=0.58 m).
+- Camera eye point: (x=0, y=1.76 m, z=-0.08 m).
+
+Compared with V2.10, the seat assembly rises by approximately 0.14 m and moves forward by approximately 0.29 m in model coordinates. The camera eye point rises by approximately 0.14 m and moves forward by approximately 0.18 m. These are model-space changes, not actual ART vehicle dimensions.
+
+### 24.3 Steering wheel update
+The steering assembly is moved to (x=0, y=0.99 m, z=-1.35 m). This raises the steering-wheel centre into closer vertical alignment with the central HMI. Existing steering interaction IDs and rotation logic are retained.
+
+### 24.4 Pedal / footwell update
+The brake and accelerator pedal support and clickable pedal plates are relocated forward to z=-1.22 m, with pedal plate centres at y=0.385 m. Pedal labels are moved forward with the plates. The arrangement is intended to place pedals beneath the cockpit fascia and in front of the raised seat.
+
+### 24.5 HMI driver-facing angle
+Each HMI screen has been grouped into a dedicated assembly:
+- Left system HMI: assembly rotation (x=10°, y=+10°, z=0°).
+- Central driver HMI: assembly rotation (x=10°, y=0°, z=0°).
+- Right OCC HMI: assembly rotation (x=10°, y=-10°, z=0°).
+
+The 10-degree pitch reclines the display surface toward the seated driver. The additional inward yaw angles on the two outer screens orient them toward the driver centreline. Existing child IDs for display values, rings and status lamps are retained for dynamic updates.
+
+### 24.6 Interaction and road retention
+V2.11 preserves:
+- Driver workflow and scenario state machine.
+- Vehicle HMI, OCC radio and driving tabs.
+- Simulated request / receipt / grant / withhold / acknowledgement sequence.
+- Steering grips, accelerator and brake interactions.
+- Road mesh and visible roadside scenery.
+- Cockpit / operations view and sound controls.
+
+### 24.7 Human-factors validation required
+The proposed locations and angles are visualisation values, not certified ergonomic values. Before operational use, the design would need:
+- Actual ART cab reference dimensions and datum.
+- Intended driver population and anthropometric percentiles.
+- Adjustable seat travel and seat height envelope.
+- Eye ellipse, sightline and dashboard occlusion check.
+- Steering reach and posture check.
+- Pedal reach, foot clearance and leg posture check.
+- HMI glance angle, legibility, glare and information-priority assessment.
+- Accessibility, ingress / egress and restraint-system clearance assessment.
+
+### 24.8 Version history update
+- **V2.11:** Moved and raised the seat, raised the eye point and steering wheel, moved the pedals forward under the cockpit and angled the three HMI assemblies toward the driver.
