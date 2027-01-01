@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.05</title>
+<title>ART Driver Operational Simulator — Concept V3.06</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1336,7 +1336,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-box position="0 .65 -2.52" width="4.38" height=".10" depth=".84" color="#aab5b4"></a-box>
 
 <!-- LEFT HMI: angled inward toward driver -->
-<a-entity id="leftHmiAssembly" position="-1.30 1.20 -2.045" rotation="-45 18 0">
+<a-entity id="leftHmiAssembly" position="-1.30 1.20 -2.045" rotation="-45 18 0" visible="false">
   <a-box position="0 0 0" width=".84" height=".42" depth=".11" color="#1a272d"></a-box>
   <a-plane position="0 0 .068" width=".76" height=".34" color="#082f3d"></a-plane>
   <a-text value="SYSTEM STATUS" position="-.34 .14 .085" width="1.75" color="#ffffff" scale=".38 .38 .38"></a-text>
@@ -1349,7 +1349,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </a-entity>
 
 <!-- CENTRAL DRIVER HMI: slightly reclined toward driver -->
-<a-entity id="centralHmiAssembly" position="0 1.20 -2.035" rotation="-45 0 0">
+<a-entity id="centralHmiAssembly" position="-1.62 1.20 -2.035" rotation="-45 10 0" scale="1.12 1.12 1">
   <a-box position="0 0 0" width="1.72" height=".42" depth=".12" color="#1a272d"></a-box>
   <a-plane position="0 0 .075" width="1.63" height=".34" color="#082f3d"></a-plane>
   <a-text value="ART-01 | DRIVER DISPLAY" position="-.75 .15 .09" width="2.05" color="#ffffff" scale=".38 .38 .38"></a-text>
@@ -1368,7 +1368,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </a-entity>
 
 <!-- RIGHT HMI: reclined and angled inward toward driver -->
-<a-entity id="rightHmiAssembly" position="1.30 1.20 -2.045" rotation="-45 -18 0">
+<a-entity id="rightHmiAssembly" position="1.62 1.20 -2.045" rotation="-45 -10 0" scale="1.12 1.12 1">
   <a-box position="0 0 0" width=".84" height=".42" depth=".11" color="#1a272d"></a-box>
   <a-plane position="0 0 .068" width=".76" height=".34" color="#082f3d"></a-plane>
   <a-text value="OCC / MOVEMENT" position="-.34 .14 .085" width="1.75" color="#ffffff" scale=".38 .38 .38"></a-text>
@@ -1385,7 +1385,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-text value="OCC RADIO" position="1.61 .87 -1.89" width=".73" color="#ffffff" scale=".30 .30 .30"></a-text>
 
 <!-- Steering wheel below display cluster -->
-<a-entity id="wheelAssembly" position="0 1.08 -1.12" rotation="-6 0 0" scale="1.818 1 1">
+<a-entity id="wheelAssembly" position="0 1.02 -1.52" rotation="-6 0 0" scale="1.35 1 1">
   <a-torus id="wheel" position="0 0 0" radius=".255" radius-tubular=".034" color="#151b1f" material="roughness:.62;metalness:.12"></a-torus>
   <a-cylinder position="0 0 .01" radius=".088" height=".075" rotation="90 0 0" color="#27333a"></a-cylinder>
   <a-box position="0 .14 .015" width=".05" height=".19" depth=".065" color="#27333a"></a-box>
