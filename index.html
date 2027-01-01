@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.62</title>
+<title>ART Driver Operational Simulator — Concept V2.63</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -122,6 +122,14 @@ body.cockpit #cockpitDashboardHud{display:grid}
  .cockpit-occ-row strong,.cockpit-occ-row span:last-child{font-size:7px}
 }
 
+.traffic-supervision{margin:10px 0;padding:10px;border:1px solid #39758a;border-radius:9px;background:#0b2231}
+.traffic-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#aee8f6}
+.traffic-badge{padding:4px 7px;border-radius:5px;font-size:9px;font-weight:900;background:#174b35;color:#9af0bc}
+.traffic-badge.fault{background:#702b33;color:#ffd0d0}.traffic-summary{font-size:10px;line-height:1.4;color:#d7e8ef;margin:8px 0}
+.traffic-table{display:grid;gap:5px}.traffic-row{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:6px;align-items:center;padding:7px;background:#122e40;border:1px solid #31566b;border-radius:6px;font-size:9px}
+.traffic-row span{color:#b8d5e0;text-align:center}.traffic-row strong{text-align:right;color:#9ce6b8}
+.traffic-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.traffic-recovery{font-size:10px;font-weight:800;color:#ffd27a;margin-top:8px}.traffic-note{font-size:9px;line-height:1.4;color:#9eb4c0;margin:8px 0 0}
+@media(max-width:520px){.traffic-row{grid-template-columns:1fr 1fr}.traffic-row strong{grid-column:1/-1;text-align:left}.traffic-head{font-size:9px}}
 #disclaimer{font-size:9px;color:#a9bac6;line-height:1.35;margin-top:8px;border-top:1px solid #263e50;padding-top:7px}
 a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 .speedReadout{display:block;font-size:46px;font-weight:800;letter-spacing:.2px;line-height:1.05;margin:3px 0 7px;color:#7de0a8}
@@ -389,6 +397,18 @@ body.cockpit #cockpitRouteMap{display:block}
 <div class="tile"><b>MODE REGISTRATION</b><span id="cbtcModeRegistrationStatus" class="pending">WAITING FOR DRIVER SELECTION</span></div>
 </div>
 <div id="occFeedback"><strong>OCC CONTROLLER — SIMULATED RESPONSE</strong><span id="occMessage">No movement request received. OCC standing by.</span></div>
+<div id="trafficSupervision" class="traffic-supervision">
+ <div class="traffic-head"><strong>ART TRAFFIC SUPERVISION — EB / BUNCHING MANAGEMENT</strong><span id="trafficIncidentBadge" class="traffic-badge normal">NORMAL</span></div>
+ <div class="traffic-summary" id="trafficSummary">No active EB incident. Following ART services are in simulated standby.</div>
+ <div class="traffic-table">
+  <div class="traffic-row"><b>ART-01 · LEADING</b><span id="trafficArt1Position">KM 0.000</span><strong id="trafficArt1Status">NORMAL / NOT MOVING</strong></div>
+  <div class="traffic-row"><b>ART-02 · FOLLOWING</b><span id="trafficArt2Position">KM 0.000 · 0.600 km behind</span><strong id="trafficArt2Status">STANDBY</strong></div>
+  <div class="traffic-row"><b>ART-03 · FOLLOWING</b><span id="trafficArt3Position">KM 0.000 · 1.200 km behind</span><strong id="trafficArt3Status">STANDBY</strong></div>
+ </div>
+ <div class="traffic-actions"><button id="occAcknowledgeEb" type="button">OCC ACKNOWLEDGE EB</button><button id="occHoldFollowing" type="button" class="warn">HOLD FOLLOWING ARTS</button></div>
+ <div id="trafficRecoveryStatus" class="traffic-recovery">RECOVERY: No active incident.</div>
+ <p class="traffic-note">Concept demonstration only. ART-02 / ART-03 are virtual queue representations, not independently simulated vehicles. Their 0.600 km / 1.200 km offsets are illustrative display assumptions, not approved headway or signalling limits. No following movement authority is automatically issued.</p>
+</div>
 <div class="grid">
   <div class="tile"><b>VOICE CHANNEL</b><span id="voiceStatus" class="pending">RADIO DISCONNECTED</span></div>
   <div class="tile"><b>MICROPHONE</b><span id="micStatus" class="pending">READY WHEN RADIO CONNECTED</span></div>
@@ -1086,7 +1106,7 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
 const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
@@ -1165,13 +1185,13 @@ function triggerAtpIntervention(zone,positionKm=S.tripKm){
   refresh();
 }
 function triggerSatoReleaseEmergencyBrake(){
- if(S.atpTripLatched||S.cbtcMode!=="SATO"||!S.moving)return;
+ if(S.atpTripLatched||S.cbtcMode!=="SATO"||S.acceleratorHeld||S.satoReleaseElapsedSec<15)return;
  S.atpTripLatched=true;S.atpTripZone="SATO TRACTION RELEASE TIMEOUT";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
  S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;S.pedal="EMERGENCY BRAKE APPLIED";
- S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
+ S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;S.trafficIncidentAcknowledged=false;S.trafficFollowingHeld=true;
  stage(S.radio?5:4);
  log("SATO traction request was not maintained for 15 seconds. Emergency Brake (EB) applied and the vehicle brought to a simulated stop. Movement authority has been cancelled.","SYSTEM");
- log("ART-01, OCC: SATO traction release timeout and EB application reported. Vehicle stopped at KM "+S.tripKm.toFixed(3)+". Request a fresh movement authority; departure is inhibited until OCC grants the request and the driver acknowledges it.","OCC");
+ log("ART-01, OCC: SATO traction release timeout and EB application reported. Vehicle stopped at KM "+S.tripKm.toFixed(3)+". OCC traffic supervision: hold ART-02 and ART-03, monitor bunching and assess a controlled recovery sequence. No following movement authority is issued automatically.","OCC");
  refresh();
 }
 function resetCbtcMode(){
@@ -1447,8 +1467,22 @@ function updateCockpitRouteMap(){
   if(speedLabel)speedLabel.textContent="ACTIVE LIMIT: "+zone.limit+" km/h · "+zone.label;
   document.querySelectorAll(".cockpit-map-tsp").forEach(tick=>tick.classList.toggle("next",Math.abs(Number(tick.dataset.tspKm)-(nextTsp??-999))<.001));
 }
+function updateTrafficSupervision(){
+ const incident=!!(S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT");
+ const badge=$("trafficIncidentBadge"),summary=$("trafficSummary"),recovery=$("trafficRecoveryStatus");
+ if(badge){badge.textContent=incident?"EB INCIDENT — ACTIVE":"NORMAL";badge.className="traffic-badge"+(incident?" fault":" normal");}
+ if(summary)summary.textContent=incident?"ART-01 has stopped following a SATO traction-release timeout at KM "+S.atpTripKm.toFixed(3)+". Following services are held in the conceptual traffic queue pending OCC assessment.":"No active SATO EB incident. ART-02 and ART-03 remain virtual standby entries; no movement is simulated for them.";
+ const leadKm=incident?S.atpTripKm:S.tripKm,a2=Math.max(0,leadKm-0.600),a3=Math.max(0,leadKm-1.200);
+ const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ put("trafficArt1Position","KM "+leadKm.toFixed(3));put("trafficArt1Status",incident?"EB APPLIED / STOPPED":(S.moving?"MOVING":"NORMAL / NOT MOVING"));
+ put("trafficArt2Position","KM "+a2.toFixed(3)+" · 0.600 km nominal offset");put("trafficArt3Position","KM "+a3.toFixed(3)+" · 1.200 km nominal offset");
+ put("trafficArt2Status",incident?"HELD — MA NOT ISSUED":"STANDBY — NOT SIMULATED");put("trafficArt3Status",incident?"HELD — MA NOT ISSUED":"STANDBY — NOT SIMULATED");
+ if(recovery)recovery.textContent=incident?(S.trafficIncidentAcknowledged?"OCC STATUS: EB INCIDENT ACKNOWLEDGED. Maintain following-ART hold; assess obstruction, vehicle condition and approved recovery procedure.":"OCC STATUS: EB NOT YET ACKNOWLEDGED. Following-ART hold indicated."):"RECOVERY: No active incident.";
+ const ack=$("occAcknowledgeEb"),hold=$("occHoldFollowing");if(ack){ack.disabled=!incident||S.trafficIncidentAcknowledged;ack.textContent=S.trafficIncidentAcknowledged?"EB INCIDENT ACKNOWLEDGED":"OCC ACKNOWLEDGE EB";}if(hold){hold.disabled=!incident;hold.textContent=incident?"FOLLOWING ARTS HELD":"HOLD FOLLOWING ARTS";}
+}
 function refresh(){
 updateCockpitRouteMap();
+updateTrafficSupervision();
 set("hydrogen",S.started?"SIMULATED READY":"STANDBY",S.started?"good":"pending");set("prop",S.started?"SIMULATED READY":"NOT READY",S.started?"good":"pending");
 set("lidar",S.checked?"SIMULATED AVAILABLE":"NOT CHECKED",S.checked?"good":"pending");set("comm",S.radio?"CONNECTED":"NOT ESTABLISHED",S.radio?"good":"pending");
 set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(S.acked?"CBTC MA ACKNOWLEDGED":"CBTC MA ISSUED"):S.withheld?"WITHHELD":(S.requested?"AWAITING OCC / CBTC":"NOT REQUESTED"),S.atpTripLatched||S.withheld?"fault":S.maIssued?(S.acked?"good":"pending"):"pending");
@@ -1766,9 +1800,11 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
+$("occAcknowledgeEb").onclick=()=>{if(!(S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT"))return;S.trafficIncidentAcknowledged=true;log("OCC: SATO EB incident acknowledged. ART-02 and ART-03 remain held while OCC assesses the stopped ART-01 and plans a controlled, authorised recovery sequence.","OCC");refresh();};
+$("occHoldFollowing").onclick=()=>{if(!(S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT"))return;S.trafficFollowingHeld=true;log("OCC: Hold confirmed for ART-02 and ART-03. No following movement authority is issued by this traffic-supervision demonstration.","OCC");refresh();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("cockpitCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
