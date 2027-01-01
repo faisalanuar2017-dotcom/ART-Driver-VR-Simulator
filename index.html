@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.18</title>
+<title>ART Driver Operational Simulator — Concept V3.19</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1460,7 +1460,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 
 <a-text value="ART DRIVER CABIN" position="0 2.92 -3.86" align="center" width="2.7" scale=".55 .55 .55" color="#dbe5e9"></a-text>
 </a-entity>
-<a-entity><a-camera id="driverEyeCamera" position="0 1.72 -.68" rotation="-3 0 0" fov="78" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="true" fuseTimeout="900" raycaster="objects:.clickable;far:14"></a-cursor></a-camera></a-entity>
+<a-entity><a-camera id="driverEyeCamera" position="0 1.84 -.68" rotation="-3 0 0" fov="78" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="true" fuseTimeout="900" raycaster="objects:.clickable;far:14"></a-cursor></a-camera></a-entity>
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
@@ -1605,7 +1605,7 @@ const BUILT_UP_SPEED_ZONES=[{startKm:4.0,endKm:5.6,label:"BUILT-UP CORRIDOR"},{s
 const STATION_DWELL_DEFAULT_SEC=60; // Default dwell; driver may select a different preset on Vehicle HMI.
 // Directional platform convention supplied for the conceptual Blue Line: UP to Hikmah Exchange = RHS; DOWN to Rembus = LHS. Stutong is a central-island station; the vehicle-facing side still changes with travel direction.
 const STATION_PLATFORM_TYPE={"SM07":"CENTRAL_ISLAND"};
-function getStationPlatformSide(station){return S.travelDirection==="DOWN"?"LHS":"RHS";}
+function getStationPlatformSide(station){if(station&&station.code==="SM01")return "LHS";return S.travelDirection==="DOWN"?"LHS":"RHS";}
 function getStationPlatformType(station){return STATION_PLATFORM_TYPE[station.code]||"SIDE_PLATFORM";}
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
 const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
