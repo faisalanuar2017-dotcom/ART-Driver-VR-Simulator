@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.9
+# ART Driver Operational Simulator — Design Baseline V2.10
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.9  
+**Simulator version:** Concept Prototype V2.10  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -507,3 +507,46 @@ The source file was checked for the new road mesh, road-edge markings, version l
 
 ### 22.6 Version history update
 - **V2.9:** Replaced thin road planes with solid road and terrain meshes, increased road contrast, corrected visible version labels and adjusted camera pitch slightly downward.
+
+
+## 23. V2.10 — Driver station position and HMI sightline
+
+### 23.1 Design review finding
+The V2.9 first-person screenshot showed that the driver seat / wheel relationship and the HMI cluster were not yet convincing ergonomically. The HMI upper portions occupied too much of the forward visual line, making it difficult to monitor the road and instruments together.
+
+### 23.2 Driver station adjustment
+The conceptual seat and driver eye point are moved forward together:
+- Seat cushion centre: longitudinal coordinate changed from z = +0.72 m to z = +0.52 m.
+- Seat backrest centre: longitudinal coordinate changed from z = +1.06 m to z = +0.86 m.
+- Driver camera: longitudinal coordinate changed from z = +0.30 m to z = +0.10 m.
+- Driver eye height remains y = 1.62 m.
+- The steering-wheel assembly is moved forward from z = -1.43 m to z = -1.23 m.
+
+This is a nominal 0.20 m adjustment in the conceptual model. The coordinate changes are model-space values and must not be treated as actual ART cab dimensions.
+
+### 23.3 HMI glance zone
+The central, left and right HMI display modules are lowered from their prior positions:
+- Central screen centre moves from y = 1.49 m to y = 1.23 m.
+- Left and right screen centres move from y = 1.48 m to y = 1.23 m.
+- Display heights are reduced to keep the upper screen edges below the driver's approximate straight-ahead sightline.
+- Text and status elements are repositioned within their respective display modules.
+- Existing HMI data bindings to the scenario state and status lamps are retained.
+
+The intent is to keep the forward road view as the primary sightline and place HMI information in a lower glance zone, not to prescribe a validated display arrangement.
+
+### 23.4 Road and dashboard retention
+The solid road body, edge markings, conceptual guidance-corridor lines, junction, signal heads and roadside scenery are retained. The dashboard fascia, steering grips, accelerator, brake, dashboard touch controls, OCC radio functions and workflow logic are also retained.
+
+### 23.5 Human-factors validation required
+A proper ergonomic review should verify:
+- Driver eye ellipse / seated eye point for the intended driver population.
+- Primary road sightline and near-field road visibility over the dashboard.
+- Display sightline, glance angle, legibility and information hierarchy.
+- Steering-wheel reach, posture and adjustment range.
+- Pedal reach, ankle / knee posture and seat travel.
+- Clearance, ingress / egress and occupant restraint interfaces.
+
+No measured ART cab data or human-factors standard compliance is claimed by this prototype iteration.
+
+### 23.6 Version history update
+- **V2.10:** Moved the conceptual seat, eye point and steering wheel forward by 200 mm, lowered the HMI cluster into a lower glance zone and retained the road and scenario-interaction features.
