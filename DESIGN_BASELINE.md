@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.4
+# ART Driver Operational Simulator — Design Baseline V2.5
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.4  
+**Simulator version:** Concept Prototype V2.5  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -347,3 +347,30 @@ The HMI uses shorter labels to fit the compact display areas. Values continue to
 
 ### 17.4 Validation boundary
 V2.4 is a visual prototype iteration. No physical measurements, driver anthropometry, reach envelope, display legibility, sightline, road geometry or actual vehicle equipment arrangement has been validated. Higher visual fidelity will require purpose-built 3D assets, materials, lighting and iterative review in the target headset / device.
+
+
+## 18. V2.5 — Windscreen sightline and integrated HMI refinement
+
+### 18.1 Design review findings
+The V2.4 tablet screenshot showed three main issues:
+- The HMI screens appeared as large blank rectangles.
+- The display modules sat too high in the driver's forward field of view.
+- The road / guideway scenery was not clearly visible through the windscreen.
+
+### 18.2 V2.5 corrections
+The following changes were made in the conceptual scene:
+- Lowered the central, system and OCC HMI panels and reduced their height.
+- Positioned the displays close to the dashboard top surface, rather than high in the windscreen opening.
+- Removed the generic `monospace` font setting from the 3D HMI text elements and retained the A-Frame default font, which is also used by other visible scene labels.
+- Reduced HMI text scale to fit the compact panels.
+- Increased contrast of the road surface, road edges and centre markings.
+- Adjusted the camera pitch slightly downward to expose more of the road surface through the forward windscreen.
+
+### 18.3 Expected behaviour
+The central HMI should display simulated vehicle speed, hydrogen/fuel-cell state, propulsion state, guidance state, OCC link and movement-authority state. The left and right displays show system and OCC information respectively. The display values are updated from the prototype's internal scenario state.
+
+### 18.4 Verification status
+The HTML source and DOM element references were checked after the V2.5 update. The actual visual result has not yet been confirmed on the user's HONOR Pad 9. A new screenshot review is required to confirm that the HMI text renders and the road view is visible.
+
+### 18.5 Version history update
+- **V2.5:** Reduced and lowered HMI displays, removed the generic monospace font setting, improved road contrast and adjusted the driver camera pitch to improve the forward sightline.
