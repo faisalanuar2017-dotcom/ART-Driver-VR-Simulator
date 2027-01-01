@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.42</title>
+<title>ART Driver Operational Simulator — Concept V2.43</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -141,7 +141,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.42 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.43 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -193,6 +193,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>SIMULATED POSITION</b><span id="cbtcPositionStatus" class="pending">Trip reference 0.000 km</span></div>
 <div class="tile"><b>ACTIVE SPEED ZONE / LIMIT</b><span id="activeSpeedLimitStatus" class="good">OPEN SECTION — 80 km/h</span></div>
 <div class="tile"><b>ATP INTERVENTION / RESET</b><span id="atpEventStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
+<div class="tile"><b>NEXT / CURRENT STATION</b><span id="hmiStationStatus" class="pending">ART STATION 01 — 0.150 km</span></div>
 </div>
 <p style="font-size:10px;color:#b8c9d3">HMI values are illustrative training indicators. No real hydrogen pressure, fuel-cell limits, safety interlocks or vehicle diagnostic data are represented.</p>
 <button id="hmiCheck">RUN SIMULATED HMI STATUS REVIEW</button>
@@ -229,15 +230,18 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div id="drive" class="page">
 <div id="drivebox"><div class="metric"><strong id="speed">0</strong><span>km/h · SIMULATED (MAX 80)</span></div><div class="metric"><strong id="steerAngle">0°</strong><span>STEERING INPUT</span></div><div class="metric"><strong id="pedalState">RELEASED</strong><span>ACCELERATOR</span></div></div>
 <div class="tile"><b>TRIP DISTANCE</b><span id="tripDistance">0.000 km</span></div>
-<div class="tile"><b>ACTIVE SPEED RESTRICTION</b><span id="driveSpeedLimitStatus" class="good">OPEN SECTION — 80 km/h</span></div>
+<div class="tile"><b>ACTIVE SPEED RESTRICTION</b><span id="driveSpeedLimitStatus" class="good">OPEN AREA — 75 km/h</span></div>
+<div class="tile"><b>NEXT STATION / ARRIVAL</b><span id="stationStatus" class="pending">ART STATION 01 — 0.150 km</span></div>
+<div class="tile"><b>PASSENGER EXCHANGE</b><span id="passengerStatus" class="pending">NOT AT STATION</span></div>
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
-<p style="font-size:10px;color:#b8c9d3">Simulated route zones: Building Area 0.150–0.300 km (45 km/h); Tangen Area 0.450–0.600 km (75 km/h). Other sections: maximum 80 km/h.</p>
+<p style="font-size:10px;color:#b8c9d3">Route profile: open area ATP limit 75 km/h; station approaches 45 km/h. Stop points: ART Station 01 at 150 m and ART Station 02 at 200 m. Vehicle model capability ceiling: 80 km/h.</p>
+<div class="actions"><button id="openStationDoors" disabled>OPEN DOORS / START DISEMBARKATION</button><button id="completePassengerExchange" disabled>COMPLETE DISEMBARKATION</button><button id="closeDoorsDepart" disabled>CLOSE DOORS / DEPART</button></div>
 <div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · HOLD TO ACCELERATE</button><button id="brake" class="danger">BRAKE · HOLD TO SLOW</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
 <div class="tile"><b>VEHICLE MOTION</b><span id="motionState" class="pending">STOPPED — WAITING FOR ACKNOWLEDGEMENT</span></div>
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors the illustrative 45 / 75 km/h zones at the Building Area and Tangen Area for SATO and RM; selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 80 km/h maximum and distance-based 45 / 75 km/h restriction zones are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open areas and 45 km/h on approaches to ART Station 01 and ART Station 02 for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h station-approach limits and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The station positions, platform geometry, 75 km/h open limit, 45 km/h station-approach limits, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not surveyed route data or approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:55;far:140;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -246,15 +250,15 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
 <!-- V2.21 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
-<a-box position="0 -.27 -80" width="110" height=".20" depth="166" color="#849b83"></a-box>
+<a-box position="0 -.27 -130" width="110" height=".20" depth="266" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
-<a-box id="roadSurface" position="0 -.09 -80" width="8.6" height=".16" depth="160" color="#3d454a"></a-box>
+<a-box id="roadSurface" position="0 -.09 -130" width="8.6" height=".16" depth="266" color="#3d454a"></a-box>
 <!-- High-contrast road-edge markings -->
-<a-box id="roadEdgeLeft" position="-4.12 .002 -80" width=".14" height=".035" depth="160" color="#eeeadd"></a-box>
-<a-box id="roadEdgeRight" position="4.12 .002 -80" width=".14" height=".035" depth="160" color="#eeeadd"></a-box>
+<a-box id="roadEdgeLeft" position="-4.12 .002 -130" width=".14" height=".035" depth="266" color="#eeeadd"></a-box>
+<a-box id="roadEdgeRight" position="4.12 .002 -130" width=".14" height=".035" depth="266" color="#eeeadd"></a-box>
 <!-- Narrow visual guidance corridor markings -->
-<a-box id="guideLineLeft" position="-1.72 .003 -80" width=".045" height=".025" depth="160" color="#bba56c"></a-box>
-<a-box id="guideLineRight" position="1.72 .003 -80" width=".045" height=".025" depth="160" color="#bba56c"></a-box>
+<a-box id="guideLineLeft" position="-1.72 .003 -130" width=".045" height=".025" depth="266" color="#bba56c"></a-box>
+<a-box id="guideLineRight" position="1.72 .003 -130" width=".045" height=".025" depth="266" color="#bba56c"></a-box>
 <!-- Broken centre line, starting near the windscreen -->
 <a-box id="roadDash1" position="0 .004 -8" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <a-box id="roadDash2" position="0 .004 -14" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
@@ -278,6 +282,26 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box id="roadDash20" position="0 .004 -100" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <a-box id="roadDash21" position="0 .004 -106" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <a-box id="roadDash22" position="0 .004 -112" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash23" position="0 .004 -118" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash24" position="0 .004 -124" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash25" position="0 .004 -130" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash26" position="0 .004 -136" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash27" position="0 .004 -142" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash28" position="0 .004 -148" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash29" position="0 .004 -154" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash30" position="0 .004 -160" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash31" position="0 .004 -166" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash32" position="0 .004 -172" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash33" position="0 .004 -178" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash34" position="0 .004 -184" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash35" position="0 .004 -190" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash36" position="0 .004 -196" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash37" position="0 .004 -202" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash38" position="0 .004 -208" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash39" position="0 .004 -214" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash40" position="0 .004 -220" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash41" position="0 .004 -226" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash42" position="0 .004 -232" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <!-- Junction / transverse crossing in the middle distance -->
 <a-box id="crossingSurface" position="0 .001 -35" width="8.5" height=".035" depth="4.5" color="#454d51"></a-box>
 <a-box id="crossingBar1" position="-3.15 .025 -35" width=".20" height=".025" depth="3.8" color="#f1eee1"></a-box>
@@ -311,6 +335,39 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box id="building3" position="-10 1.7 -58" width="4.0" height="3.4" depth="5.0" color="#93a49a"></a-box>
 <a-box id="building4" position="10 1.8 -63" width="4.0" height="3.6" depth="5.0" color="#9aa79e"></a-box>
 <a-text value="SIMULATED ART ROAD" position="0 4.2 -76" align="center" width="8" color="#ffffff"></a-text>
+
+<!-- Two ART passenger stations on the existing straight road route; trip references 150 m and 200 m. -->
+<a-entity id="station01Group" position="0 0 -150">
+  <a-box position="5.7 .15 0" width="2.7" height=".30" depth="18" color="#b9c3c5"></a-box>
+  <a-box position="5.7 3.05 0" width="3.2" height=".18" depth="18" color="#294454"></a-box>
+  <a-box position="4.25 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="7.15 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="4.25 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="7.15 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="5.7 3.62 -8.4" width="3.0" height=".75" depth=".12" color="#12384a"></a-box>
+  <a-text value="ART STATION 01" position="4.35 3.48 -8.32" width="2.7" color="#ffffff" scale=".75 .75 .75"></a-text>
+  <a-text value="PASSENGER STOP" position="4.75 2.70 -8.30" width="2.0" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-cylinder position="5.0 .83 -1.6" radius=".13" height=".95" color="#397a9a"></a-cylinder>
+  <a-sphere position="5.0 1.43 -1.6" radius=".17" color="#d6a77f"></a-sphere>
+  <a-cylinder position="6.0 .83 2.4" radius=".13" height=".95" color="#a66d4e"></a-cylinder>
+  <a-sphere position="6.0 1.43 2.4" radius=".17" color="#d3a17b"></a-sphere>
+</a-entity>
+<a-entity id="station02Group" position="0 0 -200">
+  <a-box position="-5.7 .15 0" width="2.7" height=".30" depth="18" color="#b9c3c5"></a-box>
+  <a-box position="-5.7 3.05 0" width="3.2" height=".18" depth="18" color="#294454"></a-box>
+  <a-box position="-4.25 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-7.15 1.55 -8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-4.25 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-7.15 1.55 8.2" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-5.7 3.62 -8.4" width="3.0" height=".75" depth=".12" color="#12384a"></a-box>
+  <a-text value="ART STATION 02" position="-7.05 3.48 -8.32" width="2.7" color="#ffffff" scale=".75 .75 .75"></a-text>
+  <a-text value="PASSENGER STOP" position="-6.65 2.70 -8.30" width="2.0" color="#f3cf72" scale=".38 .38 .38"></a-text>
+  <a-cylinder position="-6.3 .83 -1.6" radius=".13" height=".95" color="#397a9a"></a-cylinder>
+  <a-sphere position="-6.3 1.43 -1.6" radius=".17" color="#d6a77f"></a-sphere>
+  <a-cylinder position="-5.3 .83 2.4" radius=".13" height=".95" color="#a66d4e"></a-cylinder>
+  <a-sphere position="-5.3 1.43 2.4" radius=".17" color="#d3a17b"></a-sphere>
+</a-entity>
+
 
 <!-- DRIVER CABIN: compact integrated cockpit -->
 <a-plane rotation="-90 0 0" position="0 0 0" width="6.4" height="8" color="#39464d"></a-plane>
@@ -428,7 +485,10 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station01Group","station02Group"];
+const initialRouteObjects={};
+roadMotionIds.forEach(id=>{const el=$(id);if(el&&el.object3D){const p=el.object3D.position;initialRouteObjects[id]={x:p.x,y:p.y,z:p.z,visible:el.object3D.visible};}});
+function resetRouteScene(){roadMotionIds.forEach(id=>{const el=$(id),p=initialRouteObjects[id];if(el&&el.object3D&&p){el.object3D.position.set(p.x,p.y,p.z);el.object3D.visible=p.visible;}});}
 
 function buildArtMovementSound(){
   if(!audioContext||artMovementSound)return;
@@ -524,17 +584,22 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false};
-const ART_SIM_MAX_SPEED_KMH=80; // Training-only maximum; not an approved ART operating speed.
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:""};
+const ART_SIM_MAX_SPEED_KMH=80; // Absolute simulator capability ceiling; not an approved ART performance figure.
+const ART_SIM_OPEN_SPEED_LIMIT_KMH=75; // Illustrative ATP line-speed limit for open sections.
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
 const SPEED_RESTRICTION_ZONES=[
-  {label:"BUILDING AREA",limit:45,startKm:0.150,endKm:0.300},
-  {label:"TANGEN AREA",limit:75,startKm:0.450,endKm:0.600}
+  {label:"STATION 01 APPROACH",limit:45,startKm:0.100,endKm:0.150},
+  {label:"STATION 02 APPROACH",limit:45,startKm:0.150,endKm:0.200}
+];
+const ART_STATIONS=[
+  {id:"station01Group",name:"ART STATION 01",distanceKm:0.150},
+  {id:"station02Group",name:"ART STATION 02",distanceKm:0.200}
 ];
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Submit a movement-authority request for the selected CBTC mode.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
 function getSpeedZone(distanceKm=S.tripKm){
-  return SPEED_RESTRICTION_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm)||{label:"OPEN SECTION",limit:ART_SIM_MAX_SPEED_KMH,startKm:0,endKm:Infinity};
+  return SPEED_RESTRICTION_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm)||{label:"OPEN AREA",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:0,endKm:Infinity};
 }
 function atpEnforcementActive(){return !!S.cbtcMode&&S.cbtcMode!=="ATP-CutOut";}
 function triggerAtpIntervention(zone,positionKm=S.tripKm){
@@ -555,6 +620,27 @@ function resetCbtcMode(){
   log("CBTC mode reset completed in the training simulator after ATP intervention. Select and register a CBTC mode, then submit a new movement-authority request.","DRIVER");
   log("OCC: CBTC mode reset received. Select/register the required mode and transmit a fresh movement request. OCC approval and a separate driver acknowledgement are required before movement.","OCC");
   refresh();
+}
+function arriveAtStation(station){
+  S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;
+  S.stationArrived=true;S.stationDoorsOpen=false;S.passengersDisembarked=false;
+  S.currentStationName=station.name;S.stationIndex++;S.pedal="STATION STOP";
+  log("ART-01 arrived at "+station.name+" at trip reference "+station.distanceKm.toFixed(3)+" km. Vehicle stopped for passenger exchange. Open the doors to begin simulated disembarkation.","SYSTEM");
+  log("OCC: Station arrival reported for "+station.name+". Existing simulated movement authority remains in force for departure after passenger exchange and door closure.","OCC");refresh();
+}
+function openStationDoors(){
+  if(!S.stationArrived||S.speed>0||S.stationDoorsOpen){log("Station doors can only be opened after the vehicle has stopped at an ART station.","SYSTEM");refresh();return;}
+  S.stationDoorsOpen=true;S.pedal="DOORS OPEN";log(S.currentStationName+": simulated passenger doors opened. Passenger disembarkation may proceed.","DRIVER");refresh();
+}
+function completePassengerExchange(){
+  if(!S.stationArrived||!S.stationDoorsOpen||S.passengersDisembarked){log("Complete passenger disembarkation only while the vehicle is stopped at a station with doors open.","SYSTEM");refresh();return;}
+  S.passengersDisembarked=true;S.pedal="PASSENGER EXCHANGE COMPLETE";log(S.currentStationName+": passenger disembarkation completed in the training scenario. Confirm the platform is clear, then close the doors.","SYSTEM");refresh();
+}
+function closeDoorsAndDepart(){
+  if(!S.stationArrived||!S.stationDoorsOpen||!S.passengersDisembarked){log("Departure is locked. Complete passenger disembarkation and close the doors in sequence first.","SYSTEM");refresh();return;}
+  S.stationDoorsOpen=false;S.stationArrived=false;S.lastStationServed=S.currentStationName;S.pedal="READY TO DEPART";
+  const station=ART_STATIONS.find(item=>item.name===S.currentStationName);if(station){const group=$(station.id);if(group&&group.object3D)group.object3D.visible=false;}
+  log(S.currentStationName+": doors closed. Passenger exchange complete. ART-01 may depart under the existing acknowledged simulated movement authority; a new OCC grant is not required for a normal station departure.","DRIVER");refresh();
 }
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
 let radioRecognition=null,radioListening=false;
@@ -660,13 +746,11 @@ function roadMotionFrame(now){
   if(!roadMotionLastFrame)roadMotionLastFrame=now;
   const dt=Math.min(.05,Math.max(0,(now-roadMotionLastFrame)/1000));
   roadMotionLastFrame=now;
-  if(dt>0&&(S.acceleratorHeld||S.brakeHeld)){
+  if(dt>0&&(S.acceleratorHeld||S.brakeHeld)&&!S.stationArrived){
     if(S.acceleratorHeld){
       const activeZone=getSpeedZone();
       S.speed=Math.min(ART_SIM_MAX_SPEED_KMH,S.speed+(8*dt));
-      if(atpEnforcementActive()&&S.speed>activeZone.limit){
-        triggerAtpIntervention(activeZone,S.tripKm);
-      }
+      if(atpEnforcementActive()&&S.speed>activeZone.limit)triggerAtpIntervention(activeZone,S.tripKm);
     }else if(S.brakeHeld){
       S.speed=Math.max(0,S.speed-(14*dt));
       if(S.speed<=0.05){S.speed=0;S.moving=false;}
@@ -677,6 +761,8 @@ function roadMotionFrame(now){
     const previousKm=S.tripKm;
     const previousZoneLabel=getSpeedZone(previousKm).label;
     const proposedKm=previousKm+((S.speed*dt)/3600);
+    const nextStation=ART_STATIONS[S.stationIndex]||null;
+    const stationCrossed=!!(nextStation&&previousKm<nextStation.distanceKm&&proposedKm>=nextStation.distanceKm);
     let violationZone=null;
     if(atpEnforcementActive()){
       const enteringZone=SPEED_RESTRICTION_ZONES.find(zone=>previousKm<zone.startKm&&proposedKm>=zone.startKm);
@@ -684,20 +770,22 @@ function roadMotionFrame(now){
       if(enteringZone&&S.speed>enteringZone.limit)violationZone=enteringZone;
       else if(S.speed>zoneAtNextPosition.limit)violationZone=zoneAtNextPosition;
     }
-    const targetKm=violationZone?(previousKm<violationZone.startKm?violationZone.startKm:previousKm):proposedKm;
+    const targetKm=violationZone?(previousKm<violationZone.startKm?violationZone.startKm:previousKm):stationCrossed?nextStation.distanceKm:proposedKm;
     const distanceDeltaKm=Math.max(0,targetKm-previousKm);
     const travel=distanceDeltaKm*1000;
     S.tripKm=targetKm;
     if(S.started){S.h2Level=Math.max(0,S.h2Level-(distanceDeltaKm*H2_CONSUMPTION_PERCENT_PER_KM));}
-    updateH2Hmi();
-    updateCbtcPositionDisplay();
+    updateH2Hmi();updateCbtcPositionDisplay();
     roadMotionIds.forEach(id=>{
       const el=$(id);
       if(!el||!el.object3D)return;
+      if(id==="station01Group"&&S.lastStationServed==="ART STATION 01")return;
+      if(id==="station02Group"&&S.lastStationServed==="ART STATION 02")return;
       el.object3D.position.z+=travel;
       if(el.object3D.position.z>2)el.object3D.position.z-=150;
     });
     if(violationZone)triggerAtpIntervention(violationZone,S.tripKm);
+    else if(stationCrossed)arriveAtStation(nextStation);
     else if(getSpeedZone(S.tripKm).label!==previousZoneLabel)refresh();
   }
   requestAnimationFrame(roadMotionFrame);
@@ -731,7 +819,13 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   put("cbtcAtpStatus",cbtcAtp,atpClass);
   put("cbtcPositionStatus",cbtcPos,S.checked?"good":"pending");
   put("activeSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_MAX_SPEED_KMH?"pending":"good");
-  put("driveSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_MAX_SPEED_KMH?"pending":"good");
+  put("driveSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
+  const nextStation=ART_STATIONS[S.stationIndex]||null;
+  const stationText=S.stationArrived?S.currentStationName+" — VEHICLE STOPPED":nextStation?"NEXT: "+nextStation.name+" — "+(nextStation.distanceKm*1000).toFixed(0)+" m":"ALL PLANNED STATIONS SERVED";
+  const passengerText=!S.stationArrived?S.lastStationServed?(S.lastStationServed+" — PASSENGER EXCHANGE COMPLETE"):"NOT AT STATION":!S.stationDoorsOpen?"STOPPED — OPEN DOORS TO DISEMBARK":!S.passengersDisembarked?"DOORS OPEN — PASSENGERS DISEMBARKING":"DISEMBARKATION COMPLETE — CLOSE DOORS";
+  put("stationStatus",stationText,S.stationArrived?"pending":"good");
+  put("hmiStationStatus",stationText,S.stationArrived?"pending":"good");
+  put("passengerStatus",passengerText,S.stationArrived?"pending":S.lastStationServed?"good":"pending");
   put("atpEventStatus",cbtcAtp,atpClass);
   put("driveAtpStatus",cbtcAtp,atpClass);
   const mini=(valueId,markerId,message,state)=>{
@@ -770,6 +864,9 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
 
   $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
 $("resetCbtcMode").disabled=!S.atpTripLatched||S.speed>0||S.moving;
+$("openStationDoors").disabled=!S.stationArrived||S.speed>0||S.stationDoorsOpen;
+$("completePassengerExchange").disabled=!S.stationArrived||!S.stationDoorsOpen||S.passengersDisembarked;
+$("closeDoorsDepart").disabled=!S.stationArrived||!S.stationDoorsOpen||!S.passengersDisembarked;
 $("call").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("request").disabled=S.atpTripLatched||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
 $("radioConnect").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("movementRequest").disabled=S.atpTripLatched||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;
 $("pttButton").disabled=!S.radio;$("transmitRadio").disabled=!S.radio;$("speakOcc").disabled=!S.radio||!latestOccMessage;$("occGrant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("occWithhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack2").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
@@ -777,8 +874,8 @@ $("radioStatus").textContent=S.radio?"CONNECTED":"DISCONNECTED";$("occStatus").t
 $("h2detail").textContent=S.started?"Start-up state: simulated ready":"Standby — simulated";$("h2detail").className=S.started?"good":"pending";$("fc").textContent=S.started?"Simulated ON":"Not started";$("fc").className=S.started?"good":"pending";
 $("driveReady").textContent=S.started?"Simulated ready":"Unavailable";$("driveReady").className=S.started?"good":"pending";$("guideReady").textContent=S.checked?"Simulated available":"Not checked";$("guideReady").className=S.checked?"good":"pending";
 $("brakeReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("brakeReady").className=S.checked?"good":"pending";$("steerReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("steerReady").className=S.checked?"good":"pending";
-$("drivePermission").textContent=S.atpTripLatched?"ATP TRIP — RESET MODE / REAUTHORISE":S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY";$("drivePermission").className=S.atpTripLatched?"fault":S.acked?"good":"pending";
-$("motionTest").disabled=S.atpTripLatched||!S.acked||!S.maIssued||!S.cbtcMode;$("motionState").textContent=S.atpTripLatched?"ATP AUTOMATIC STOP — RESET CBTC MODE":S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.atpTripLatched?"fault":S.speed>0?"good":"pending";
+$("drivePermission").textContent=S.atpTripLatched?"ATP TRIP — RESET MODE / REAUTHORISE":S.stationArrived?"STATION STOP — COMPLETE PASSENGER EXCHANGE":S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY";$("drivePermission").className=S.atpTripLatched?"fault":S.stationArrived?"pending":S.acked?"good":"pending";
+$("motionTest").disabled=S.atpTripLatched||S.stationArrived||!S.acked||!S.maIssued||!S.cbtcMode;$("motionState").textContent=S.atpTripLatched?"ATP AUTOMATIC STOP — RESET CBTC MODE":S.stationArrived?"STOPPED AT "+S.currentStationName:S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.atpTripLatched?"fault":S.stationArrived?"pending":S.speed>0?"good":"pending";
 $("speed").textContent=S.speed.toFixed(1);$("speedTile").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedReadout").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedFill").style.width=(Math.min(ART_SIM_MAX_SPEED_KMH,S.speed)/ART_SIM_MAX_SPEED_KMH*100)+"%";$("hmiSpeedFill").style.background=S.speed>=getSpeedZone().limit?"#e5ac45":"#43b99a";$("steerAngle").textContent=S.steer+"°";$("pedalState").textContent=S.pedal;
 updateCockpitHmi();
 updateArtMovementSound();
@@ -927,7 +1024,7 @@ function animatePedal(which){
 }
 
 function steer(delta){if(!S.acked||!S.maIssued||!S.cbtcMode)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
-function canDriverMove(){return !S.atpTripLatched&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
+function canDriverMove(){return !S.atpTripLatched&&!S.stationArrived&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
 function setAcceleratorHeld(held){
   if(!held){if(S.acceleratorHeld){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="RELEASED";refresh();}return;}
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
@@ -958,7 +1055,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:""});resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
@@ -975,6 +1072,7 @@ brakeButton.addEventListener("pointerdown",event=>{event.preventDefault();brakeB
 ["pointerup","pointercancel","lostpointercapture"].forEach(type=>brakeButton.addEventListener(type,()=>setBrakeHeld(false)));
 window.addEventListener("pointerup",releaseDriverInputs);window.addEventListener("blur",releaseDriverInputs);
 $("releasePedals").onclick=()=>{releaseDriverInputs();release()};$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
+$("openStationDoors").onclick=openStationDoors;$("completePassengerExchange").onclick=completePassengerExchange;$("closeDoorsDepart").onclick=closeDoorsAndDepart;
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
 $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
