@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.13
+# ART Driver Operational Simulator — Design Baseline V2.14
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.13  
+**Simulator version:** Concept Prototype V2.14  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -691,3 +691,43 @@ Actual ART cab measurements and authorised human-factors review are required bef
 
 ### 26.6 Version history update
 - **V2.13:** Separated the brake and accelerator into visible left / right footwell assemblies while retaining the existing interactive control IDs.
+
+
+## 27. V2.14 — Integrated HMI instrument fascia and driver-facing displays
+
+### 27.1 Design review input
+The V2.13 view showed the three HMI screens as distinct monitor-like objects mounted on top of the dashboard. The requested visual direction is closer to a photorealistic transit cockpit in which the displays are recessed into a single wraparound instrument panel and angled toward the driver.
+
+### 27.2 Unified instrument fascia
+V2.14 adds a continuous instrument fascia behind the three display modules:
+- A single dark upper instrument surround spans the left, central and right HMI zones.
+- Upper and lower trim lines frame the instrument area.
+- Angled side wings blend the instrument housing into the wraparound dashboard console.
+- The lower light-coloured console surface remains in place, creating a two-tone dashboard finish.
+
+The shared fascia is intended to visually connect the three display zones and reduce the appearance of detached monitor panels.
+
+### 27.3 Display orientation
+The left, central and right display groups remain independently positioned:
+- Left subsystem HMI: 24 degrees recline toward the driver and 18 degrees inward yaw.
+- Central driver HMI: 24 degrees recline toward the driver, centred on the vehicle axis.
+- Right OCC HMI: 24 degrees recline toward the driver and 18 degrees inward yaw.
+
+These are visualisation angles, not validated recommended viewing angles. The central screen remains aligned to the vehicle centreline.
+
+### 27.4 Display appearance and hierarchy
+The display housings and glass colours are refined to blend into the instrument fascia. Selected headings and status text sizes are increased. The display roles remain:
+- **Left:** hydrogen / fuel-cell, propulsion, guidance, steering and braking status.
+- **Central:** simulated speed and primary vehicle status.
+- **Right:** OCC link, movement request, OCC response and movement authority.
+
+The existing HTML element IDs are retained so the JavaScript state update logic remains connected.
+
+### 27.5 Retained functionality
+V2.14 retains the V2.13 seat, eye point, steering wheel, separated left / right pedals, dashboard buttons, road / guideway environment, scenario workflow, simulated OCC decision / acknowledgement process, cockpit view, operations panel and sound controls.
+
+### 27.6 Verification boundary
+The source was checked for JavaScript syntax, unresolved DOM element references, preserved HMI IDs, pedal IDs, road mesh and interaction handlers. The visual effect of the fascia and screen mounting must be confirmed in the browser on the HONOR Pad 9 and subsequently in Meta Quest 3. No measured ART cab geometry or human-factors compliance is claimed.
+
+### 27.7 Version history update
+- **V2.14:** Added a shared instrument fascia, top / lower trim, wraparound side wings, refined HMI appearance and slightly increased driver-facing screen angles.
