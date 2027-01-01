@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.98
+# ART Driver Operational Simulator — Concept Prototype V2.99
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.98  
+**Current version:** Concept V2.99  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -775,9 +775,9 @@ The station-arrival detector now uses a **5 m conceptual docking capture window*
 The 5 m capture window is a software tolerance for this demonstrator, not a real ART stopping tolerance, platform alignment criterion or validated docking accuracy. Browser-level testing is still required to confirm station arrival, visible HMI updates, door-side indication and dwell countdown in the deployed site.
 
 
-## V2.98 — Visual fidelity and ART cockpit design baseline
+## V2.99 — Visual fidelity and ART cockpit design baseline
 
-V2.98 begins a visual-fidelity workstream for the road environment and driver station.
+V2.99 begins a visual-fidelity workstream for the road environment and driver station.
 
 ### Road environment
 - Retains the two-way, trackless ART corridor with one continuous white virtual guidance line centred in each ART directional lane.
@@ -792,9 +792,18 @@ The design direction is to evolve the generic conceptual cabin into a more convi
 The current cockpit remains a conceptual design. It is not a measured reproduction of the actual SMSB ART cab. A photorealistic, vehicle-specific cockpit requires verified cab photographs or drawings, dimensions, equipment locations and approved human-factors information. Until those references are available, new cockpit geometry must be labelled ART-inspired and provisional.
 
 ### Asset and realism roadmap
-The current V2.98 update is a procedural 3D geometry/material refinement, not a completed photorealistic asset replacement. A subsequent asset phase should introduce suitable licensed / original high-quality 3D models and PBR textures for road vehicles, NJB, road surfaces and cabin components. Asset loading must preserve browser performance and WebXR compatibility.
+The current V2.99 update is a procedural 3D geometry/material refinement, not a completed photorealistic asset replacement. A subsequent asset phase should introduce suitable licensed / original high-quality 3D models and PBR textures for road vehicles, NJB, road surfaces and cabin components. Asset loading must preserve browser performance and WebXR compatibility.
 
 ### Verification
 Check the road from the driver viewpoint, both public traffic lanes, the slim NJB profile, ART guide-line centring, vehicle visibility and movement, cockpit sightlines, HMI readability, steering / pedal interactions and responsive desktop / tablet / VR rendering. GitHub source checks alone do not establish photorealistic quality or live runtime performance.
 
 The scene remains illustrative and must not be treated as an approved road cross-section, barrier specification, ART vehicle geometry, operational training device or safety-validated simulator.
+
+
+## V2.99 — Seated eye-level driver viewpoint
+
+The driver camera has been adjusted to a seated eye-level position (conceptual camera height 1.72 m) with a wider 78-degree field of view. The cabin side walls have been reworked into lower kick panels, upper structure, slim pillars and lightly tinted transparent side glazing on both sides. This is intended to provide a more enveloping forward view while allowing the driver to look left and right through the side windows.
+
+The forward windscreen, dashboard, central and side HMI displays, steering wheel and footwell remain in the scene. The existing left / front / right camera-view controls are retained. The wider field of view is a visual design choice for this prototype, not a validated human-factors setting. Review the apparent scale, distortion, side-window visibility and HMI readability on the target display / headset.
+
+This is a geometry and camera-layout improvement, not a photorealistic finish. Verified ART cab photographs, dimensions and equipment references are still required for a faithful vehicle-specific recreation.
