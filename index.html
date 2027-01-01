@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.57</title>
+<title>ART Driver Operational Simulator — Concept V2.58</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -261,7 +261,7 @@ body.cockpit #cockpitRouteMap{display:block}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.57 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.58 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -1647,7 +1647,7 @@ function speakOccReply(){
 function request(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||!S.checked){log("Movement-authority request unavailable. Set a station-to-station route on the Vehicle HMI, complete the system check, register a CBTC mode and establish the OCC radio first.","SYSTEM");refresh();return}S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
 function grant(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||!S.requested){log("CBTC MA not issued: complete simulated CBTC checks, establish OCC radio and submit a movement request first.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("OCC/ATS: simulated movement request approved. Concept CBTC layer: illustrative movement authority issued; route, interlocking and train-separation logic are not modelled.","OCC");refresh()}
 function withhold(){S.granted=false;S.maIssued=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Concept CBTC movement authority is not issued. Remain stopped and review the instruction.","OCC");refresh()}
-function ack(){if(S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;S.atpResetDone=false;stage(8);log("OCC, ART-01: simulated movement authority for "+S.cbtcMode+" acknowledged. Mode-specific control and ATP behaviour are not modelled in this prototype.","DRIVER");refresh()}
+function ack(){if(S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;S.atpResetDone=false;stage(8);log("OCC, ART-01: simulated movement authority for "+S.cbtcMode+" acknowledged. "+(S.cbtcMode==="SATO"?"ATC speed regulation is armed; select the accelerator once to request departure.":"Driver-controlled restricted movement is selected; use the accelerator pedal for movement.") ,"DRIVER");refresh()}
 function animatePedal(which){
   const id=which==="brake"?"brake3d":"accelerator3d";
   const pedal=$(id);
@@ -1686,11 +1686,18 @@ function animatePedal(which){
 function steer(delta){if(!S.acked||!S.maIssued||!S.cbtcMode)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
 function canDriverMove(){return !S.atpTripLatched&&!S.stationArrived&&!S.routeCompleted&&!S.routeLegComplete&&S.routeSet&&S.acked&&S.maIssued&&S.checked&&!!S.cbtcMode&&S.cbtcModeRegistered;}
 function setAcceleratorHeld(held){
-  if(!held){if(S.acceleratorHeld){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="RELEASED";refresh();}return;}
+  if(!held){
+    if(S.cbtcMode==="SATO"){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="ATC AUTO";refresh();return;}
+    if(S.acceleratorHeld){S.acceleratorHeld=false;if(S.pedal==="ACCELERATOR HELD")S.pedal="RELEASED";refresh();}return;
+  }
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
+  if(S.cbtcMode==="SATO"){
+    S.brakeHeld=false;S.acceleratorHeld=false;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
+    log("SATO departure request accepted. ATC now automatically regulates acceleration, target speed and deceleration according to the simulated route profile. No continuous accelerator hold is required.","DRIVER");refresh();return;
+  }
   if(S.acceleratorHeld)return;
   S.brakeHeld=false;S.acceleratorHeld=true;S.pedal="ACCELERATOR HELD";
-  log("Accelerator held. Speed will increase progressively toward the selected mode speed limit. In SATO, ATC regulates the target speed automatically.","DRIVER");refresh();
+  log(S.cbtcMode+" selected. Driver-controlled restricted movement: hold the accelerator as required and observe the displayed speed restriction.","DRIVER");refresh();
 }
 function setBrakeHeld(held){
   if(!held){if(S.brakeHeld){S.brakeHeld=false;if(S.pedal==="BRAKE HELD")S.pedal="RELEASED";refresh();}return;}
@@ -1698,7 +1705,15 @@ function setBrakeHeld(held){
   S.acceleratorHeld=false;S.brakeHeld=true;S.pedal="BRAKE HELD";
   log("Brake held. Simulated speed will reduce progressively.","DRIVER");refresh();
 }
-function accelerate(){animatePedal("accelerator");if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and acknowledge the movement authority first.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(getSpeedZone().limit,S.speed+10);const activeZone=getSpeedZone();if(atpEnforcementActive()&&S.speed>activeZone.limit){triggerAtpIntervention(activeZone,S.tripKm);return;}S.moving=S.speed>0;log("Accelerator tap registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Active training limit: "+activeZone.limit+" km/h ("+activeZone.label+").","DRIVER");refresh()}
+function accelerate(){
+  animatePedal("accelerator");
+  if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and acknowledge the movement authority first.","SYSTEM");refresh();return;}
+  if(S.cbtcMode==="SATO"){
+    S.brakeHeld=false;S.acceleratorHeld=false;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
+    log("SATO departure request accepted. ATC automatically controls the speed profile; continuous accelerator input is not required.","DRIVER");refresh();return;
+  }
+  S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(getSpeedZone().limit,S.speed+10);const activeZone=getSpeedZone();if(atpEnforcementActive()&&S.speed>activeZone.limit){triggerAtpIntervention(activeZone,S.tripKm);return;}S.moving=S.speed>0;log("Manual accelerator input registered. Active restricted movement limit: "+activeZone.limit+" km/h ("+activeZone.label+").","DRIVER");refresh();
+}
 function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-10);if(S.speed===0)S.moving=false;log("Brake tap registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
 function releaseDriverInputs(){setAcceleratorHeld(false);setBrakeHeld(false);}
 function motionTest(){
