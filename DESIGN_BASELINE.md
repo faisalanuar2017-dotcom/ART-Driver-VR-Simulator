@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.32
+# ART Driver Operational Simulator — Design Baseline V2.33
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.32  
+**Simulator version:** Concept Prototype V2.33  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1209,3 +1209,26 @@ This rate preserves the approximate rate implied by the previous V2.31 speed-and
 
 ### 41.5 Verification boundary
 The source was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved element references, trip-distance HMI bindings, distance-per-frame calculation, H2-per-kilometre calculation, reset behaviour, and unchanged speed gauge settings. This is source-level verification only. The displayed kilometre increment and H2 reduction rate require visual checking in the browser. The consumption factor is an arbitrary training value and is not actual ART hydrogen consumption, vehicle efficiency, tank capacity or range information. The prototype has no live vehicle or OCC connection.
+
+
+## 42. V2.33 — Overview and OCC Radio workflow synchronisation
+
+### 42.1 Design objective
+The Overview page shall show the live state of the operational activities that are performed through or responded to by the simulated OCC Radio workflow. The Overview and OCC Radio tabs use the same scenario state so actions on either page produce consistent status indications.
+
+### 42.2 Linked workflow statuses
+The Overview includes a dedicated OCC Radio & Movement Authorisation status panel:
+
+1. **Step 5 — Call OCC:** status is linked to the radio connection state. It shows whether the system check is still required, the call is ready, or the radio link is established.
+2. **Step 6 — Request Authority:** status is linked to the movement request state. It shows when a request is locked pending radio connection, ready to send, sent / awaiting OCC, withheld, or granted.
+3. **OCC Decision:** a distinct status shows OCC standing by, request received / under review, grant issued, or request withheld.
+4. **Step 7 — Driver Acknowledgement:** status shows waiting for an OCC grant, acknowledgement required after grant, locked following a withhold, or driver acknowledgement completed.
+
+### 42.3 Cross-navigation and shared response state
+An OPEN OCC RADIO PANEL shortcut in Overview navigates to the OCC Radio tab. The Overview Call OCC, Request Authority, OCC Grant / Withhold and Driver Acknowledgement actions and the corresponding OCC Radio controls invoke the same underlying functions and scenario-state variables. The `refresh()` routine synchronises all status indications after each action, including typed or voice-transcribed radio requests.
+
+### 42.4 Workflow order and authority principle
+The display sequence is Step 5 Call OCC, Step 6 Request Authority, OCC Decision (Grant or Withhold), then Step 7 Driver Acknowledgement. The OCC decision must precede driver acknowledgement: the driver can acknowledge only after the simulated OCC has granted authority. A request alone never constitutes authority. Accelerator permission remains governed by the existing simulated acknowledgement state.
+
+### 42.5 Verification boundary
+The updated source was fetched after commit and checked for JavaScript syntax, duplicate element IDs, unresolved JavaScript element references, all four Overview status targets, shared-state refresh assignments, and the OCC Radio navigation shortcut. This is source-level verification only; browser interaction and visual status transitions require confirmation in the user's session. The workflow remains a training demonstrator and is not connected to a live vehicle, OCC, signalling or operational network.
