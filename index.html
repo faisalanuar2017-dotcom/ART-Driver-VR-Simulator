@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.27</title>
+<title>ART Driver Operational Simulator — Concept V2.28</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -52,7 +52,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.27 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.28 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -223,8 +223,8 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity id="leftHmiAssembly" position="-1.30 1.20 -2.045" rotation="24 18 0">
   <a-box position="0 0 0" width=".84" height=".42" depth=".11" color="#1a272d"></a-box>
   <a-plane position="0 0 .068" width=".76" height=".34" color="#082f3d"></a-plane>
-  <a-text value="SYSTEM STATUS" position="-.34 .14 .085" width="2.55" color="#ffffff" scale=".26 .26 .26"></a-text>
-  <a-text id="systemHmiText" value="H2 / FC READY*&#10;PROPULSION READY*&#10;GUIDANCE AVAIL*&#10;CONTROLS WAIT" position="-.33 -.005 .085" width="2.55" color="#f1f6fa" scale=".24 .24 .24"></a-text>
+  <a-text value="SYSTEM STATUS" position="-.34 .14 .085" width="1.75" color="#ffffff" scale=".38 .38 .38"></a-text>
+  <a-text id="systemHmiText" value="H2 / FC READY*&#10;PROP READY*&#10;GUIDE AVAIL*&#10;CTRL WAIT" position="-.33 -.005 .085" width="1.8" color="#ffffff" scale=".34 .34 .34"></a-text>
   <a-sphere id="lampHydrogen" position=".32 .09 .095" radius=".028" color="#d0a044"></a-sphere>
   <a-sphere id="lampPropulsion" position=".32 0 .095" radius=".028" color="#d0a044"></a-sphere>
   <a-sphere id="lampGuidance" position=".32 -.09 .095" radius=".028" color="#d0a044"></a-sphere>
@@ -234,13 +234,13 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity id="centralHmiAssembly" position="0 1.20 -2.035" rotation="24 0 0">
   <a-box position="0 0 0" width="1.72" height=".42" depth=".12" color="#1a272d"></a-box>
   <a-plane position="0 0 .075" width="1.63" height=".34" color="#082f3d"></a-plane>
-  <a-text value="ART-01 | DRIVER DISPLAY" position="-.75 .15 .09" width="3.0" color="#ffffff" scale=".26 .26 .26"></a-text>
+  <a-text value="ART-01 | DRIVER DISPLAY" position="-.75 .15 .09" width="2.05" color="#ffffff" scale=".38 .38 .38"></a-text>
   <a-ring id="speedRing" position="-.45 0 .095" radius-inner=".095" radius-outer=".112" color="#6c8c9c"></a-ring>
   <a-text id="mainSpeedText" value="0.0" position="-.45 .025 .115" width=".66" align="center" color="#ffffff" scale="2.0 2.0 2.0"></a-text>
-  <a-text value="km/h" position="-.45 -.155 .115" width=".48" align="center" color="#d5e5ec" scale=".32 .32 .32"></a-text>
+  <a-text value="km/h" position="-.45 -.155 .115" width=".43" align="center" color="#ffffff" scale=".36 .36 .36"></a-text>
   <a-box id="speedBarTrack" position="-.45 -.205 .105" width=".70" height=".026" depth=".012" color="#29414c"></a-box>
   <a-box id="speedBarFill" position="-.80 -.205 .12" width=".70" height=".018" depth=".014" scale=".001 1 1" color="#43b99a"></a-box>
-  <a-text id="mainStatusText" value="H2 / FC STBY&#10;PROP WAIT&#10;GUIDE CHECK" position=".10 .005 .10" width="1.9" color="#f1f6fa" scale=".24 .24 .24"></a-text>
+  <a-text id="mainStatusText" value="H2 / FC STBY&#10;PROP WAIT&#10;GUIDE CHECK" position=".10 .005 .10" width="1.34" color="#ffffff" scale=".34 .34 .34"></a-text>
   <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
   <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
 </a-entity>
@@ -249,8 +249,8 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity id="rightHmiAssembly" position="1.30 1.20 -2.045" rotation="24 -18 0">
   <a-box position="0 0 0" width=".84" height=".42" depth=".11" color="#1a272d"></a-box>
   <a-plane position="0 0 .068" width=".76" height=".34" color="#082f3d"></a-plane>
-  <a-text value="OCC / MOVEMENT" position="-.34 .14 .085" width="2.55" color="#ffffff" scale=".26 .26 .26"></a-text>
-  <a-text id="occHmiText" value="RADIO OFFLINE&#10;REQUEST NONE&#10;OCC --&#10;AUTH NONE" position="-.33 -.005 .085" width="2.55" color="#f1f6fa" scale=".24 .24 .24"></a-text>
+  <a-text value="OCC / MOVEMENT" position="-.34 .14 .085" width="1.75" color="#ffffff" scale=".38 .38 .38"></a-text>
+  <a-text id="occHmiText" value="RADIO OFFLINE&#10;REQUEST NONE&#10;OCC --&#10;AUTH NONE" position="-.33 -.005 .085" width="1.8" color="#ffffff" scale=".34 .34 .34"></a-text>
   <a-sphere id="lampOCC" position=".32 .09 .095" radius=".028" color="#d0a044"></a-sphere>
   <a-sphere id="lampAuthority" position=".32 -.07 .095" radius=".028" color="#627784"></a-sphere>
 </a-entity>
@@ -259,8 +259,8 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-cylinder class="clickable" id="hmiStart3d" position="-1.92 .99 -1.90" radius=".062" height=".045" rotation="90 0 0" color="#bd8737"></a-cylinder>
 <a-cylinder class="clickable" id="hmiCheck3d" position="-1.66 .99 -1.90" radius=".062" height=".045" rotation="90 0 0" color="#398bad"></a-cylinder>
 <a-box class="clickable" id="radio3d" position="1.80 .99 -1.90" width=".17" height=".075" depth=".05" color="#278d68"></a-box>
-<a-text value="START / CHECK" position="-2.08 .87 -1.89" width="1.4" color="#ffffff" scale=".23 .23 .23"></a-text>
-<a-text value="OCC RADIO" position="1.61 .87 -1.89" width=".95" color="#ffffff" scale=".23 .23 .23"></a-text>
+<a-text value="START / CHECK" position="-2.08 .87 -1.89" width="1.08" color="#ffffff" scale=".30 .30 .30"></a-text>
+<a-text value="OCC RADIO" position="1.61 .87 -1.89" width=".73" color="#ffffff" scale=".30 .30 .30"></a-text>
 
 <!-- Steering wheel below display cluster -->
 <a-entity id="wheelAssembly" position="0 .99 -1.35">
@@ -358,8 +358,8 @@ function updateCockpitHmi(){
   const auth=S.acked?"ACK":S.granted?"GRANTED":S.withheld?"WITHHELD":S.requested?"PENDING":"NONE";
   const response=S.granted?"GRANT":S.withheld?"HOLD":S.requested?"STAND BY":"--";
   const mainStatus="H2 / FC "+h2+"\nPROP "+prop+"\nGUIDE "+guide;
-  const systems="H2 / FC "+h2+"\nPROPULSION "+prop+"\nGUIDANCE "+guide+"\nCONTROLS "+(S.checked?"CHECKED":"WAIT");
-  const occ="RADIO "+radio+"\nREQUEST "+(S.requested?"SENT":"NONE")+"\nOCC "+response+"\nAUTH "+auth;
+  const systems="H2 / FC "+h2+"\nPROP "+prop+"\nGUIDE "+guide+"\nCTRL "+(S.checked?"CHECKED":"WAIT");
+  const occ="RADIO "+radio+"\nREQ "+(S.requested?"SENT":"NONE")+"\nOCC "+response+"\nAUTH "+auth;
   if($("mainSpeedText"))$("mainSpeedText").setAttribute("value",S.speed.toFixed(1));
   const speedRatio=Math.max(0,Math.min(1,S.speed/35));
   const speedFill=$("speedBarFill");
