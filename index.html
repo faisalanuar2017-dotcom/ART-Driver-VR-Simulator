@@ -158,8 +158,8 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 .door-lamp.fault{background:#792b34;color:#fff;border:1px solid #df5965}
 .door-graphic{position:relative;height:50px;border:2px solid #47758b;border-radius:7px;background:#071722;overflow:hidden;display:flex;align-items:stretch;justify-content:center}
 .door-leaf{width:50%;background:linear-gradient(135deg,#8aa5b5,#34596d);border:1px solid #b3cbd6;transition:transform .75s ease}
-.door-graphic.open .door-leaf.left{transform:translateX(-95%)}
-.door-graphic.open .door-leaf.right{transform:translateX(95%)}
+.door-graphic.open-lhs .door-leaf.left{transform:translateX(-95%)}
+.door-graphic.open-rhs .door-leaf.right{transform:translateX(95%)}
 .door-centre{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f2d17c;transform:translateX(-50%)}
 .door-timer{font-size:clamp(19px,2vw,27px);font-weight:900;text-align:center;color:#8de7b0;font-variant-numeric:tabular-nums}
 .door-controls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -1552,7 +1552,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   const platformSide=S.stationPlatformSide||"—";
   [["cockpitLeftDoorStatus","LHS"],["cockpitRightDoorStatus","RHS"]].forEach(([id,side])=>{const el=$(id);if(el){const selected=side===platformSide;el.textContent=selected?sideText:(doorState==="CLOSED"?"LOCKED / CLOSED":"LOCKED");el.className="door-lamp"+(selected&&doorState==="OPEN"?" open":selected&&doorState!=="CLOSED"?" moving":"");}});
   put("cockpitDoorSideLabel",S.stationDocked?"PLATFORM SIDE: "+platformSide+" · OPPOSITE SIDE LOCKED":"PLATFORM SIDE: —");
-  const doorGraphic=$("cockpitDoorGraphic");if(doorGraphic)doorGraphic.classList.toggle("open",doorState==="OPEN");
+  const doorGraphic=$("cockpitDoorGraphic");if(doorGraphic){doorGraphic.classList.remove("open","open-lhs","open-rhs");if(doorState==="OPEN"||doorState==="OPENING"){doorGraphic.classList.add(platformSide==="LHS"?"open-lhs":"open-rhs");}}
   put("cockpitDwellTimer",formatDwellTime(dwellRemaining),dwellRemaining===0&&S.stationDocked?"good":"pending");
   put("cockpitDwellLabel",S.stationDocked?"DWELL COUNTDOWN · "+(dwellRemaining===0?"COMPLETE":"IN PROGRESS"):"DEFAULT DWELL · "+formatDwellTime(S.stationDwellSettingSec));
   const interlock=$("cockpitDoorInterlock");if(interlock){const secured=doorState==="CLOSED"&&!S.stationDocked;interlock.textContent=secured?"DOOR INTERLOCK RELEASED — SECURED":"TRACTION INHIBITED — "+doorState;interlock.className="door-interlock"+(secured?" secured":"");}
