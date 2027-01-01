@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.49</title>
+<title>ART Driver Operational Simulator — Concept V2.50</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -18,6 +18,7 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 .page{display:none}.page.active{display:block}
 .route-header{padding:10px 12px;border:1px solid #3d5c70;border-radius:9px;background:#102436;margin-bottom:9px}
 .hmi-route-panel{margin:9px 0;padding:10px;border:1px solid #46657a;border-radius:9px;background:#102436}
+.dwell-driver-instruction{font-size:10px;line-height:1.45;color:#b8c9d3;margin:6px 0 10px}
 .hmi-route-heading{font-size:11px;font-weight:800;letter-spacing:.5px;color:#9ddcf1}
 .hmi-route-panel p{font-size:10px;line-height:1.4;color:#b8c9d3}
 .hmi-route-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -166,7 +167,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.49 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.50 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -251,7 +252,10 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>DOCKING STATUS</b><span id="hmiDockingStatus" class="pending">NOT DOCKED</span></div>
 <div class="tile"><b>PASSENGER DOOR STATUS</b><span id="hmiDoorStatus" class="pending">CLOSED</span></div>
 <div class="tile"><b>PASSENGER DWELL TIMER</b><span id="hmiDwellStatus" class="pending">NOT AT STATION</span></div>
+<div class="tile"><b>PASSENGER DWELL SETTING</b><select id="hmiDwellSetting" class="overview-mode-select"><option value="30">00:30</option><option value="45">00:45</option><option value="60" selected>01:00 · DEFAULT</option><option value="90">01:30</option><option value="120">02:00</option><option value="180">03:00</option><option value="300">05:00</option></select></div>
 </div>
+<div class="actions"><button id="hmiCloseDoorsDepart" disabled>CLOSE DOORS (DRIVER)</button></div>
+<p class="dwell-driver-instruction">At a SATO station stop, doors open automatically. When the selected dwell countdown reaches 00:00 and the platform is confirmed clear, press CLOSE DOORS (DRIVER) to close the doors. The same control is available on the Driving page.</p>
 
 <div class="hmi-route-panel">
   <div class="hmi-route-heading">ROUTE SET-UP · STATION TO STATION</div>
@@ -282,7 +286,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <div class="actions"><button id="setHmiRoute" class="active">SET ROUTE</button></div>
   <div id="hmiRouteStatus" class="pending">ROUTE NOT SET — SELECT A DESTINATION</div>
 </div>
-<p style="font-size:10px;color:#b8c9d3">HMI values are illustrative training indicators. In the SATO scenario, passenger doors change to OPEN automatically on simulated station docking; the driver must manually select CLOSE DOORS before departure. These indications are not connected to real ART equipment.</p>
+<p style="font-size:10px;color:#b8c9d3">HMI values are illustrative training indicators. In SATO mode, passenger doors open automatically on docking. The selected dwell preset counts down; after it reaches 00:00 and the platform is confirmed clear, the driver manually selects CLOSE DOORS (DRIVER). These indications are not connected to real ART equipment.</p>
 <button id="hmiCheck">RUN SIMULATED HMI STATUS REVIEW</button>
 </div>
 <div id="occ" class="page">
@@ -321,6 +325,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>DOCKING STATUS</b><span id="driveDockingStatus" class="pending">NOT DOCKED</span></div>
 <div class="tile"><b>PASSENGER DOOR STATUS</b><span id="driveDoorStatus" class="pending">CLOSED</span></div>
 <div class="tile"><b>PASSENGER DWELL TIMER</b><span id="driveDwellStatus" class="pending">NOT AT STATION</span></div>
+<div class="tile"><b>SELECTED DWELL TIME</b><span id="driveDwellSettingStatus" class="pending">01:00</span></div>
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
 <p style="font-size:10px;color:#b8c9d3">KUTS Blue Line: Rembus KM 0.2 to Hikmah Exchange KM 27.0, 15 schematic stations. ATP limits: 75 km/h open area; 45 km/h within 300 m of each station. Vehicle model ceiling: 80 km/h.</p>
 <div class="actions"><button id="openStationDoors" disabled>OPEN DOORS / START DISEMBARKATION</button><button id="completePassengerExchange" disabled>COMPLETE DISEMBARKATION</button><button id="closeDoorsDepart" disabled>CLOSE DOORS / DEPART</button></div>
@@ -1003,14 +1008,14 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,stationDwellStartMs:0,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=75; // Training ATP limit for open Blue Line sections.
 const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Training-only limit while approaching a mapped TSP crossing.
 const ART_SIM_STATION_APPROACH_LIMIT_KMH=20; // Provisional low-speed station approach.
 const TSP_APPROACH_DISTANCE_KM=0.150; // 150 m before each TSP crossing.
 const STATION_APPROACH_DISTANCE_KM=0.200; // Final 200 m before station docking.
-const STATION_DWELL_DURATION_SEC=300; // Five-minute passenger dwell with doors open.
+const STATION_DWELL_DEFAULT_SEC=60; // Default dwell; driver may select a different preset on Vehicle HMI.
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
 const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
 const ROUTE_START_KM=0.0;
@@ -1059,18 +1064,24 @@ function resetCbtcMode(){
   log("OCC: CBTC mode reset received. Select/register the required mode and transmit a fresh movement request. OCC approval and a separate driver acknowledgement are required before movement.","OCC");
   refresh();
 }
-function getStationDwellRemainingSeconds(now=Date.now()){if(!S.stationDocked||!S.stationDoorsOpen||!S.stationDwellStartMs)return STATION_DWELL_DURATION_SEC;const elapsed=Math.floor((now-S.stationDwellStartMs)/1000);return Math.max(0,STATION_DWELL_DURATION_SEC-elapsed);}
+function getStationDwellRemainingSeconds(now=Date.now()){const target=S.stationDwellSettingSec||STATION_DWELL_DEFAULT_SEC;if(!S.stationDocked||!S.stationDoorsOpen||!S.stationDwellStartMs)return target;const elapsed=Math.floor((now-S.stationDwellStartMs)/1000);return Math.max(0,target-elapsed);}
 function formatDwellTime(totalSeconds){const minutes=Math.floor(totalSeconds/60),seconds=totalSeconds%60;return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");}
+function setStationDwellSetting(){
+ const selector=$("hmiDwellSetting"),selected=Number(selector&&selector.value),allowed=[30,45,60,90,120,180,300];
+ if(S.stationDocked||S.stationDoorsOpen||S.speed>0||S.moving){log("Dwell setting can only be changed while stationary with passenger doors closed, before the next station stop.","SYSTEM");refresh();return;}
+ if(!allowed.includes(selected)){log("Select a valid passenger dwell preset on the Vehicle HMI.","SYSTEM");refresh();return;}
+ S.stationDwellSettingSec=selected;log("Passenger dwell set to "+formatDwellTime(selected)+" for the next station stop.","DRIVER");refresh();
+}
 function arriveAtStation(station){
  S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.stationArrived=true;S.stationDocked=true;S.stationDoorsOpen=S.cbtcMode==="SATO";S.passengersDisembarked=false;S.stationDwellStartMs=S.stationDoorsOpen?Date.now():0;S.stationDwellCompletionAnnounced=false;
  S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");
- if(S.cbtcMode==="SATO")log("SATO: passenger doors opened automatically on docking. Five-minute passenger dwell started; driver CLOSE DOORS control unlocks when dwell is complete.","SYSTEM");else log("Passenger doors remain closed in this non-SATO mode. Select OPEN DOORS to start the five-minute passenger dwell.","SYSTEM");
+ if(S.cbtcMode==="SATO")log("SATO: passenger doors opened automatically on docking. Passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" started; driver CLOSE DOORS unlocks when the selected dwell is complete.","SYSTEM");else log("Passenger doors remain closed in this non-SATO mode. Select OPEN DOORS to start the selected dwell of "+formatDwellTime(S.stationDwellSettingSec)+".","SYSTEM");
  log("OCC: station docking reported. Vehicle stopped; passenger exchange and driver door closure are required before the next movement request.","OCC");refresh();
 }
 function openStationDoors(){
   if(S.cbtcMode==="SATO"){log("SATO door opening is automatic on docking. The driver is required to select CLOSE DOORS manually after passenger exchange.","SYSTEM");refresh();return;}
   if(!S.stationDocked||!S.stationArrived||S.speed>0||S.stationDoorsOpen){log("Manual door opening is available only when the vehicle is docked and stationary.","SYSTEM");refresh();return;}
-  S.stationDoorsOpen=true;S.stationDwellStartMs=Date.now();S.stationDwellCompletionAnnounced=false;S.pedal="DOORS OPEN";log(S.currentStationName+": simulated passenger doors opened manually. Five-minute passenger dwell started.","DRIVER");refresh();
+  S.stationDoorsOpen=true;S.stationDwellStartMs=Date.now();S.stationDwellCompletionAnnounced=false;S.pedal="DOORS OPEN";log(S.currentStationName+": simulated passenger doors opened manually. Selected dwell "+formatDwellTime(S.stationDwellSettingSec)+" started.","DRIVER");refresh();
 }
 function completePassengerExchange(){
   if(S.cbtcMode==="SATO"){log("SATO passenger exchange proceeds with doors open. Select CLOSE DOORS manually when ready to depart.","SYSTEM");refresh();return;}
@@ -1079,7 +1090,7 @@ function completePassengerExchange(){
 }
 function closeDoorsAndDepart(){
   if(!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0){log("Door close command unavailable. The vehicle must be docked, stationary and the passenger doors must be open.","SYSTEM");refresh();return;}
-  const dwellRemaining=getStationDwellRemainingSeconds();if(dwellRemaining>0){log("Passenger dwell is still in progress ("+formatDwellTime(dwellRemaining)+" remaining). Keep the doors open; manual CLOSE DOORS unlocks after five minutes.","SYSTEM");refresh();return;}
+  const dwellRemaining=getStationDwellRemainingSeconds();if(dwellRemaining>0){log("Passenger dwell is still in progress ("+formatDwellTime(dwellRemaining)+" remaining). Keep the doors open; CLOSE DOORS unlocks when the selected "+formatDwellTime(S.stationDwellSettingSec)+" dwell is complete.","SYSTEM");refresh();return;}
   if(S.cbtcMode!=="SATO"&&!S.passengersDisembarked){log("Departure is locked. Complete the passenger disembarkation step before closing the doors.","SYSTEM");refresh();return;}
   S.passengersDisembarked=true;S.stationDoorsOpen=false;S.stationDocked=false;S.stationArrived=false;S.stationDwellStartMs=0;S.stationDwellCompletionAnnounced=false;S.lastStationServed=S.currentStationName;S.pedal="DOORS CLOSED — READY TO DEPART";
   log(S.currentStationName+": driver CLOSE DOORS command accepted. Passenger doors are now CLOSED.","DRIVER");
@@ -1291,9 +1302,10 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   const dockingClass=S.stationDocked?"good":"pending";
   const doorClass=S.stationDoorsOpen?"good":"pending";
   const dwellRemaining=getStationDwellRemainingSeconds();
-  const dwellText=!S.stationDocked?"NOT AT STATION":!S.stationDoorsOpen?"WAITING FOR DOORS TO OPEN":dwellRemaining>0?"DWELL "+formatDwellTime(dwellRemaining)+" / 05:00":"DWELL COMPLETE — DRIVER MAY CLOSE DOORS";
+  const dwellText=!S.stationDocked?"NOT AT STATION":!S.stationDoorsOpen?"WAITING FOR DOORS TO OPEN":"DWELL "+formatDwellTime(dwellRemaining)+" / "+formatDwellTime(S.stationDwellSettingSec)+(dwellRemaining>0?"":" — COMPLETE / CLOSE DOORS ENABLED");
   const dwellClass=S.stationDocked&&S.stationDoorsOpen&&dwellRemaining===0?"good":"pending";
-  put("hmiDockingStatus",dockingText,dockingClass);put("driveDockingStatus",dockingText,dockingClass);put("hmiDoorStatus",doorText,doorClass);put("driveDoorStatus",doorText,doorClass);put("hmiDwellStatus",dwellText,dwellClass);put("driveDwellStatus",dwellText,dwellClass);
+  put("hmiDockingStatus",dockingText,dockingClass);put("driveDockingStatus",dockingText,dockingClass);put("hmiDoorStatus",doorText,doorClass);put("driveDoorStatus",doorText,doorClass);put("hmiDwellStatus",dwellText,dwellClass);put("driveDwellStatus",dwellText,dwellClass);put("driveDwellSettingStatus",formatDwellTime(S.stationDwellSettingSec)+" SELECTED","pending");
+  const dwellSelector=$("hmiDwellSetting");if(dwellSelector){dwellSelector.value=String(S.stationDwellSettingSec);dwellSelector.disabled=S.stationDocked||S.stationDoorsOpen||S.speed>0||S.moving;}
   put("atpEventStatus",cbtcAtp,atpClass);
   put("driveAtpStatus",cbtcAtp,atpClass);
   const mini=(valueId,markerId,message,state)=>{
@@ -1338,6 +1350,8 @@ $("completePassengerExchange").disabled=S.cbtcMode==="SATO"||!S.stationDocked||!
 $("completePassengerExchange").style.display=S.cbtcMode==="SATO"?"none":"";
 $("closeDoorsDepart").disabled=!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0||getStationDwellRemainingSeconds()>0||(S.cbtcMode!=="SATO"&&!S.passengersDisembarked);
 $("closeDoorsDepart").textContent=S.cbtcMode==="SATO"?"CLOSE DOORS (DRIVER) / DEPART":"CLOSE DOORS / DEPART";
+$("hmiCloseDoorsDepart").disabled=!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0||getStationDwellRemainingSeconds()>0||(S.cbtcMode!=="SATO"&&!S.passengersDisembarked);
+$("hmiCloseDoorsDepart").textContent="CLOSE DOORS (DRIVER)"+(getStationDwellRemainingSeconds()>0?" · "+formatDwellTime(getStationDwellRemainingSeconds()):"");
 $("closeDoorsDepart").textContent=S.cbtcMode==="SATO"?"CLOSE DOORS (DRIVER) / DEPART":"CLOSE DOORS / DEPART";
 $("call").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("request").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
 $("radioConnect").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("movementRequest").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;
@@ -1527,7 +1541,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,stationDwellStartMs:0,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
@@ -1545,8 +1559,9 @@ brakeButton.addEventListener("pointerdown",event=>{event.preventDefault();brakeB
 window.addEventListener("pointerup",releaseDriverInputs);window.addEventListener("blur",releaseDriverInputs);
 $("releasePedals").onclick=()=>{releaseDriverInputs();release()};$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
 $("openStationDoors").onclick=openStationDoors;$("completePassengerExchange").onclick=completePassengerExchange;$("closeDoorsDepart").onclick=closeDoorsAndDepart;$("setHmiRoute").onclick=setHmiRoute;
+$("hmiCloseDoorsDepart").onclick=closeDoorsAndDepart;$("hmiDwellSetting").addEventListener("change",setStationDwellSetting);
 $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
-setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Five-minute passenger dwell complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
+setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Selected passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
 $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
