@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.74</title>
+<title>ART Driver Operational Simulator — Concept V2.75</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -238,7 +238,7 @@ body.cockpit #cockpitRouteMap{display:block}
 .cockpit-map-active{color:#ffe0a0}
 @media(max-width:800px){#cockpitRouteMap{height:130px}.cockpit-map-key{gap:7px;font-size:7px}.cockpit-map-lower{font-size:7px}}
 @media(max-width:560px){#cockpitRouteMap{height:118px}.cockpit-map-band{top:57px}.cockpit-map-tsp{height:25px}.cockpit-map-lower{font-size:6px}.cockpit-map-key{gap:5px;font-size:6px}}
-button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{user-select:none;-webkit-user-select:none}
+button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}#accelerate,#brake{touch-action:none;user-select:none;-webkit-user-select:none}button{user-select:none;-webkit-user-select:none}
 #runtimeDiagnostics{display:none;position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;max-height:34vh;overflow:auto;padding:12px;border:2px solid #ef6b73;border-radius:10px;background:#260f14;color:#fff;font:12px/1.45 Arial,sans-serif;white-space:pre-wrap;box-shadow:0 4px 24px #000b}
 #runtimeDiagnostics.visible{display:block}#runtimeDiagnostics strong{display:block;margin-bottom:5px;color:#ffb4b8}
 </style>
@@ -1881,7 +1881,7 @@ function setAcceleratorHeld(held){
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator inhibited. Complete the simulated CBTC system check, obtain the OCC grant and acknowledge the movement authority first.","SYSTEM");refresh();return;}
   if(S.cbtcMode==="SATO"){
     S.brakeHeld=false;S.acceleratorHeld=true;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
-    log("SATO traction requested. Keep the accelerator pressed; ATC automatically regulates traction and limits speed to the mapped route profile. Releasing the accelerator removes the traction request.","DRIVER");refresh();return;
+    log("SATO traction request latched by the accelerator tap. ATC regulates traction to the mapped route profile. Select RELEASE PEDALS to remove the traction request.","DRIVER");refresh();return;
   }
   if(S.acceleratorHeld)return;
   S.brakeHeld=false;S.acceleratorHeld=true;S.pedal="ACCELERATOR HELD";
@@ -1898,12 +1898,12 @@ function accelerate(){
   if(!canDriverMove()){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete the simulated CBTC system check, obtain OCC approval and acknowledge the movement authority first.","SYSTEM");refresh();return;}
   if(S.cbtcMode==="SATO"){
     S.brakeHeld=false;S.acceleratorHeld=true;S.speed=Math.max(S.speed,0.5);S.moving=true;S.pedal="ATC AUTO";
-    log("SATO traction requested. Keep the accelerator pressed; ATC regulates speed to the mapped route profile.","DRIVER");refresh();return;
+    log("SATO traction request latched by the accelerator tap. ATC regulates speed to the mapped route profile. Select RELEASE PEDALS to remove the traction request.","DRIVER");refresh();return;
   }
   S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(getSpeedZone().limit,S.speed+10);const activeZone=getSpeedZone();if(atpEnforcementActive()&&S.speed>activeZone.limit){triggerAtpIntervention(activeZone,S.tripKm);return;}S.moving=S.speed>0;log("Manual accelerator input registered. Active restricted movement limit: "+activeZone.limit+" km/h ("+activeZone.label+").","DRIVER");refresh();
 }
 function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-10);if(S.speed===0)S.moving=false;log("Brake tap registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
-function releaseDriverInputs(){setAcceleratorHeld(false);setBrakeHeld(false);}
+function releaseDriverInputs(force=false){if(force||S.cbtcMode!=="SATO")setAcceleratorHeld(false);setBrakeHeld(false);}
 function motionTest(){
   if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.acked||!S.maIssued||!S.checked||!S.cbtcMode||!S.cbtcModeRegistered){
     log("Motion test unavailable. Complete CBTC system check, obtain OCC approval and simulated movement authority, then acknowledge it.","SYSTEM");
@@ -1932,11 +1932,11 @@ document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=
 $("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
 const acceleratorButton=$("accelerate"),brakeButton=$("brake");
 acceleratorButton.addEventListener("pointerdown",event=>{event.preventDefault();acceleratorButton.setPointerCapture?.(event.pointerId);setAcceleratorHeld(true)});
-["pointerup","pointercancel","lostpointercapture"].forEach(type=>acceleratorButton.addEventListener(type,()=>setAcceleratorHeld(false)));
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>acceleratorButton.addEventListener(type,()=>{if(S.cbtcMode!=="SATO")setAcceleratorHeld(false);}));
 brakeButton.addEventListener("pointerdown",event=>{event.preventDefault();brakeButton.setPointerCapture?.(event.pointerId);setBrakeHeld(true)});
 ["pointerup","pointercancel","lostpointercapture"].forEach(type=>brakeButton.addEventListener(type,()=>setBrakeHeld(false)));
-window.addEventListener("pointerup",releaseDriverInputs);window.addEventListener("blur",releaseDriverInputs);
-$("releasePedals").onclick=()=>{releaseDriverInputs();release()};$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
+window.addEventListener("pointerup",()=>{if(S.cbtcMode!=="SATO")releaseDriverInputs();});window.addEventListener("blur",()=>releaseDriverInputs(true));
+$("releasePedals").onclick=()=>{releaseDriverInputs(true);release()};$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
 $("openStationDoors").onclick=openStationDoors;$("cockpitOpenDoors").onclick=openStationDoors;$("cockpitCloseDoors").onclick=closeDoorsAndDepart;$("completePassengerExchange").onclick=completePassengerExchange;$("closeDoorsDepart").onclick=closeDoorsAndDepart;$("setHmiRoute").onclick=setHmiRoute;
 $("hmiCloseDoorsDepart").onclick=closeDoorsAndDepart;$("hmiDwellSetting").addEventListener("change",setStationDwellSetting);
 $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
