@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.28</title>
+<title>ART Driver Operational Simulator — Concept V2.29</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -52,7 +52,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.28 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.29 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -224,7 +224,9 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-box position="0 0 0" width=".84" height=".42" depth=".11" color="#1a272d"></a-box>
   <a-plane position="0 0 .068" width=".76" height=".34" color="#082f3d"></a-plane>
   <a-text value="SYSTEM STATUS" position="-.34 .14 .085" width="1.75" color="#ffffff" scale=".38 .38 .38"></a-text>
-  <a-text id="systemHmiText" value="H2 / FC READY*&#10;PROP READY*&#10;GUIDE AVAIL*&#10;CTRL WAIT" position="-.33 -.005 .085" width="1.8" color="#ffffff" scale=".34 .34 .34"></a-text>
+    <a-text id="h2ReadinessText" value="H2 / FC READY*" position="-.33 .075 .085" width="1.65" color="#ffffff" scale=".40 .40 .40"></a-text>
+  <a-text id="propulsionReadinessText" value="PROPULSION READY*" position="-.33 -.005 .085" width="1.65" color="#ffffff" scale=".40 .40 .40"></a-text>
+  <a-text id="systemHmiText" value="GUIDE AVAIL*&#10;CTRL WAIT" position="-.33 -.095 .085" width="1.8" color="#f1f6fa" scale=".29 .29 .29"></a-text>
   <a-sphere id="lampHydrogen" position=".32 .09 .095" radius=".028" color="#d0a044"></a-sphere>
   <a-sphere id="lampPropulsion" position=".32 0 .095" radius=".028" color="#d0a044"></a-sphere>
   <a-sphere id="lampGuidance" position=".32 -.09 .095" radius=".028" color="#d0a044"></a-sphere>
@@ -358,7 +360,9 @@ function updateCockpitHmi(){
   const auth=S.acked?"ACK":S.granted?"GRANTED":S.withheld?"WITHHELD":S.requested?"PENDING":"NONE";
   const response=S.granted?"GRANT":S.withheld?"HOLD":S.requested?"STAND BY":"--";
   const mainStatus="H2 / FC "+h2+"\nPROP "+prop+"\nGUIDE "+guide;
-  const systems="H2 / FC "+h2+"\nPROP "+prop+"\nGUIDE "+guide+"\nCTRL "+(S.checked?"CHECKED":"WAIT");
+  const systems="GUIDE "+guide+"\nCTRL "+(S.checked?"CHECKED":"WAIT");
+  if($("h2ReadinessText"))$("h2ReadinessText").setAttribute("value","H2 / FC "+h2);
+  if($("propulsionReadinessText"))$("propulsionReadinessText").setAttribute("value","PROPULSION "+prop);
   const occ="RADIO "+radio+"\nREQ "+(S.requested?"SENT":"NONE")+"\nOCC "+response+"\nAUTH "+auth;
   if($("mainSpeedText"))$("mainSpeedText").setAttribute("value",S.speed.toFixed(1));
   const speedRatio=Math.max(0,Math.min(1,S.speed/35));
