@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.33
+# ART Driver Operational Simulator — Design Baseline V2.34
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.33  
+**Simulator version:** Concept Prototype V2.34  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1232,3 +1232,27 @@ The display sequence is Step 5 Call OCC, Step 6 Request Authority, OCC Decision 
 
 ### 42.5 Verification boundary
 The updated source was fetched after commit and checked for JavaScript syntax, duplicate element IDs, unresolved JavaScript element references, all four Overview status targets, shared-state refresh assignments, and the OCC Radio navigation shortcut. This is source-level verification only; browser interaction and visual status transitions require confirmation in the user's session. The workflow remains a training demonstrator and is not connected to a live vehicle, OCC, signalling or operational network.
+
+
+## 43. V2.34 — Cockpit workflow dashboard layout
+
+### 43.1 Design reference
+V2.34 implements the accepted visual direction for an integrated driver-cockpit overview. The layout uses a wide operational workflow panel on the left and a compact OCC Radio status panel on the right, using dark navy / teal surfaces, cyan borders, high-contrast text and state-dependent status colours.
+
+### 43.2 Operational workflow panel
+The panel shows the linked sequence:
+1. Step 5 — Call OCC / establish radio link.
+2. Step 6 — Request movement authority.
+3. OCC Decision — grant or withhold.
+4. Step 7 — Driver acknowledgement.
+
+Each row includes a state indicator and a textual state. The row and indicator styling changes according to the shared simulation state: completed, pending or withheld.
+
+### 43.3 OCC Radio panel
+The companion panel displays four live indicators: radio link, movement request, OCC response and driver acknowledgement. These are not independent status variables; they are derived from the same state used by the Overview and OCC Radio functions. This keeps the cockpit overlay, Overview checklist, and OCC Radio panel synchronised.
+
+### 43.4 Navigation and display behaviour
+The dashboard overlay is shown while the body is in Cockpit View. The OPEN OPERATIONS button exits cockpit display mode and returns the operations panel to its Overview page. The existing top navigation and SHOW OPERATIONS PANEL control remain available. Responsive CSS reduces panel spacing and text sizing for narrower tablet displays.
+
+### 43.5 Retained behaviour and verification boundary
+The overlay does not replace the A-Frame cabin, lower driver HMI, speed display, trip distance, H2 simulation, driving controls or scenario state machine. OCC grant / withhold remains a separate simulated controller action, and driver acknowledgement remains enabled only after a grant. The updated HTML was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved DOM references, all dashboard status bindings, and the operations-navigation handler. Final screen placement and usability remain subject to visual checking on the HONOR Pad 9 and Meta Quest 3. This remains a training-only demonstrator with no live ART, vehicle or OCC connection.
