@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.8
+# ART Driver Operational Simulator — Concept Prototype V2.9
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.8  
+**Current version:** Concept V2.9  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -166,3 +166,19 @@ V2.8 adjusts the A-Frame camera to provide a more natural seated eye-level view:
 - Existing cockpit geometry, road scene, displays and interaction logic are retained.
 
 These are visualisation parameters only. They are not derived from measured ART cabin dimensions or human-factors validation.
+
+
+## V2.9 — Road visibility and version-label correction
+
+V2.9 responds to the tablet screenshot review, which showed the simulator still displaying V2.7 labels and no clearly visible road through the windscreen.
+
+Changes:
+- Corrected the operations-panel version label and cabin scene label to V2.9.
+- Replaced the outside road and terrain surfaces, previously represented by thin planes, with solid 3D box geometry.
+- Increased contrast between the road surface and surrounding terrain.
+- Added continuous road-edge markings, narrow conceptual corridor markings and repeated centre dashes close to the vehicle.
+- Retained the illustrative junction, transverse crossing, signal heads, roadside trees and buildings.
+- Adjusted the seated camera pitch slightly further downward while retaining the same eye height and field of view.
+- Preserved the current dashboard, HMI, steering and OCC interactions.
+
+The road is a generic visual training environment. Its markings and traffic signals are not a representation of an approved ART route, virtual-track guidance pattern, TSP configuration or operating instruction.
