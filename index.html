@@ -523,6 +523,21 @@ body.cockpit.cockpit-mode.hud-minimised #viewbar #minimiseCockpitBtn,
 body.cockpit.cockpit-mode.hud-minimised #viewbar #soundBtn{
  pointer-events:auto!important;
 }
+
+/* V2.95: minimise cockpit information cards without leaving full-size blank overlays. */
+body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised{
+  height:auto!important;
+  min-height:0!important;
+  max-height:36px!important;
+  align-self:start!important;
+  overflow:hidden!important;
+}
+body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
+  display:none!important;
+  height:0!important;
+  max-height:0!important;
+  overflow:hidden!important;
+}
 </style>
 </head>
 <body>
