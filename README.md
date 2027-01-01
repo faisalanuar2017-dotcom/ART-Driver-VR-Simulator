@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.16
+# ART Driver Operational Simulator — Concept Prototype V2.17
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.16  
+**Current version:** Concept V2.17  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -292,3 +292,31 @@ V2.16 adds a visible pedal-depression animation to both 3D pedal controls.
 - The simulated-authority gate is retained: pressing the accelerator before acknowledgement animates the pedal and records an inhibition message, but does not increase simulated speed.
 
 The animation is a visual training interaction. It does not model physical pedal travel, force, braking curves, powertrain dynamics or a real vehicle interface.
+
+
+## V2.17 — Reliable pedal selection and visible vehicle-motion simulation
+
+V2.17 responds to the V2.16 tablet test report that selecting the physical 3D pedals produced no useful visible response or road movement.
+
+### Input improvements
+- Replaced the single scene cursor configuration with separate A-Frame mouse/touch and XR-select cursor components.
+- Retained hand-controller laser interaction for immersive VR.
+- Enabled a timed gaze cursor as a fallback for mobile/headset use without a controller.
+- Increased the visible brake and accelerator plate dimensions to make them easier to target.
+- Retained the existing `brake3d` and `accelerator3d` identifiers and click handlers.
+
+### Pedal response
+- Increased pedal depression animation from a subtle 45 mm / 8-degree movement to a more visible 105 mm / 16-degree illustrative movement.
+- Added a longer press / hold / return animation and colour feedback.
+- Accelerator selection now increases simulated speed by 5 km/h per accepted press, up to 35 km/h.
+- Brake selection reduces simulated speed by 5 km/h per press, down to zero.
+- The accelerator remains inhibited until the trainee completes the simulated OCC grant and acknowledgement sequence; pedal movement and an inhibition message still appear when it is pressed before acknowledgement.
+- Optional tones remain dependent on the SOUND ON control.
+
+### Visible vehicle movement
+- Added a requestAnimationFrame road-motion loop driven by the simulated speed value.
+- Road centre markings, crossing markings, roadside signal heads, trees and buildings move toward the driver to represent forward travel.
+- Passing scenery is recycled to the far end of the extended road environment to sustain the visual travel effect.
+- The continuous road surface and edge / corridor lines remain fixed as the visual reference surface.
+
+This is a simple kinematic visual demonstrator. It does not model actual ART traction, steering geometry, CBTC movement authority, braking curves, acceleration limits, ride dynamics, route geometry or vehicle telemetry.
