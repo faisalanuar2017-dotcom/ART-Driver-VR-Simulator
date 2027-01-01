@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.3
+# ART Driver Operational Simulator — Design Baseline V2.4
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.3  
+**Simulator version:** Concept Prototype V2.4  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -321,3 +321,29 @@ This workflow demonstrates a request, receipt, decision and acknowledgement patt
 
 ### 16.5 Version history update
 - **V2.3:** Reworked the conceptual console layout, added clickable steering-wheel grips and dashboard touch controls, linked cockpit HMI displays to simulator state, and added OCC receipt / grant / withhold / acknowledgement feedback.
+
+
+## 17. V2.4 — Cockpit proportions and forward view
+
+### 17.1 Design review input
+A tablet review of the V2.3 scene showed that the large dashboard screens and steering wheel dominated the view and reduced the visible road area. The HMI text was also difficult to read at the displayed scale.
+
+### 17.2 Geometry refinement
+V2.4 introduces:
+- A compact central driver display.
+- Smaller left system and right OCC displays.
+- A lower, lighter wraparound dashboard console.
+- A smaller steering wheel positioned for a seated driver's perspective.
+- A clearer windscreen frame and a longer visible forward road / guideway scene.
+- Road-edge markings, discrete centre markings, a guidance-corridor visual, junction / crossing markings, illustrative signal heads, roadside trees and low-rise buildings.
+
+### 17.3 HMI layout
+The three displays have distinct conceptual roles:
+- **Central:** ART identifier, simulated speed, hydrogen/fuel-cell state, propulsion, guidance, OCC link and authority.
+- **Left:** hydrogen/fuel-cell, propulsion and guidance status.
+- **Right:** OCC link, request state, response and authority.
+
+The HMI uses shorter labels to fit the compact display areas. Values continue to be driven by the internal training-simulation state and are illustrative only.
+
+### 17.4 Validation boundary
+V2.4 is a visual prototype iteration. No physical measurements, driver anthropometry, reach envelope, display legibility, sightline, road geometry or actual vehicle equipment arrangement has been validated. Higher visual fidelity will require purpose-built 3D assets, materials, lighting and iterative review in the target headset / device.
