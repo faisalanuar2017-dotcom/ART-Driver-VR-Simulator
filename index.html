@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.38</title>
+<title>ART Driver Operational Simulator — Concept V2.39</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -141,7 +141,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.38 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.39 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -231,7 +231,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Pedal and steering inputs are simplified keyboard/mouse/controller training interactions. They do not model actual ART dynamics or approved driving technique.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific driving rules, ATP functions, interlocks and movement restrictions are not modelled or validated. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific driving rules, ATP functions, interlocks and movement restrictions are not modelled or validated. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:55;far:140;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -419,10 +419,71 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </a-scene>
 <script>
 const $=id=>document.getElementById(id);
-let audioContext=null, ambientGain=null, soundEnabled=false;
+let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
 const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4"];
+
+function buildArtMovementSound(){
+  if(!audioContext||artMovementSound)return;
+  const motorFilter=audioContext.createBiquadFilter();
+  motorFilter.type="lowpass";
+  motorFilter.frequency.value=460;
+  motorFilter.Q.value=.65;
+  const motorGain=audioContext.createGain();
+  motorGain.gain.value=0;
+  motorFilter.connect(motorGain);
+  motorGain.connect(audioContext.destination);
+  const motorOscillators=[
+    {type:"triangle",frequency:52,level:.58},
+    {type:"sine",frequency:104,level:.27},
+    {type:"sine",frequency:208,level:.12}
+  ];
+  const oscillators=motorOscillators.map(spec=>{
+    const oscillator=audioContext.createOscillator();
+    const voiceGain=audioContext.createGain();
+    oscillator.type=spec.type;
+    oscillator.frequency.value=spec.frequency;
+    voiceGain.gain.value=spec.level;
+    oscillator.connect(voiceGain);
+    voiceGain.connect(motorFilter);
+    oscillator.start();
+    return oscillator;
+  });
+  const noiseBuffer=audioContext.createBuffer(1,audioContext.sampleRate*2,audioContext.sampleRate);
+  const noiseData=noiseBuffer.getChannelData(0);
+  for(let i=0;i<noiseData.length;i++)noiseData[i]=(Math.random()*2-1)*.45;
+  const rollingNoise=audioContext.createBufferSource();
+  rollingNoise.buffer=noiseBuffer;
+  rollingNoise.loop=true;
+  const rollingFilter=audioContext.createBiquadFilter();
+  rollingFilter.type="lowpass";
+  rollingFilter.frequency.value=380;
+  const rollingGain=audioContext.createGain();
+  rollingGain.gain.value=0;
+  rollingNoise.connect(rollingFilter);
+  rollingFilter.connect(rollingGain);
+  rollingGain.connect(audioContext.destination);
+  rollingNoise.start();
+  artMovementSound={motorFilter,motorGain,oscillators,rollingFilter,rollingGain};
+}
+function updateArtMovementSound(){
+  if(!audioContext||!artMovementSound)return;
+  const now=audioContext.currentTime;
+  const moving=!!(soundEnabled&&S&&S.moving&&S.speed>.05);
+  const speedRatio=Math.max(0,Math.min(1,(S&&S.speed||0)/CBTC_SIM_SPEED_LIMIT_KMH));
+  const motorTarget=moving?.065*(.25+.75*speedRatio):0;
+  const rollingTarget=moving?.032*(.18+.82*speedRatio):0;
+  const basePitch=46+((S&&S.speed||0)*1.55);
+  artMovementSound.oscillators[0].frequency.setTargetAtTime(basePitch,now,.22);
+  artMovementSound.oscillators[1].frequency.setTargetAtTime(basePitch*2,now,.22);
+  artMovementSound.oscillators[2].frequency.setTargetAtTime(basePitch*4,now,.22);
+  artMovementSound.motorFilter.frequency.setTargetAtTime(300+(speedRatio*360),now,.25);
+  artMovementSound.rollingFilter.frequency.setTargetAtTime(260+(speedRatio*580),now,.3);
+  artMovementSound.motorGain.gain.setTargetAtTime(motorTarget,now,.32);
+  artMovementSound.rollingGain.gain.setTargetAtTime(rollingTarget,now,.38);
+}
+
 function makeAudio(){
   if(audioContext) return;
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -434,6 +495,7 @@ function makeAudio(){
   const filter=audioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=260;
   filter.connect(ambientGain);
   [52,104].forEach((hz,i)=>{const o=audioContext.createOscillator();const g=audioContext.createGain();o.type="sine";o.frequency.value=hz;g.gain.value=i===0?.028:.012;o.connect(g);g.connect(filter);o.start()});
+  buildArtMovementSound();
 }
 function tone(freq=780,duration=.09,peak=.035){
   if(!soundEnabled||!audioContext)return;
@@ -453,6 +515,7 @@ async function toggleSound(){
   $("soundBtn").classList.toggle("active",soundEnabled);
   if(soundEnabled){radioBeep();log("Audio enabled: low cabin ambience and interface/radio tones are active.","SYSTEM")}
   else log("Audio muted.","SYSTEM");
+  updateArtMovementSound();
 }
 
 const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false};
@@ -645,6 +708,7 @@ $("drivePermission").textContent=S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAI
 $("motionTest").disabled=!S.acked||!S.maIssued||!S.cbtcMode;$("motionState").textContent=S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.speed>0?"good":"pending";
 $("speed").textContent=S.speed.toFixed(1);$("speedTile").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedReadout").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedFill").style.width=(Math.min(35,S.speed)/35*100)+"%";$("hmiSpeedFill").style.background=S.speed>=25?"#e5ac45":"#43b99a";$("steerAngle").textContent=S.steer+"°";$("pedalState").textContent=S.pedal;
 updateCockpitHmi();
+updateArtMovementSound();
 }
 function report(){S.reported=true;stage(1);log("Driver reporting recorded for ART-01.","DRIVER");refresh()}
 function inspect(){S.inspected=true;stage(2);log("Cabin inspection marked complete in the training scenario.","DRIVER");refresh()}
