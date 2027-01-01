@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.30
+# ART Driver Operational Simulator — Design Baseline V2.31
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.30  
+**Simulator version:** Concept Prototype V2.31  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1149,3 +1149,33 @@ The central speed numeral remains at scale `2.0 2.0 2.0`; the circular gauge rem
 
 ### 39.4 Verification boundary
 The updated source was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved JavaScript element references, dynamic text assignments and retained speed-gauge settings. These checks confirm the committed source but do not confirm GitHub Pages deployment or the user's rendered display. The live build should be opened with a fresh cache-busting URL and visually checked on the HONOR Pad 9 and Meta Quest 3. The prototype remains a training/research demonstrator only, with no live ART or OCC connection.
+
+
+## 40. V2.31 — Simulated hydrogen consumption during movement
+
+### 40.1 Purpose
+V2.31 introduces an illustrative hydrogen-level simulation so a trainee can observe the H2 indication reducing while the vehicle is moving in the training scenario.
+
+### 40.2 HMI display
+The central driver HMI includes:
+- Numeric H2 level: `H2 100.0%` at initial/reset state.
+- A horizontal level bar, filled in proportion to the remaining simulated level.
+- Green indication above 50%, amber indication from 20% through 50%, and red indication below 20%.
+- The percentage is shown to one decimal place so small changes can be observed during a short movement exercise.
+
+### 40.3 Illustrative consumption rule
+The movement loop calculates elapsed time between animation frames. While `S.moving` is true, simulated speed is greater than zero, and the fuel-cell start-up state is active, H2 is reduced using:
+
+`H2 reduction (percentage points) = simulated speed (km/h) × 0.001 × elapsed time (seconds)`
+
+This gives illustrative consumption rates of approximately 0.9 percentage points per minute at 15 km/h and 2.1 points per minute at 35 km/h. The value is clamped between 0% and 100%. It is an arbitrary prototype parameter selected to make the HMI change visible during demonstration; it is not derived from ART vehicle data and must not be interpreted as actual hydrogen consumption or range.
+
+### 40.4 Operating behaviour
+- Initial state and Reset: H2 level = 100.0%.
+- Vehicle moving with simulated speed above zero: H2 level gradually decreases.
+- Vehicle stopped, speed equal to zero, or movement inactive: H2 level holds its current value.
+- Braking while still moving: consumption continues at the reduced simulated speed.
+- The H2 level is independent of the OCC request/grant/acknowledgement workflow; existing movement authorisation logic remains unchanged.
+
+### 40.5 Verification boundary
+The updated HTML was fetched after commit and checked for JavaScript syntax, duplicate IDs, unresolved JavaScript element references, dynamic H2 text and bar updates, movement-loop consumption logic, reset-to-100% behaviour, and unchanged speed-gauge settings. This validates source structure only. Visual rendering and the observed rate must be checked in the user's browser. The H2 model is a training-only illustration; the prototype has no connection to live ART, hydrogen storage, fuel-cell, OCC or vehicle systems.
