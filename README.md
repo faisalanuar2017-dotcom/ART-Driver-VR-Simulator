@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.18
+# ART Driver Operational Simulator — Concept Prototype V2.19
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.18  
+**Current version:** Concept V2.19  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -337,3 +337,29 @@ Changes:
 - Retained the existing 3D pedal click handlers and pedal animation.
 
 Use the root GitHub Pages URL for testing; the earlier version-specific subfolder URL returned a 404 in the user's browser. The motion test is a diagnostic visual control, not a representation of actual ART propulsion or control behaviour.
+
+
+## V2.19 — Live HMI speed indication and radio voice controls
+
+V2.19 adds an integrated simulated speed indication and a controlled radio voice interface.
+
+### Speed indication
+- Enlarged the digital speed value on the central 3D driver HMI.
+- Added a speed progress bar scaled to the prototype display range of 0–35 km/h.
+- Changed the speed ring and bar colour to amber at the upper part of the illustrative range.
+- Added a live speed readout and matching progress bar to the 2D Vehicle HMI panel.
+- Both displays use the same simulator state value as the road-motion animation.
+
+### Radio communication controls
+- Added a push-to-talk button using browser speech recognition when available and permitted.
+- Added a text-entry fallback for browsers without speech recognition or when microphone permission is unavailable.
+- Added two editable training phrase shortcuts: radio check and movement-authority request.
+- Added a TRANSMIT TO OCC control; messages appear in the driver / OCC event log.
+- Added a SPEAK OCC REPLY control using browser speech synthesis to read the latest simulated OCC response aloud.
+- A spoken or typed request for movement authority submits a simulated request but does not grant authority. OCC grant and driver acknowledgement remain separate controls.
+- A spoken acknowledgement phrase is not treated as formal driver acknowledgement; the separate ACKNOWLEDGE INSTRUCTION control remains required.
+- Microphone and speech playback capability depend on browser support, HTTPS context and user permission.
+
+Voice recognition / synthesis is a browser capability and may not be available on every device or browser. Typed-message transmission remains available as a fallback.
+
+All radio phrases are generic training examples. They are not approved SMSB radio phraseology or an operational instruction.
