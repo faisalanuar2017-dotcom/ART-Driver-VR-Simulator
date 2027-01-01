@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.52</title>
+<title>ART Driver Operational Simulator — Concept V2.53</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -162,7 +162,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 @media(max-width:560px){#cockpitDashboardHud{grid-template-columns:1fr 1fr;overflow:auto}.door-cockpit-card{grid-column:1/-1}.door-hmi{grid-template-columns:1fr 1fr;height:auto}.door-controls{grid-column:1/-1}}
 
 /* Cockpit route overview strip */
-#cockpitRouteMap{display:none;position:fixed;z-index:24;left:3vw;right:3vw;bottom:12px;height:112px;padding:9px 14px;background:rgba(3,25,37,.94);border:2px solid #2586a4;border-radius:14px;box-shadow:0 8px 24px #00121c99;color:#f4f8fb;pointer-events:none}
+#cockpitRouteMap{display:none;position:fixed;z-index:24;left:3vw;right:3vw;bottom:10px;height:140px;padding:9px 14px;background:rgba(3,25,37,.94);border:2px solid #2586a4;border-radius:14px;box-shadow:0 8px 24px #00121c99;color:#f4f8fb;pointer-events:none}
 body.cockpit #cockpitRouteMap{display:block}
 .cockpit-map-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:900;letter-spacing:.45px;color:#dff7ff}
 .cockpit-map-meta{font-size:10px;color:#9ed8e9;font-weight:700;white-space:nowrap}
@@ -178,6 +178,19 @@ body.cockpit #cockpitRouteMap{display:block}
 #cockpitTrainMarker{position:absolute;z-index:4;top:5px;left:0;transform:translateX(-50%);font-size:18px;line-height:18px;filter:drop-shadow(0 0 4px #54dcff);transition:left .25s linear}
 @media(max-width:800px){#cockpitRouteMap{left:8px;right:8px;bottom:8px;height:105px;padding:7px 8px}.cockpit-map-track{margin-left:4px;margin-right:4px}.cockpit-map-stop-label{font-size:7px;width:48px}}
 @media(max-width:560px){#cockpitRouteMap{height:92px}.cockpit-map-track{height:55px}.cockpit-map-stop-label{top:34px;font-size:6px;width:38px}.cockpit-map-stop{width:13px;height:13px;top:17px}.cockpit-map-line,.cockpit-map-progress{top:21px}.cockpit-map-head{font-size:9px}.cockpit-map-meta{font-size:8px}}
+
+.cockpit-map-key{display:flex;align-items:center;gap:12px;font-size:8px;font-weight:800;color:#b7cbd6;white-space:nowrap}
+.cockpit-map-key span{display:inline-flex;align-items:center;gap:4px}
+.cockpit-map-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5a43a}
+.cockpit-map-dot.tsp{width:6px;height:6px;border-radius:1px;transform:rotate(45deg);background:#f29b38}
+.cockpit-map-band{position:absolute;top:61px;height:6px;border-radius:2px;background:#e6a33a;opacity:.85;z-index:1}
+.cockpit-map-band.station{background:#3da5dc}
+.cockpit-map-tsp{position:absolute;top:8px;width:5px;height:31px;background:#f39a36;opacity:.85;transform:translateX(-50%);z-index:1;border-radius:2px}
+.cockpit-map-tsp.next{width:8px;background:#ffdf70;box-shadow:0 0 8px #ffb33c;opacity:1}
+.cockpit-map-lower{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;font-size:8px;color:#c5d8e2;font-weight:800}
+.cockpit-map-active{color:#ffe0a0}
+@media(max-width:800px){#cockpitRouteMap{height:130px}.cockpit-map-key{gap:7px;font-size:7px}.cockpit-map-lower{font-size:7px}}
+@media(max-width:560px){#cockpitRouteMap{height:118px}.cockpit-map-band{top:57px}.cockpit-map-tsp{height:25px}.cockpit-map-lower{font-size:6px}.cockpit-map-key{gap:5px;font-size:6px}}
 </style>
 </head>
 <body>
@@ -223,7 +236,7 @@ body.cockpit #cockpitRouteMap{display:block}
 </section>
 
 <section id="cockpitRouteMap" aria-label="KUTS Blue Line journey map">
-  <div class="cockpit-map-head"><span>▰ KUTS BLUE LINE · ART JOURNEY</span><span class="cockpit-map-meta" id="cockpitMapPosition">REMBUS DEPOT · KM 0.0</span></div>
+  <div class="cockpit-map-head"><span>▰ KUTS BLUE LINE · ART JOURNEY</span><span class="cockpit-map-meta" id="cockpitMapPosition">REMBUS DEPOT · KM 0.0</span></div><div class="cockpit-map-key"><span><i class="cockpit-map-dot tsp"></i>TSP CROSSING</span><span><i class="cockpit-map-dot"></i>TSP APPROACH ZONE</span><span><i class="cockpit-map-dot" style="background:#3da5dc"></i>STATION APPROACH</span></div>
   <div class="cockpit-map-track" id="cockpitMapTrack">
     <div class="cockpit-map-line"></div><div class="cockpit-map-progress" id="cockpitMapProgress"></div>
     <div class="cockpit-map-stop depot" style="left:0%" title="Rembus Depot · KM 0.0"></div><div class="cockpit-map-stop-label" style="left:0%">DEPOT</div>
@@ -241,12 +254,12 @@ body.cockpit #cockpitRouteMap{display:block}
     <div class="cockpit-map-stop" data-map-km="23.9" style="left:88.52%" title="SM12 Batu Lintang · KM 23.9"></div><div class="cockpit-map-stop-label" style="left:88.52%">SM12<br>BATU LINTANG</div>
     <div class="cockpit-map-stop" data-map-km="25.2" style="left:93.33%" title="SM13 Sarawak General Hospital · KM 25.2"></div><div class="cockpit-map-stop-label" style="left:93.33%">SM13<br>SGH</div>
     <div class="cockpit-map-stop" data-map-km="27" style="left:100%" title="SM14 Hikmah Exchange · KM 27.0"></div><div class="cockpit-map-stop-label" style="left:100%">SM14<br>HIKMAH</div>
-    <div id="cockpitTrainMarker" aria-label="ART current position">◆</div>
+    <div id="cockpitTrainMarker" aria-label="ART current position">◆</div><div class="cockpit-map-lower"><span id="cockpitMapNextTsp">NEXT TSP: —</span><span class="cockpit-map-active" id="cockpitMapSpeedZone">ACTIVE LIMIT: —</span></div>
   </div>
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.52 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.53 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -1334,7 +1347,7 @@ function roadMotionFrame(now){
 function updateCockpitRouteMap(){
   const position=Math.max(0,Math.min(ROUTE_END_KM,S.tripKm||0));
   const pct=(position/ROUTE_END_KM)*100;
-  const marker=$("cockpitTrainMarker");const progress=$("cockpitMapProgress");const meta=$("cockpitMapPosition");
+  const marker=$("cockpitTrainMarker"),progress=$("cockpitMapProgress"),meta=$("cockpitMapPosition");
   if(marker)marker.style.left=pct+"%";
   if(progress)progress.style.width=pct+"%";
   if(meta){const station=S.stationArrived?S.currentStationName:(S.lastStationServed||"REMBUS DEPOT");meta.textContent=station+" · KM "+position.toFixed(1)+" / "+ROUTE_END_KM.toFixed(1);}
@@ -1343,6 +1356,25 @@ function updateCockpitRouteMap(){
     stop.classList.toggle("served",served&&!current);stop.classList.toggle("current",current);
     const label=stop.nextElementSibling;if(label){label.classList.toggle("served",served&&!current);label.classList.toggle("current",current);}
   });
+  const track=$("cockpitMapTrack");
+  if(track&&!track.dataset.overlaysBuilt){
+    SPEED_RESTRICTION_ZONES.forEach(zone=>{
+      const band=document.createElement("div");band.className="cockpit-map-band "+(zone.type==="STATION"?"station":"tsp");
+      band.style.left=(Math.max(0,zone.startKm)/ROUTE_END_KM*100)+"%";
+      band.style.width=(Math.max(.15,(zone.endKm-zone.startKm))/ROUTE_END_KM*100)+"%";
+      band.title=zone.label+" · "+zone.limit+" km/h";track.appendChild(band);
+    });
+    TSP_CROSSINGS_KM.forEach((km,index)=>{
+      const tick=document.createElement("div");tick.className="cockpit-map-tsp";tick.dataset.tspKm=String(km);
+      tick.style.left=(km/ROUTE_END_KM*100)+"%";tick.title="TSP crossing "+(index+1)+" · KM "+km.toFixed(1);track.appendChild(tick);
+    });
+    track.dataset.overlaysBuilt="true";
+  }
+  const nextTsp=TSP_CROSSINGS_KM.find(km=>km>=position-.001);
+  const tspLabel=$("cockpitMapNextTsp");if(tspLabel)tspLabel.textContent=nextTsp===undefined?"TSP CROSSINGS COMPLETE":"NEXT TSP: KM "+nextTsp.toFixed(1)+" · "+(nextTsp-position).toFixed(1)+" KM";
+  const zone=getSpeedZone(position);const speedLabel=$("cockpitMapSpeedZone");
+  if(speedLabel)speedLabel.textContent="ACTIVE LIMIT: "+zone.limit+" km/h · "+zone.label;
+  document.querySelectorAll(".cockpit-map-tsp").forEach(tick=>tick.classList.toggle("next",Math.abs(Number(tick.dataset.tspKm)-(nextTsp??-999))<.001));
 }
 function refresh(){
 updateCockpitRouteMap();
