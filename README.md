@@ -1,4 +1,4 @@
-# ART Driver Operational Simulator — Concept Prototype V2.1
+# ART Driver Operational Simulator — Concept Prototype V2.2
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
@@ -49,7 +49,7 @@ https://faisalanuar2017-dotcom.github.io/ART-Driver-VR-Simulator/
 
 The page loads A-Frame 1.7.0 from its CDN, so an internet connection is required. WebXR immersive mode requires a compatible browser and a secure context (HTTPS or localhost).
 
-### V2.1 additions
+### V2.2 additions
 - Extended forward road environment visible through the windscreen, with road edges, lane markings, a simulated junction, roadside trees/buildings and illustrative traffic signals.
 - Optional sound control. After the user taps SOUND ON, the browser can play a low synthetic cabin ambience and short interface/radio tones. Sound can be muted with SOUND OFF.
 
@@ -77,3 +77,11 @@ Any later use for formal training would require validation of the vehicle geomet
 
 - **V1.0–V1.2:** Initial browser-based driver-cabin and operations-panel prototypes.
 - **V2.0:** Redesigned conceptual structure with steering, accelerator/brake interaction, illustrative hydrogen HMI, OCC communication and generic movement-supervision workflow.
+
+
+### V2.2 additions
+- Increased forward road/guideway visibility by adjusting the driver eye position and lowering the dashboard body.
+- Reworked the conceptual road scene with stronger road-edge markings, centre markings, guidance-corridor markers, a junction, traffic-signal illustrations and roadside scenery.
+- Added live cockpit HMI text on the central, system and OCC displays. The display updates when simulated hydrogen/fuel-cell start-up, propulsion readiness, guidance review, OCC communication, movement request, authority grant and acknowledgement states change.
+
+The road scene remains illustrative scenery and does not represent a surveyed route or actual approved guideway layout. HMI values are illustrative simulator states only.
