@@ -705,3 +705,10 @@ The visual route scale increases from 120 to 900 virtual metres per route kilome
 Generated motor/rolling sound now follows a square-root speed response to improve low-speed audibility. The motor and rolling gain targets increase with speed; the fundamental motor pitch curve is 40 + displayed speed in Hz. Filter and gain transitions are shortened for a smoother, more responsive sound. Cabin ambience, radio and warning tones remain unchanged. The traction acceleration ramp is still 8 km/h per second; this release principally changes perceived scenery movement and sound feedback, not the simulated speed ramp.
 
 All motion and audio remain illustrative. The scene scale and generated sound are not calibrated to an actual ART vehicle.
+
+
+## V2.49 — Vehicle HMI forward-destination selection correction
+
+V2.49 fixes the route selector condition found during tablet testing. V2.48 compared the chosen option index for equality with the current station index. That meant every later destination was disabled, and a selected future station was cleared by the HMI refresh. The V2.49 logic is directional: options with an index **less than** the current station index (already served) are disabled; the current and all later stations are available. The route setter accepts any valid destination index at or ahead of the current station index.
+
+The selected journey can be set from Rembus Depot to Rembus, Universiti, Melaban or any later station. The vehicle still stops at each intervening passenger station, where the existing simulated docking, SATO auto-door opening, five-minute dwell and driver manual door closure are applied. If the selected destination is later than the next station, the selected route remains active through intermediate stops and ends at the chosen destination. The V2.48 900 visual-metres-per-route-kilometre scenery scale and speed-responsive audio are unchanged.
