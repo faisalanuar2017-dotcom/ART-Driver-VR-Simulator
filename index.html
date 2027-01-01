@@ -810,9 +810,9 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-box id="roadEdgeLeft" position="-4.12 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
 <a-box id="roadEdgeRight" position="4.12 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
 <!-- Narrow visual guidance corridor markings -->
-<!-- Two-way ART dedicated corridor: continuous double centre separator; one lane per direction. -->
-<a-box id="artLaneDividerLeft" position="-.10 .006 -12150" width=".055" height=".035" depth="24300" color="#e2bd54"></a-box>
-<a-box id="artLaneDividerRight" position=".10 .006 -12150" width=".055" height=".035" depth="24300" color="#e2bd54"></a-box>
+<!-- Trackless two-way ART corridor: one white virtual guidance line centred in each directional lane. These are visual guidance references, not rails. -->
+<a-box id="artGuideUp" position="-2.15 .006 -12150" width=".075" height=".035" depth="24300" color="#f5f5ef"></a-box>
+<a-box id="artGuideDown" position="2.15 .006 -12150" width=".075" height=".035" depth="24300" color="#f5f5ef"></a-box>
 <!-- Opposing ART-02 service in the adjacent dedicated lane, travelling towards Rembus Depot. -->
 <a-entity id="opposingArt02" position="2.05 0 -115" rotation="0 0 0">
   <a-box position="0 1.35 0" width="2.35" height="2.45" depth="8.4" color="#d9e5e8"></a-box>
@@ -828,8 +828,8 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-text value="ART-02" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".55 .55 .55"></a-text>
 </a-entity>
 
-<a-box id="guideLineLeft" position="-1.72 .003 -12150" width=".045" height=".025" depth="24300" color="#bba56c"></a-box>
-<a-box id="guideLineRight" position="1.72 .003 -12150" width=".045" height=".025" depth="24300" color="#bba56c"></a-box>
+<!-- Legacy single-lane guide marking removed; directional white ART guidance lines are defined above. -->
+
 <!-- Broken centre line, starting near the windscreen -->
 <a-box id="roadDash1" position="0 .004 -8" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
 <a-box id="roadDash2" position="0 .004 -14" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
