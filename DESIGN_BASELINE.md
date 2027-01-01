@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.20
+# ART Driver Operational Simulator — Design Baseline V2.21
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.20  
+**Simulator version:** Concept Prototype V2.21  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1030,3 +1030,31 @@ Source checks confirm JavaScript syntax, no duplicate HTML IDs, all JavaScript D
 
 ### 33.6 Version history update
 - **V2.20:** Enlarged and centred the central HMI speed number, enlarged the km/h label, recalibrated the progress bar and increased the 2D Vehicle HMI speed readout.
+
+
+## 34. V2.21 — Central HMI speed digits at scale 2.00
+
+### 34.1 Design request
+The user requested a further increase of the speed-number font, specifying an exact scale value of 2.00.
+
+### 34.2 3D central HMI adjustment
+- The central speed-number A-Frame text scale is set to `2.00 2.00 2.00`.
+- The circular speed ring is enlarged to inner radius 0.215 and outer radius 0.245.
+- The km/h label is enlarged and repositioned below the digits.
+- The horizontal speed bar is widened and moved lower to remain visually distinct from the unit label.
+- The dynamic speed-bar fill origin and travel range are recalibrated to the revised track geometry.
+- The adjacent system-status text is moved further right and reduced slightly to limit overlap with the enlarged number.
+
+### 34.3 2D Vehicle HMI adjustment
+The operations-panel speed value is enlarged from 23 px to 46 px, representing a 200% size increase. The same live `S.speed` value continues to drive this readout and its progress bar.
+
+### 34.4 Retained functionality
+V2.21 retains:
+- Dynamic speed update from the simulator state.
+- Speed-driven road scenery movement.
+- Accelerator / brake response and motion test.
+- Radio push-to-talk, typed message fallback and spoken OCC response.
+- Simulated OCC movement request, grant / withhold and acknowledgement separation.
+
+### 34.5 Verification boundary
+The source was checked for JavaScript syntax, duplicate IDs, unresolved DOM references, exact 2.00 speed text scale, increased speed ring and bar dimensions, retained radio functions and retained road-motion loop. The enlarged display must still be visually checked on the HONOR Pad 9 to confirm that the digits fit the actual tablet viewport and the central HMI screen.
