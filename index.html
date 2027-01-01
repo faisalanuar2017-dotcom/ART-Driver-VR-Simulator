@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.33</title>
+<title>ART Driver Operational Simulator — Concept V2.34</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -39,6 +39,56 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 #viewbar{position:fixed;z-index:30;top:10px;right:10px;display:flex;gap:6px}
 #showPanel{display:none;position:fixed;z-index:31;top:10px;left:10px}
 body.cockpit #hud{display:none}body.cockpit #showPanel{display:block}
+#cockpitDashboardHud{display:none;position:fixed;z-index:25;top:68px;left:3vw;right:3vw;height:min(28vh,270px);grid-template-columns:minmax(0,2.25fr) minmax(190px,.78fr);gap:10px;color:#f4f8fb;pointer-events:auto}
+body.cockpit #cockpitDashboardHud{display:grid}
+.cockpit-card{min-width:0;min-height:0;padding:10px 12px;background:rgba(3,25,37,.95);border:2px solid #2586a4;border-radius:17px;box-shadow:0 9px 26px #00121c99,inset 0 0 18px #0a5d7130}
+.cockpit-card-title{display:flex;align-items:center;gap:10px;margin:0 0 7px;color:#fff;font-size:clamp(11px,1.15vw,17px);font-weight:800;letter-spacing:.25px;line-height:1.15}
+.cockpit-card-title .title-icon{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border:2px solid #1aa4c7;border-radius:7px;color:#28d5f5;font-size:18px;flex:0 0 auto}
+.cockpit-flow-list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));height:calc(100% - 37px);gap:5px}
+.cockpit-flow-row{display:grid;grid-template-columns:25px minmax(125px,.85fr) minmax(0,1.15fr);align-items:center;gap:8px;min-height:0;padding:4px 9px;border:1.5px solid #31566b;border-radius:10px;background:linear-gradient(90deg,#061b28,#092a3a)}
+.cockpit-flow-row strong{font-size:clamp(10px,.95vw,14px);line-height:1.12;color:#f4f8fb}
+.cockpit-marker{display:flex;width:21px;height:21px;align-items:center;justify-content:center;border:2px solid #738b9b;border-radius:50%;color:#b7c8d3;font-size:12px;font-weight:900}
+.cockpit-marker.good{background:#12ad49;border-color:#28d85e;color:#fff}
+.cockpit-marker.pending{border-color:#d69a21;color:#f2bd45}
+.cockpit-marker.fault{background:#9e343b;border-color:#eb676e;color:#fff}
+.cockpit-value{display:block;min-width:0;padding:5px 8px;border:1px solid #48697b;border-radius:8px;text-align:center;font-size:clamp(9px,.85vw,12px);font-weight:800;line-height:1.1;color:#e8f1f6;background:#19394a;overflow-wrap:anywhere}
+.cockpit-value.good{color:#fff;background:#075b2b;border-color:#10b94d}
+.cockpit-value.pending{color:#fff0bf;background:#5b4215;border-color:#c78d24}
+.cockpit-value.fault{color:#fff;background:#792b34;border-color:#df5965}
+.cockpit-flow-row.good{border-color:#16b34e}
+.cockpit-flow-row.pending{border-color:#b27d1c}
+.cockpit-flow-row.fault{border-color:#c64a55}
+.cockpit-occ-list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));height:calc(100% - 37px);gap:5px}
+.cockpit-occ-row{display:grid;grid-template-columns:22px minmax(72px,.8fr) minmax(0,1fr);align-items:center;gap:6px;padding:4px 7px;background:#071e2c;border:1.5px solid #17677d;border-radius:9px;min-height:0}
+.cockpit-occ-row strong{font-size:clamp(9px,.83vw,12px);line-height:1.1}
+.cockpit-occ-row span:last-child{font-size:clamp(8px,.72vw,11px);font-weight:800;text-align:right;line-height:1.1;color:#d5e8f0;overflow-wrap:anywhere}
+.cockpit-occ-row .cockpit-marker{width:19px;height:19px;font-size:10px}
+#cockpitOpsButton{position:absolute;right:10px;top:7px;padding:5px 8px;font-size:9px;border-color:#2689a5;background:#12384a}
+.cockpit-flow-head{position:relative;padding-right:118px}
+@media(max-width:800px){
+ #cockpitDashboardHud{left:8px;right:8px;top:62px;height:min(32vh,245px);grid-template-columns:minmax(0,1.9fr) minmax(155px,.9fr);gap:6px}
+ .cockpit-card{padding:7px;border-radius:11px}
+ .cockpit-card-title{font-size:10px;margin-bottom:5px;gap:5px}
+ .cockpit-card-title .title-icon{width:22px;height:22px;font-size:13px}
+ .cockpit-flow-list,.cockpit-occ-list{height:calc(100% - 27px);gap:3px}
+ .cockpit-flow-row{grid-template-columns:18px minmax(85px,.82fr) minmax(0,1fr);gap:4px;padding:3px 5px}
+ .cockpit-flow-row strong{font-size:9px}
+ .cockpit-marker{width:17px;height:17px;font-size:9px}
+ .cockpit-value{font-size:8px;padding:4px 3px}
+ .cockpit-occ-row{grid-template-columns:17px minmax(48px,.75fr) minmax(0,1fr);gap:3px;padding:3px}
+ .cockpit-occ-row strong,.cockpit-occ-row span:last-child{font-size:8px}
+ .cockpit-occ-row .cockpit-marker{width:16px;height:16px}
+ #cockpitOpsButton{font-size:8px;right:4px;top:4px}
+}
+@media(max-width:560px){
+ #cockpitDashboardHud{height:min(37vh,230px);grid-template-columns:1fr 0.78fr}
+ .cockpit-flow-row{grid-template-columns:16px minmax(70px,.8fr) minmax(0,1fr)}
+ .cockpit-flow-row strong{font-size:8px}
+ .cockpit-value{font-size:7px}
+ .cockpit-occ-row{grid-template-columns:15px minmax(42px,.7fr) minmax(0,1fr)}
+ .cockpit-occ-row strong,.cockpit-occ-row span:last-child{font-size:7px}
+}
+
 #disclaimer{font-size:9px;color:#a9bac6;line-height:1.35;margin-top:8px;border-top:1px solid #263e50;padding-top:7px}
 a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 .speedReadout{display:block;font-size:46px;font-weight:800;letter-spacing:.2px;line-height:1.05;margin:3px 0 7px;color:#7de0a8}
@@ -59,10 +109,31 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </head>
 <body>
 <div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="fullBtn">FULL SCREEN</button></div>
+
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
+<section id="cockpitDashboardHud" aria-label="OCC authorisation workflow dashboard">
+  <div class="cockpit-card">
+    <div class="cockpit-card-title cockpit-flow-head"><span class="title-icon">☷</span>OVERVIEW — OPERATIONAL WORKFLOW (OCC AUTHORISATION)<button id="cockpitOpsButton" type="button">OPEN OPERATIONS</button></div>
+    <div class="cockpit-flow-list">
+      <div class="cockpit-flow-row pending" id="cockpitCallRow"><span class="cockpit-marker pending" id="cockpitCallMarker">○</span><strong>5 · CALL OCC</strong><span class="cockpit-value pending" id="cockpitCallValue">WAITING FOR SYSTEM CHECK</span></div>
+      <div class="cockpit-flow-row pending" id="cockpitRequestRow"><span class="cockpit-marker pending" id="cockpitRequestMarker">○</span><strong>6 · REQUEST AUTHORITY</strong><span class="cockpit-value pending" id="cockpitRequestValue">LOCKED — CALL OCC FIRST</span></div>
+      <div class="cockpit-flow-row pending" id="cockpitDecisionRow"><span class="cockpit-marker pending" id="cockpitDecisionMarker">○</span><strong>OCC DECISION</strong><span class="cockpit-value pending" id="cockpitDecisionValue">NO REQUEST RECEIVED</span></div>
+      <div class="cockpit-flow-row pending" id="cockpitAckRow"><span class="cockpit-marker pending" id="cockpitAckMarker">○</span><strong>7 · DRIVER ACKNOWLEDGEMENT</strong><span class="cockpit-value pending" id="cockpitAckValue">WAITING FOR OCC GRANT</span></div>
+    </div>
+  </div>
+  <div class="cockpit-card">
+    <div class="cockpit-card-title"><span class="title-icon">◉</span>OCC RADIO</div>
+    <div class="cockpit-occ-list">
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitRadioMarker">○</span><strong>RADIO LINK</strong><span id="cockpitRadioValue">DISCONNECTED</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitMovementMarker">○</span><strong>REQUEST</strong><span id="cockpitMovementValue">NOT SENT</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitOccMarker">○</span><strong>OCC RESPONSE</strong><span id="cockpitOccValue">STANDING BY</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitDriverAckMarker">○</span><strong>DRIVER ACK</strong><span id="cockpitDriverAckValue">PENDING</span></div>
+    </div>
+  </div>
+</section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.33 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.34 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -457,6 +528,25 @@ set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):S.withheld?"WITHHEL
   workflowStatus("overviewRequestState",S.acked?"REQUEST COMPLETED — ACKNOWLEDGED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REVIEW":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?"READY — REQUEST VIA OCC RADIO":"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending");
   workflowStatus("overviewOccDecisionState",S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO RADIO LINK",S.granted||S.acked?"good":S.withheld?"fault":"pending");
   workflowStatus("overviewAckState",S.acked?"DRIVER ACKNOWLEDGED":S.granted?"GRANTED — ACKNOWLEDGEMENT REQUIRED":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.acked?"good":S.granted?"pending":S.withheld?"fault":"pending");
+  const cockpitStatus=(key,message,state,mark)=>{
+    const value=$(key+"Value"),marker=$(key+"Marker"),row=$(key+"Row");
+    if(value){value.textContent=message;value.className="cockpit-value "+state;}
+    if(marker){marker.textContent=mark;marker.className="cockpit-marker "+state;}
+    if(row)row.className="cockpit-flow-row "+state;
+  };
+  cockpitStatus("cockpitCall",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING FOR SYSTEM CHECK",S.radio?"good":"pending",S.radio?"✓":"○");
+  cockpitStatus("cockpitRequest",S.acked?"REQUEST COMPLETED":S.granted?"REQUEST SENT — GRANTED":S.withheld?"REQUEST WITHHELD":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?"READY TO REQUEST":"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending",S.acked||S.granted?"✓":S.withheld?"!":"○");
+  cockpitStatus("cockpitDecision",S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO REQUEST RECEIVED",S.granted||S.acked?"good":S.withheld?"fault":"pending",S.granted||S.acked?"✓":S.withheld?"!":"○");
+  cockpitStatus("cockpitAck",S.acked?"DRIVER ACKNOWLEDGED":S.granted?"WAITING FOR ACKNOWLEDGEMENT":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.acked?"good":S.withheld?"fault":"pending",S.acked?"✓":S.withheld?"!":"○");
+  const cockpitMini=(valueId,markerId,message,state,mark)=>{
+    const value=$(valueId),marker=$(markerId);
+    if(value){value.textContent=message;value.className=state;}
+    if(marker){marker.textContent=mark;marker.className="cockpit-marker "+state;}
+  };
+  cockpitMini("cockpitRadioValue","cockpitRadioMarker",S.radio?"LINK ESTABLISHED":"DISCONNECTED",S.radio?"good":"pending",S.radio?"✓":"○");
+  cockpitMini("cockpitMovementValue","cockpitMovementMarker",S.acked?"ACKNOWLEDGED":S.requested?"SENT":"NOT SENT",S.acked||S.requested?"good":"pending",S.acked||S.requested?"✓":"○");
+  cockpitMini("cockpitOccValue","cockpitOccMarker",S.acked?"GRANTED":S.granted?"GRANT — ACK REQUIRED":S.withheld?"WITHHELD":S.requested?"STAND BY":"STANDING BY",S.granted||S.acked?"good":S.withheld?"fault":"pending",S.granted||S.acked?"✓":S.withheld?"!":"○");
+  cockpitMini("cockpitDriverAckValue","cockpitDriverAckMarker",S.acked?"COMPLETE":S.granted?"REQUIRED":"PENDING",S.acked?"good":"pending",S.acked?"✓":"○");
   $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
 $("call").disabled=!S.checked||S.radio;$("request").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=!S.granted||S.acked;
 $("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;
@@ -640,6 +730,12 @@ $("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("acc
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
 $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
+$("cockpitOpsButton").onclick=()=>{
+  document.body.classList.remove("cockpit");
+  $("cockpitBtn").textContent="COCKPIT VIEW";
+  const overviewTab=document.querySelector('[data-page="overview"]');
+  if(overviewTab)overviewTab.click();
+};
 $("fullBtn").onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert("Use the browser menu to enter full screen if needed.")}};
 document.addEventListener("fullscreenchange",()=>{$("fullBtn").textContent=document.fullscreenElement?"EXIT FULL SCREEN":"FULL SCREEN"});
 stage(0);refresh();requestAnimationFrame(roadMotionFrame);
