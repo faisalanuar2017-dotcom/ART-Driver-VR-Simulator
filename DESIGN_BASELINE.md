@@ -1852,3 +1852,19 @@ This remains a conceptual research and learning prototype. The NJB geometry, roa
 Review the driver-eye perspective with the HMI, cockpit controls, dashboard, forward road and both side views visible in the same seated context. Confirm that the dashboard does not unnecessarily obscure the forward corridor, that HMI text remains readable, and that side pillars do not create excessive blind areas. Check the left / front / right camera controls, driving interaction, road-motion scenery and HUD behaviour after the change.
 
 The 1.72 m camera height and 78-degree field of view are provisional visual settings only. They are not measured ART cab dimensions or validated ergonomic / human-factors values. This update does not establish photorealism or actual vehicle fidelity.
+
+
+## 66. V3.00 — ART-01 cockpit envelope and opposing ART clearance
+
+### 66.1 Geometry correction
+The screenshot review showed the conceptual ART-01 dashboard / side-cab footprint extending too far laterally into the adjacent DOWN ART lane. ART-02 was already positioned on the DOWN virtual guidance line at x=2.15. The visual overlap was therefore addressed by constraining the ART-01 cockpit interior geometry as a group, rather than moving ART-02 off its guidance line. The driver camera remains outside the scaled cockpit group to preserve camera height, field of view and view controls.
+
+### 66.2 Verification requirements
+- Confirm ART-02 remains centred on the DOWN guidance line.
+- Confirm ART-02 passes outside the ART-01 cockpit envelope and is visible through the appropriate side glazing.
+- Confirm dashboard / HMI remain within the ART-01 cab and do not intrude into the adjacent lane.
+- Check steering wheel, pedal and HMI proportions / interaction alignment.
+- Check side glazing and camera view controls.
+- Check the deployed browser at normal and full-screen sizes.
+
+The horizontal scale is a provisional visual correction, not a measured vehicle dimension. No actual vehicle clearance, collision envelope or safety separation is established by this conceptual scene.
