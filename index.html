@@ -247,9 +247,9 @@ function updateCockpitHmi(){
   const guide=S.checked?"AVAILABLE*":"NOT CHECKED";
   const radio=S.radio?"CONNECTED":"DISCONNECTED";
   const auth=S.acked?"ACKNOWLEDGED":S.granted?"GRANTED":S.withheld?"WITHHELD":S.requested?"PENDING":"NONE";
-  const main="ART-01 / DRIVER\\n"+S.speed.toFixed(1)+" km/h\\nH2 "+h2+" | FC "+fuel+"\\nPROP "+prop+"\\nGUIDE "+guide+"\\nOCC "+radio+"\\nAUTH "+auth;
-  const systems="SYSTEMS\\nH2 "+h2+"\\nFC "+fuel+"\\nPROP "+prop+"\\nGUIDE "+guide;
-  const occ="OCC LINK\\n"+radio+"\\nREQ "+(S.requested?"SENT":"NONE")+"\\nRESP "+(S.granted?"GRANT":S.withheld?"HOLD":S.requested?"STAND BY":"--")+"\\nAUTH "+auth;
+  const main="ART-01 / DRIVER\n"+S.speed.toFixed(1)+" km/h\nH2 "+h2+" | FC "+fuel+"\nPROP "+prop+"\nGUIDE "+guide+"\nOCC "+radio+"\nAUTH "+auth;
+  const systems="SYSTEMS\nH2 "+h2+"\nFC "+fuel+"\nPROP "+prop+"\nGUIDE "+guide;
+  const occ="OCC LINK\n"+radio+"\nREQ "+(S.requested?"SENT":"NONE")+"\nRESP "+(S.granted?"GRANT":S.withheld?"HOLD":S.requested?"STAND BY":"--")+"\nAUTH "+auth;
   if($("mainHmiText"))$("mainHmiText").setAttribute("value",main);
   if($("systemHmiText"))$("systemHmiText").setAttribute("value",systems);
   if($("occHmiText"))$("occHmiText").setAttribute("value",occ);
