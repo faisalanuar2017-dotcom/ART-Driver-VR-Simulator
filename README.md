@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.4
+# ART Driver Operational Simulator — Concept Prototype V2.5
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.4  
+**Current version:** Concept V2.5  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -113,3 +113,18 @@ Changes:
 - Changed the cockpit HMI wording to shorter labels intended to fit the compact screens.
 
 These are visual-design refinements to a conceptual model. They do not establish real vehicle dimensions, ergonomics or actual ART equipment layouts.
+
+
+## V2.5 — Windscreen sightline and integrated HMI refinement
+
+This revision responds to a tablet review showing that the road was not clearly visible and the dashboard HMI appeared as three blank, oversized monitor panels.
+
+Changes:
+- Lowered and reduced the three HMI display modules so they sit closer to the dashboard and leave more of the forward windscreen sightline open.
+- Changed the HMI text to use A-Frame's default text font instead of an unsupported generic "monospace" font alias. This is intended to resolve the blank display appearance.
+- Simplified HMI text sizing and positioning for the compact screen areas.
+- Strengthened road-surface contrast, edge lines and centre markings, and extended the visible road environment.
+- Adjusted camera pitch slightly downwards to improve the view of the road ahead.
+- Retained driver controls, live internal HMI state updates, radio/OCC workflow and optional synthetic audio.
+
+The revised rendering must still be checked on the target tablet. The road, markings, signals and buildings remain illustrative scenery rather than an actual route or approved guideway model.
