@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.73</title>
+<title>ART Driver Operational Simulator — Concept V2.74</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -238,6 +238,9 @@ body.cockpit #cockpitRouteMap{display:block}
 .cockpit-map-active{color:#ffe0a0}
 @media(max-width:800px){#cockpitRouteMap{height:130px}.cockpit-map-key{gap:7px;font-size:7px}.cockpit-map-lower{font-size:7px}}
 @media(max-width:560px){#cockpitRouteMap{height:118px}.cockpit-map-band{top:57px}.cockpit-map-tsp{height:25px}.cockpit-map-lower{font-size:6px}.cockpit-map-key{gap:5px;font-size:6px}}
+button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{user-select:none;-webkit-user-select:none}
+#runtimeDiagnostics{display:none;position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;max-height:34vh;overflow:auto;padding:12px;border:2px solid #ef6b73;border-radius:10px;background:#260f14;color:#fff;font:12px/1.45 Arial,sans-serif;white-space:pre-wrap;box-shadow:0 4px 24px #000b}
+#runtimeDiagnostics.visible{display:block}#runtimeDiagnostics strong{display:block;margin-bottom:5px;color:#ffb4b8}
 </style>
 </head>
 <body>
@@ -1055,6 +1058,20 @@ body.cockpit #cockpitRouteMap{display:block}
 <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
 <script>
+// Mobile-friendly runtime diagnostics: expose the first browser exception on-screen.
+(function installRuntimeDiagnostics(){
+  let panel=null,reported=false;
+  function reportRuntimeError(message,source,line,column){
+    if(reported)return;reported=true;
+    if(!panel){panel=document.createElement('div');panel.id='runtimeDiagnostics';panel.setAttribute('role','alert');document.body.appendChild(panel);}
+    panel.innerHTML='';
+    const heading=document.createElement('strong');heading.textContent='SIMULATOR RUNTIME ERROR — PLEASE SEND THIS MESSAGE';panel.appendChild(heading);
+    const detail=document.createElement('div');detail.textContent=String(message||'Unknown error')+'\\n'+String(source||'')+':'+String(line||0)+':'+String(column||0);panel.appendChild(detail);
+    panel.classList.add('visible');
+  }
+  window.addEventListener('error',event=>reportRuntimeError(event.message,event.filename,event.lineno,event.colno));
+  window.addEventListener('unhandledrejection',event=>reportRuntimeError(event.reason&&event.reason.message?event.reason.message:String(event.reason),'Promise rejection',0,0));
+})();
 const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
