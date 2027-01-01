@@ -609,3 +609,18 @@ V2.42 revises the two location-based training speed zones while retaining the 80
 The generic ATP intervention for SATO / RM now monitors the 45 km/h Building Area limit and the 75 km/h Tangen Area limit. Exceeding the active limit triggers the simulated automatic stop, cancels the previous authority state, and requires CBTC mode reset, mode re-selection / registration, a fresh OCC movement-authority request, an explicit OCC grant and separate driver acknowledgement. The ATP-CutOut selection continues to display ATP as not active and disables this prototype intervention.
 
 These route distances and limits are illustrative simulator settings, not approved ART route restrictions or operating limits. The name “Tangen Area” is used as the location label supplied for this iteration; confirm spelling / route reference before formal training use.
+
+
+## V2.43 — 75 km/h open-area ATP limit and two passenger stations
+
+V2.43 revises the route model around the existing straight ART road scene:
+
+- **Open areas:** simulated ATP limit 75 km/h.
+- **Station approaches:** 45 km/h on the approach / inter-station section.
+- **ART Station 01:** station point at 150 m (0.150 km).
+- **ART Station 02:** station point at 200 m (0.200 km).
+- **Vehicle model ceiling:** 80 km/h. This is the simulator's capability ceiling; with SATO / RM selected, ATP supervises the lower 75 km/h open-area limit and 45 km/h station approach limits.
+
+The route view is extended to show the existing straight road, roadside buildings, and two new station platforms / signs. The route-distance model now stops the simulated vehicle at each station point. The driver then opens the doors, completes the passenger-disembarkation step, and closes the doors before departure. Normal station departure retains the existing acknowledged movement authority; it does not create an artificial ATP trip or automatically demand another OCC grant. ATP overspeed intervention still causes an automatic stop, cancels the previous authority and requires CBTC reset, mode re-selection, a fresh movement request, OCC grant and driver acknowledgement.
+
+The 150 m and 200 m values are interpreted as metres (0.150 km and 0.200 km) to fit the existing short demonstrator route. The route, platforms, 75 / 45 km/h limits, 80 km/h model ceiling and passenger exchange are illustrative training features, not surveyed ART infrastructure, approved speed restrictions, actual station names or validated operational procedures.
