@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.69</title>
+<title>ART Driver Operational Simulator — Concept V2.70</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -376,7 +376,7 @@ body.cockpit #cockpitRouteMap{display:block}
   <div class="workflow-row"><strong>OCC DECISION</strong><span id="overviewOccDecisionState" class="workflow-state pending">NO REQUEST RECEIVED</span></div>
   <div class="workflow-row"><strong>7 · DRIVER ACKNOWLEDGEMENT</strong><span id="overviewAckState" class="workflow-state pending">WAITING FOR OCC GRANT</span></div>
   <div class="workflow-actions"><button id="openOccTab" type="button">OPEN OCC RADIO PANEL</button>
-<button id="resetCbtcMode" class="warn" type="button" disabled>RESET CBTC MODE — AFTER ATP INTERVENTION</button></div>
+<button id="acknowledgeEbFault" type="button" disabled>1 · ACKNOWLEDGE EB / FAULT</button><button id="requestCbtcReset" class="warn" type="button" disabled>2 · REQUEST CBTC RESET</button><button id="resetCbtcMode" class="warn" type="button" disabled>3 · EXECUTE CBTC RESET</button></div>
 </div>
 <div class="actions">
 <button id="report">1 · REPORT FOR DUTY</button><button id="inspect" disabled>2 · CABIN INSPECTION</button>
@@ -1159,7 +1159,7 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
+const S={commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
 const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
@@ -1256,13 +1256,27 @@ function triggerSatoReleaseEmergencyBrake(){
  log("ART-01, OCC: SATO traction release timeout and EB application reported. Vehicle stopped at KM "+S.tripKm.toFixed(3)+". OCC traffic supervision: hold ART-02 and ART-03, monitor bunching and assess a controlled recovery sequence. No following movement authority is issued automatically.","OCC");
  refresh();
 }
+function acknowledgeEbFault(){
+  if(!S.atpTripLatched||S.speed>0||S.moving){log("EB fault acknowledgement is available only after the vehicle has stopped following an EB/ATP intervention.","SYSTEM");refresh();return;}
+  S.ebFaultAcknowledged=true;
+  log("Driver acknowledges the EB intervention and confirms the vehicle is stationary. Fault cause and vehicle condition must be assessed before requesting reset.","DRIVER");
+  log("OCC: Driver EB/fault acknowledgement received. Maintain the vehicle stopped pending the CBTC reset request and eligibility checks.","OCC");
+  refresh();
+}
+function requestCbtcReset(){
+  if(!S.atpTripLatched||!S.ebFaultAcknowledged||S.speed>0||S.moving){log("CBTC reset request unavailable. First acknowledge the EB/fault and confirm the vehicle is stationary.","SYSTEM");refresh();return;}
+  S.cbtcResetRequested=true;
+  log("Driver requests CBTC mode reset. Reset eligibility check: EB/ATP intervention latched, driver fault acknowledgement received, vehicle speed zero and vehicle stationary.","DRIVER");
+  log("OCC: CBTC reset request received in the training scenario. Confirm the fault has been assessed and reset conditions are satisfied before execution.","OCC");
+  refresh();
+}
 function resetCbtcMode(){
-  if(!S.atpTripLatched||S.speed>0||S.moving){log("CBTC mode reset is only available after an ATP intervention and a complete stop.","SYSTEM");refresh();return;}
+  if(!S.atpTripLatched||!S.ebFaultAcknowledged||!S.cbtcResetRequested||S.speed>0||S.moving){log("CBTC reset inhibited. Required sequence: EB/fault acknowledgement, reset request and confirmed complete stop.","SYSTEM");refresh();return;}
   S.cbtcMode="";S.cbtcModeRegistered=false;S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
-  S.atpTripLatched=false;S.atpResetDone=true;
+  S.atpTripLatched=false;S.atpResetDone=true;S.ebFaultAcknowledged=false;S.cbtcResetRequested=false;
   stage(S.radio?5:4);
-  log("CBTC mode reset completed in the training simulator after ATP intervention. Select and register a CBTC mode, then submit a new movement-authority request.","DRIVER");
-  log("OCC: CBTC mode reset received. Select/register the required mode and transmit a fresh movement request. OCC approval and a separate driver acknowledgement are required before movement.","OCC");
+  log("CBTC mode reset completed in the training simulator. EB intervention record is retained in the event log; reset does not issue movement authority or permit traction.","DRIVER");
+  log("OCC: CBTC reset completed. Driver must select/register a CBTC mode and submit a fresh movement-authority request. OCC grant and separate driver acknowledgement are required before movement.","OCC");
   refresh();
 }
 function getStationDwellRemainingSeconds(now=Date.now()){const target=S.stationDwellSettingSec||STATION_DWELL_DEFAULT_SEC;if(!S.stationDocked||!S.stationDoorsOpen||!S.stationDwellStartMs)return target;const elapsed=Math.floor((now-S.stationDwellStartMs)/1000);return Math.max(0,target-elapsed);}
@@ -1542,7 +1556,7 @@ function updateFaultMonitor(){
  setFault("faultComm",S.commLost?"LOST — RESTORE LINK":S.radio?"CONNECTED":"NOT ESTABLISHED",S.commLost?"fault":S.radio?"good":"pending");
  setFault("faultIntrusion",S.publicVehicleIntrusion?"PUBLIC VEHICLE IN ART LANE":"CLEAR",S.publicVehicleIntrusion?"fault":"good");
  const note=$("faultMonitorNote");
- if(note)note.textContent=S.atpTripLatched?"FAULT LATCHED · STOPPED · FOLLOW RESET / RECOVERY PROCEDURE":S.commLost?"COMMUNICATION FAILURE · STOP / FOLLOW APPROVED DEGRADED-MODE PROCEDURE":S.publicVehicleIntrusion?"ROAD OBSTRUCTION · DRIVER TO ASSESS AND BRAKE AS REQUIRED":"MONITOR ACTIVE · NO LATCHED FAULT";
+ if(note)note.textContent=S.atpTripLatched?"EB LATCHED · "+(S.ebFaultAcknowledged?(S.cbtcResetRequested?"RESET REQUESTED · EXECUTE RESET WHEN ELIGIBLE":"FAULT ACKNOWLEDGED · REQUEST RESET"):"DRIVER FAULT ACKNOWLEDGEMENT REQUIRED") :S.commLost?"COMMUNICATION FAILURE · STOP / FOLLOW APPROVED DEGRADED-MODE PROCEDURE":S.publicVehicleIntrusion?"ROAD OBSTRUCTION · DRIVER TO ASSESS AND BRAKE AS REQUIRED":"MONITOR ACTIVE · NO LATCHED FAULT";
  const commBtn=$("simulateCommLoss"),vehicleBtn=$("simulatePublicVehicle");
  if(commBtn)commBtn.textContent=S.commLost?"RESTORE LINK":"SIMULATE LINK LOSS";
  if(vehicleBtn)vehicleBtn.textContent=S.publicVehicleIntrusion?"CLEAR VEHICLE INTRUSION":"SIMULATE VEHICLE INTRUSION";
@@ -1672,7 +1686,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   };
 
   $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
-$("resetCbtcMode").disabled=!S.atpTripLatched||S.speed>0||S.moving;
+$("acknowledgeEbFault").disabled=!S.atpTripLatched||S.ebFaultAcknowledged||S.speed>0||S.moving;\n$("requestCbtcReset").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||S.cbtcResetRequested||S.speed>0||S.moving;\n$("resetCbtcMode").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||!S.cbtcResetRequested||S.speed>0||S.moving;
 $("openStationDoors").disabled=S.cbtcMode==="SATO"||!S.stationDocked||S.speed>0||S.stationDoorsOpen;
 $("openStationDoors").style.display=S.cbtcMode==="SATO"?"none":"";
 $("completePassengerExchange").disabled=S.cbtcMode==="SATO"||!S.stationDocked||!S.stationDoorsOpen||S.passengersDisembarked;
@@ -1885,7 +1899,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{commLost:false,publicVehicleIntrusion:false,step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,satoReleaseElapsedSec:0,satoReleaseLastAnnouncedSec:15,trafficIncidentAcknowledged:false,trafficFollowingHeld:true,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,ebFaultAcknowledged:false,cbtcResetRequested:false,stationIndex:0,stationArrived:false,stationDocked:false,stationDoorsOpen:false,doorMotion:"CLOSED",passengersDisembarked:false,stationDwellStartMs:0,stationDwellSettingSec:60,stationDwellCompletionAnnounced:false,currentStationName:"",lastStationServed:"Rembus Depot",routeCompleted:false,routeSet:false,routeOriginIndex:-1,routeDestinationIndex:-1,routeLegComplete:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("occAcknowledgeEb").onclick=()=>{if(!(S.atpTripLatched&&S.atpTripZone==="SATO TRACTION RELEASE TIMEOUT"))return;S.trafficIncidentAcknowledged=true;log("OCC: SATO EB incident acknowledged. ART-02 and ART-03 remain held while OCC assesses the stopped ART-01 and plans a controlled, authorised recovery sequence.","OCC");refresh();};
@@ -1896,7 +1910,7 @@ $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclic
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
 $("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
 document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=()=>{$("radioDraft").value=button.dataset.radioPhrase;setVoiceStatus("PHRASE READY — SELECT TRANSMIT","good")});
-$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("resetCbtcMode").onclick=resetCbtcMode;
+$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
 const acceleratorButton=$("accelerate"),brakeButton=$("brake");
 acceleratorButton.addEventListener("pointerdown",event=>{event.preventDefault();acceleratorButton.setPointerCapture?.(event.pointerId);setAcceleratorHeld(true)});
 ["pointerup","pointercancel","lostpointercapture"].forEach(type=>acceleratorButton.addEventListener(type,()=>setAcceleratorHeld(false)));
