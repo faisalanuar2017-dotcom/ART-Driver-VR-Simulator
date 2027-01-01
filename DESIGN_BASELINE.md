@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.2
+# ART Driver Operational Simulator — Design Baseline V2.3
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.2  
+**Simulator version:** Concept Prototype V2.3  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -274,3 +274,50 @@ This is a visual linkage to the demonstrator's internal state, not live vehicle 
 
 ### 15.4 Version history update
 - **V2.2:** Improved the windscreen road view by changing the camera and dashboard geometry, replaced the road scenery with a more visible conceptual guideway environment, and added state-linked text on the cockpit HMI displays.
+
+
+## 16. V2.3 — Console arrangement, steering interaction and OCC feedback
+
+### 16.1 Conceptual console arrangement
+V2.3 takes visual direction from a modern transit driver's console and introduces:
+- A broad forward windscreen.
+- A wraparound instrument desk with a lighter lower fascia and dark instrument surface.
+- A central driver HMI.
+- A left system-status display.
+- A right OCC / movement-authority display.
+- A steering wheel aligned to the seated driver position.
+- Separate foot-operated accelerator and brake controls.
+- Dashboard touch controls for simulated start-up, system check and OCC call.
+
+The layout is conceptual. Dimensions, reach envelopes, ergonomics, field of view and actual device positions have not been validated against a vehicle cab.
+
+### 16.2 Steering-wheel interaction
+The steering wheel is represented as a 3D ring with hub, spokes and left/right grip touch areas. Selecting a grip changes the wheel assembly angle by a small fixed training increment. The Driving tab also retains steering-left and steering-right controls.
+
+This is interaction scaffolding only. It does not model steering ratio, road-wheel angle, tyre dynamics, lateral acceleration, LiDAR path-following or actual ART steering characteristics.
+
+### 16.3 Cockpit HMI status
+The central, left and right HMI displays are linked to the simulator's internal state and show illustrative values for:
+- Hydrogen / fuel-cell state.
+- Propulsion readiness.
+- Guidance status.
+- OCC communication link.
+- Movement request.
+- OCC response.
+- Movement authority and acknowledgement.
+- Simulated vehicle speed.
+
+The displays are state-linked within the software only. They do not show actual vehicle instrumentation or live diagnostic information.
+
+### 16.4 OCC request and response workflow
+When the driver submits a simulated movement-authority request:
+1. The driver request is added to the event log.
+2. The OCC role immediately responds with a simulated receipt message: "Request received. Stand by while the simulated OCC controller reviews the request."
+3. The OCC role then makes a separate decision using either the **Grant** or **Withhold** action.
+4. If granted, the driver must acknowledge the simulated instruction before simplified driving interactions become available.
+5. If withheld, the status shows that the request is withheld and the driver remains stopped within the scenario. The user may submit a new request after review.
+
+This workflow demonstrates a request, receipt, decision and acknowledgement pattern. Its messages, decision criteria, timing and authority model are illustrative, not approved SMSB procedures or a real movement-authority system.
+
+### 16.5 Version history update
+- **V2.3:** Reworked the conceptual console layout, added clickable steering-wheel grips and dashboard touch controls, linked cockpit HMI displays to simulator state, and added OCC receipt / grant / withhold / acknowledgement feedback.
