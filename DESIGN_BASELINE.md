@@ -1,7 +1,7 @@
 # ART Driver Operational Simulator — Design Baseline V2.39
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.39  
+**Simulator version:** Concept Prototype V2.72  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1643,3 +1643,26 @@ In SATO mode, passenger doors automatically transition to OPEN when station dock
 
 ### 59.3 Verification boundary
 Source tests cover variable dwell countdown at every preset, timer expiry, early-close blocking, HMI and Driving door-close action binding, selector lock during docking/door-open and movement, and default reset. Dwell presets and door logic remain training-only; validate actual dwell plans, passenger-flow requirements, door interlocks and dispatch rules against approved project operating documentation before formal use.
+
+
+## 60. V2.72 source correction and control verification boundary
+
+### 60.1 Source correction
+V2.72 corrects the malformed JavaScript expression in the driver station-side readout. The readout now uses `textContent` for station code, station name, platform side and provisional/confirmed status. This avoids embedding unescaped HTML quotation marks in a JavaScript string. The V2.71 correction to malformed escaped line breaks in the EB recovery-state update is retained.
+
+### 60.2 Controls retained
+The source includes controls for:
+- Operations page navigation and workflow actions.
+- CBTC mode selection in the Overview and cockpit interfaces.
+- Vehicle HMI route destination selection and route setting.
+- OCC radio connection, movement request, simulated grant/withhold and driver acknowledgement.
+- EB/fault acknowledgement, CBTC reset request and reset execution.
+- Cockpit/front/left/right camera view selection and HUD panel minimisation.
+- Passenger door opening/closing, passenger exchange and dwell selection.
+- Steering, accelerator, brake, stop and scenario reset.
+
+### 60.3 Verification status
+The source has been updated and the previously identified malformed statements have been corrected. Presence of event handlers in source is not proof of successful interaction in every browser/device. Browser-level verification must confirm: (1) no JavaScript parse/runtime errors on load; (2) each page tab changes the visible page; (3) each enabled selector accepts a value; (4) buttons execute the expected state transition; (5) disabled controls remain inhibited until their prerequisites are met; and (6) pointer/touch controls respond on supported devices.
+
+### 60.4 Operational boundary
+This remains a conceptual research and learning prototype. Speed profiles, signalling behaviour, authority logic, door interlocks, platform-side assumptions and abnormal recovery are illustrative and are not approved ART operating rules, safety evidence or a certified driver-training system.
