@@ -1631,3 +1631,15 @@ From Rembus Depot (station index 0), any of the 15 Blue Line stations can be sel
 
 ### 58.3 Verification boundary
 The route-selection predicate is checked at depot index 0, Rembus index 1 and Universiti index 2. Past stations are disabled, current/future stations are enabled, and a future selected value survives refresh. Route setup, station stop sequencing and other vehicle states remain simulator-only.
+
+
+## 59. V2.50 — Variable passenger dwell and driver door-close control
+
+### 59.1 Dwell configuration
+The fixed 300-second setting is replaced by a driver-selectable Vehicle HMI preset. Available values are 30, 45, 60, 90, 120, 180 and 300 seconds. The default after simulator reset is 60 seconds. The selection is accepted only while the vehicle is stopped, not docked, and passenger doors are closed. It is locked during travel and throughout an active door-open dwell. The selected duration becomes the next station countdown target.
+
+### 59.2 Station door and dwell sequence
+In SATO mode, passenger doors automatically transition to OPEN when station docking is confirmed. The selected dwell countdown starts at that point. Vehicle HMI and Driving display the remaining time and selected target. When the countdown reaches zero, the close-door controls are enabled. The driver confirms the platform is clear and manually selects **CLOSE DOORS (DRIVER)**. This command closes the passenger doors and continues through the existing route/authority conditions. The same door-close action is available on both HMI and Driving pages. In non-SATO modes, manual door opening remains, starts the same selected timer, and passenger-exchange completion remains required.
+
+### 59.3 Verification boundary
+Source tests cover variable dwell countdown at every preset, timer expiry, early-close blocking, HMI and Driving door-close action binding, selector lock during docking/door-open and movement, and default reset. Dwell presets and door logic remain training-only; validate actual dwell plans, passenger-flow requirements, door interlocks and dispatch rules against approved project operating documentation before formal use.
