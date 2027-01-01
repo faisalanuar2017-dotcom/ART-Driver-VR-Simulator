@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.76</title>
+<title>ART Driver Operational Simulator — Concept V2.77</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -378,7 +378,7 @@ button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tra
   <div class="workflow-row"><strong>6 · REQUEST AUTHORITY</strong><span id="overviewRequestState" class="workflow-state pending">LOCKED — CALL OCC FIRST</span></div>
   <div class="workflow-row"><strong>OCC DECISION</strong><span id="overviewOccDecisionState" class="workflow-state pending">NO REQUEST RECEIVED</span></div>
   <div class="workflow-row"><strong>7 · DRIVER ACKNOWLEDGEMENT</strong><span id="overviewAckState" class="workflow-state pending">WAITING FOR OCC GRANT</span></div>
-  <div class="workflow-actions"><button id="openOccTab" type="button">OPEN OCC RADIO PANEL</button>
+  <div class="workflow-actions"><button id="openOccTab" type="button">OPEN OCC RADIO PANEL</button><button id="reinitialiseCbtc" class="warn" type="button" disabled>CBTC REINITIALISE (NORMAL RECOVERY)</button>
 <button id="acknowledgeEbFault" type="button" disabled>1 · ACKNOWLEDGE EB / FAULT</button><button id="requestCbtcReset" class="warn" type="button" disabled>2 · REQUEST CBTC RESET</button><button id="resetCbtcMode" class="warn" type="button" disabled>3 · EXECUTE CBTC RESET</button></div>
 </div>
 <div class="actions">
@@ -1296,6 +1296,22 @@ function resetCbtcMode(){
   log("OCC: CBTC reset completed. Driver must select/register a CBTC mode and submit a fresh movement-authority request. OCC grant and separate driver acknowledgement are required before movement.","OCC");
   refresh();
 }
+function reinitialiseCbtc(){
+  if(S.atpTripLatched){log("Normal CBTC reinitialisation is inhibited while an EB/ATP trip is latched. Complete the separate EB fault acknowledgement and CBTC reset sequence.","SYSTEM");refresh();return;}
+  if(S.speed>0||S.moving){log("CBTC reinitialisation inhibited. Bring ART to a confirmed complete stop first.","SYSTEM");refresh();return;}
+  if(!S.checked){log("CBTC reinitialisation unavailable before completion of the simulated system check.","SYSTEM");refresh();return;}
+  if(!S.cbtcMode&&!S.cbtcModeRegistered&&!S.radio&&!S.requested&&!S.granted&&!S.maIssued&&!S.acked){log("CBTC is already in the unregistered initial state. Select SATO to continue.","SYSTEM");refresh();return;}
+  S.acceleratorHeld=false;S.brakeHeld=false;S.satoReleaseElapsedSec=0;S.satoReleaseLastAnnouncedSec=15;
+  S.cbtcMode="";S.cbtcModeRegistered=false;S.radio=false;
+  S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
+  S.pedal="CBTC REINITIALISED — TRACTION INHIBITED";
+  stage(4);
+  setVoiceStatus("RADIO DISCONNECTED");
+  if($("micStatus")){$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";}
+  log("Driver initiated normal CBTC reinitialisation while stationary. Previous mode registration, OCC radio session and movement authority state cleared. Route and completed system checks retained.","DRIVER");
+  log("OCC: CBTC session reinitialised. Driver must reselect/register SATO, re-establish radio communication, request fresh movement authority and obtain OCC grant plus driver acknowledgement before traction.","OCC");
+  refresh();
+}
 function getStationDwellRemainingSeconds(now=Date.now()){const target=S.stationDwellSettingSec||STATION_DWELL_DEFAULT_SEC;if(!S.stationDocked||!S.stationDoorsOpen||!S.stationDwellStartMs)return target;const elapsed=Math.floor((now-S.stationDwellStartMs)/1000);return Math.max(0,target-elapsed);}
 function formatDwellTime(totalSeconds){const minutes=Math.floor(totalSeconds/60),seconds=totalSeconds%60;return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");}
 function setStationDwellSetting(){
@@ -1706,6 +1722,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
 $("acknowledgeEbFault").disabled=!S.atpTripLatched||S.ebFaultAcknowledged||S.speed>0||S.moving;
 $("requestCbtcReset").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||S.cbtcResetRequested||S.speed>0||S.moving;
 $("resetCbtcMode").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||!S.cbtcResetRequested||S.speed>0||S.moving;
+ $("reinitialiseCbtc").disabled=!S.checked||S.atpTripLatched||S.speed>0||S.moving||(!S.cbtcMode&&!S.cbtcModeRegistered&&!S.radio&&!S.requested&&!S.granted&&!S.maIssued&&!S.acked);
 $("openStationDoors").disabled=S.cbtcMode==="SATO"||!S.stationDocked||S.speed>0||S.stationDoorsOpen;
 $("openStationDoors").style.display=S.cbtcMode==="SATO"?"none":"";
 $("completePassengerExchange").disabled=S.cbtcMode==="SATO"||!S.stationDocked||!S.stationDoorsOpen||S.passengersDisembarked;
@@ -1929,7 +1946,7 @@ $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclic
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
 $("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
 document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=()=>{$("radioDraft").value=button.dataset.radioPhrase;setVoiceStatus("PHRASE READY — SELECT TRANSMIT","good")});
-$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
+$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("reinitialiseCbtc").onclick=reinitialiseCbtc;$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
 const acceleratorButton=$("accelerate"),brakeButton=$("brake");
 acceleratorButton.addEventListener("pointerdown",event=>{event.preventDefault();acceleratorButton.setPointerCapture?.(event.pointerId);setAcceleratorHeld(true)});
 ["pointerup","pointercancel","lostpointercapture"].forEach(type=>acceleratorButton.addEventListener(type,()=>{if(S.cbtcMode!=="SATO")setAcceleratorHeld(false);}));
