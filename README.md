@@ -583,3 +583,16 @@ When SATO or RM is selected in this concept simulator, crossing into a restricte
 The OCC radio link remains available after the stop. The OCC panel reports the intervention and explains the reset / re-authorisation sequence. Selecting **ATP-CutOut** disables this demonstrator's automatic ATP intervention, consistent with the existing display that ATP is not active in that mode.
 
 **Training-only boundary:** the route distances, 30 / 60 / 80 km/h values, automatic stop, mode reset and OCC exchange are software demonstration parameters. They are not approved ART speed restrictions, a validated ATP braking curve, a safety-certified ATP function, a real route map or a live OCC / CBTC interface. The simplified stop is immediate; no physical braking distance, jerk, adhesion, gradient, train dynamics or safety response timing is represented. Confirm actual ART operating limits, ATP architecture and reset / authority procedures from approved project documentation before using this concept for operational instruction.
+
+
+## V2.41 — Continuous tablet accelerator and brake controls
+
+V2.41 changes the Driving-page controls from one-step speed changes to press-and-hold operation on the tablet/browser interface:
+
+- Holding **ACCELERATOR** raises simulated speed progressively at 8 km/h per second, up to 80 km/h in an open section.
+- Holding **BRAKE** reduces simulated speed progressively at 14 km/h per second.
+- Releasing either control stops the corresponding speed change while the vehicle coasts at its current simulated speed.
+- The 30 km/h and 60 km/h restricted areas remain enforced by the generic ATP demonstration logic for SATO / RM. Exceeding the active restriction triggers the automatic-stop and reset / fresh OCC-grant / driver-acknowledgement sequence.
+- The 3D VR pedal click retains a discrete +10 / -10 km/h training input for controller / ray interaction.
+
+These rates are prototype dynamics for interaction feedback, not measured ART acceleration, deceleration or braking performance. The 80 km/h value and route restrictions remain illustrative only.
