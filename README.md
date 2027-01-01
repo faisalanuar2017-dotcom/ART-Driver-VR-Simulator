@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.15
+# ART Driver Operational Simulator — Concept Prototype V2.16
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.15  
+**Current version:** Concept V2.16  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -278,3 +278,17 @@ Changes:
 - Preserved the existing HMI state IDs, indicator lamps, road mesh, steering / pedal controls and OCC scenario workflow.
 
 This is a visual refinement of the conceptual cockpit. The final screen positions, viewing angles, instrument fascia dimensions and road sightlines require review using actual cab data and human-factors validation.
+
+
+## V2.16 — Interactive pedal depression and simulated response
+
+V2.16 adds a visible pedal-depression animation to both 3D pedal controls.
+
+- Clicking the accelerator makes the accelerator plate move downward and rotate slightly, then return to its neutral position. When simulated movement authority has been acknowledged, the same action increases the simulated speed display.
+- Clicking the brake makes the brake plate move downward and rotate slightly, then return to neutral. The same action reduces simulated speed and clears the moving state when speed reaches zero.
+- The existing operations-panel accelerator and brake actions call the same pedal animation, so both the on-screen controls and 3D pedal controls provide consistent feedback.
+- The release-pedals control returns both pedal plates to their neutral geometry.
+- A short optional tone is played only when the user has enabled simulator sound.
+- The simulated-authority gate is retained: pressing the accelerator before acknowledgement animates the pedal and records an inhibition message, but does not increase simulated speed.
+
+The animation is a visual training interaction. It does not model physical pedal travel, force, braking curves, powertrain dynamics or a real vehicle interface.
