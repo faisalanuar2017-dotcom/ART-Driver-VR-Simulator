@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.70</title>
+<title>ART Driver Operational Simulator — Concept V2.71</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1686,7 +1686,9 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   };
 
   $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
-$("acknowledgeEbFault").disabled=!S.atpTripLatched||S.ebFaultAcknowledged||S.speed>0||S.moving;\n$("requestCbtcReset").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||S.cbtcResetRequested||S.speed>0||S.moving;\n$("resetCbtcMode").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||!S.cbtcResetRequested||S.speed>0||S.moving;
+$("acknowledgeEbFault").disabled=!S.atpTripLatched||S.ebFaultAcknowledged||S.speed>0||S.moving;
+$("requestCbtcReset").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||S.cbtcResetRequested||S.speed>0||S.moving;
+$("resetCbtcMode").disabled=!S.atpTripLatched||!S.ebFaultAcknowledged||!S.cbtcResetRequested||S.speed>0||S.moving;
 $("openStationDoors").disabled=S.cbtcMode==="SATO"||!S.stationDocked||S.speed>0||S.stationDoorsOpen;
 $("openStationDoors").style.display=S.cbtcMode==="SATO"?"none":"";
 $("completePassengerExchange").disabled=S.cbtcMode==="SATO"||!S.stationDocked||!S.stationDoorsOpen||S.passengersDisembarked;
