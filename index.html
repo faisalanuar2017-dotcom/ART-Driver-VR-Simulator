@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.13</title>
+<title>ART Driver Operational Simulator — Concept V3.14</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1365,8 +1365,8 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-box id="h2BarFill" position=".55 -.12 .12" width=".38" height=".018" depth=".014" scale="1 1 1" color="#43b99a"></a-box>
   <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
   <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
-  <a-text value="ODOMETER / TRIP" position=".35 .12 .12" width="1.35" color="#dceaf0" scale=".30 .30 .30"></a-text>
-  <a-text id="tripDistanceText" value="TRIP 0.000 KM" position=".35 -.045 .12" width="1.55" color="#ffffff" scale=".42 .42 .42"></a-text>
+  <a-text value="ODOMETER" position=".35 .15 .12" width="1.35" color="#dceaf0" scale=".32 .32 .32"></a-text>
+  <a-text id="tripDistanceText" value="TRIP KM 0.000" position=".35 -.015 .12" width="1.55" color="#ffffff" scale=".42 .42 .42"></a-text>
 </a-entity>
 
 <!-- RIGHT HMI: reclined and angled inward toward driver -->
@@ -1811,7 +1811,7 @@ const H2_CONSUMPTION_PERCENT_PER_KM=3.6; // Illustrative training parameter, not
 function updateH2Hmi(){
   const level=Math.max(0,Math.min(100,S.h2Level));
   const trip=Math.max(0,S.tripKm);
-  const tripText="TRIP "+trip.toFixed(3)+" KM";
+  const tripText="TRIP KM "+trip.toFixed(3);
   if($("tripDistanceText"))$("tripDistanceText").setAttribute("value",tripText);
   if($("tripDistance"))$("tripDistance").textContent=trip.toFixed(3)+" km";
   const label=$("h2LevelText");
