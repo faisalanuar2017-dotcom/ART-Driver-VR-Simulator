@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.71</title>
+<title>ART Driver Operational Simulator — Concept V2.72</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1945,7 +1945,7 @@ function updateDriverStationSideReadout(){
   }
   const side=getStationPlatformSide(station);
   const confirmed=["SM01","SM02","SM07"].includes(station.code);
-  readout.innerHTML=station.code+" "+station.name+" — "+side+" PLATFORM SIDE"+(confirmed?" · USER-IDENTIFIED":" · <span class="unconfirmed">PROVISIONAL — VISUALLY VERIFY</span>");
+  readout.textContent=station.code+" "+station.name+" — "+side+" PLATFORM SIDE"+(confirmed?" · USER-IDENTIFIED":" · PROVISIONAL — VISUALLY VERIFY");
 }
 function setDriverCameraView(view){
   const camera=document.querySelector("a-camera");
