@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.21
+# ART Driver Operational Simulator — Concept Prototype V2.26
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.21  
+**Current version:** Concept V2.26  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -392,3 +392,15 @@ V2.21 sets the central 3D HMI speed digits to an exact scale of 2.00 on all axes
 - Retained live speed state binding, speed-bar updates, road-motion loop, radio push-to-talk and OCC voice playback.
 
 The 2.00 scale is a visual design setting. Actual legibility and fit within the central display must be confirmed on the HONOR Pad 9.
+
+
+## V2.26 — Finalised central speed display proportions
+
+V2.26 applies the approved central speed-readout proportions to the live prototype.
+
+- Central 3D speed digits use an exact scale of `2.0 2.0 2.0`.
+- The circular gauge is retained at inner radius `0.095` and outer radius `0.112`.
+- Circle position, speed-readout position, and other HMI elements remain unchanged.
+- The dynamic speed value continues to update from the simulator state.
+
+These are visual prototype settings and require confirmation on the target tablet and VR headset. The simulator remains training-only and has no live ART or OCC connection.
