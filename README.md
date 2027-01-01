@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.33
+# ART Driver Operational Simulator — Concept Prototype V2.34
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.33  
+**Current version:** Concept V2.34  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -497,3 +497,16 @@ V2.33 links the Overview activity checklist to the same simulation state used by
 - The Overview action buttons are ordered so the simulated OCC grant/withhold decision appears before Step 7 driver acknowledgement.
 
 OCC grant remains a separate simulated controller action. A driver request does not automatically grant movement authority, and acknowledgement remains unavailable until the simulated grant is issued. The workflow remains training-only.
+
+
+## V2.34 — Cockpit workflow dashboard layout
+
+V2.34 introduces a cockpit-mode dashboard overlay based on the approved visual reference.
+
+- A wide OCC authorisation workflow panel displays Step 5 Call OCC, Step 6 Request Authority, OCC Decision, and Step 7 Driver Acknowledgement.
+- A companion OCC Radio panel displays radio link, movement request, OCC response, and driver acknowledgement states.
+- Both panels update from the existing shared simulator state whenever the scenario is refreshed.
+- An OPEN OPERATIONS button returns the user to the Overview operations panel.
+- The overlay appears in Cockpit View and is hidden in Operations View; the underlying A-Frame cabin, driving controls, H2/trip display, and scenario logic are retained.
+
+This is a browser-based interface overlay for the training demonstrator. It does not connect to a live ART vehicle or OCC system. Final placement and responsive fit should be checked on the HONOR Pad 9 and Meta Quest 3.
