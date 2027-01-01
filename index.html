@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.17</title>
+<title>ART Driver Operational Simulator — Concept V2.18</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -39,7 +39,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.17 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.18 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -84,7 +84,8 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </div>
 <div id="drive" class="page">
 <div id="drivebox"><div class="metric"><strong id="speed">0</strong><span>km/h · SIMULATED</span></div><div class="metric"><strong id="steerAngle">0°</strong><span>STEERING INPUT</span></div><div class="metric"><strong id="pedalState">RELEASED</strong><span>ACCELERATOR</span></div></div>
-<div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · PRESS</button><button id="brake" class="danger">BRAKE · PRESS</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button></div>
+<div class="actions"><button id="steerLeft">STEER LEFT</button><button id="steerRight">STEER RIGHT</button><button id="accelerate" class="active">ACCELERATOR · PRESS</button><button id="brake" class="danger">BRAKE · PRESS</button><button id="releasePedals">RELEASE PEDALS</button><button id="stopVehicle">CONTROLLED STOP</button><button id="motionTest" class="active">MOTION TEST · 15 km/h</button></div>
+<div class="tile"><b>VEHICLE MOTION</b><span id="motionState" class="pending">STOPPED — WAITING FOR ACKNOWLEDGEMENT</span></div>
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Pedal and steering inputs are simplified keyboard/mouse/controller training interactions. They do not model actual ART dynamics or approved driving technique.</p>
 </div>
@@ -96,7 +97,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:ambient;color:#ffffff;intensity:1.3"></a-entity>
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
-<!-- V2.17 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
+<!-- V2.18 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
 <a-box position="0 -.27 -80" width="110" height=".20" depth="166" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
 <a-box id="roadSurface" position="0 -.09 -80" width="8.6" height=".16" depth="160" color="#3d454a"></a-box>
@@ -116,6 +117,19 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box id="roadDash7" position="0 .004 -58" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <a-box id="roadDash8" position="0 .004 -64" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <a-box id="roadDash9" position="0 .004 -70" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash10" position="0 .004 -32" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash11" position="0 .004 -38" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash12" position="0 .004 -44" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash13" position="0 .004 -50" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash14" position="0 .004 -56" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash15" position="0 .004 -62" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash16" position="0 .004 -76" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash17" position="0 .004 -82" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash18" position="0 .004 -88" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash19" position="0 .004 -94" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash20" position="0 .004 -100" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash21" position="0 .004 -106" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash22" position="0 .004 -112" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
 <!-- Junction / transverse crossing in the middle distance -->
 <a-box id="crossingSurface" position="0 .001 -35" width="8.5" height=".035" depth="4.5" color="#454d51"></a-box>
 <a-box id="crossingBar1" position="-3.15 .025 -35" width=".20" height=".025" depth="3.8" color="#f1eee1"></a-box>
@@ -160,7 +174,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box position="-2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="0 1.17 -4.08" width="5.9" height=".13" depth=".14" color="#71848c"></a-box>
-<!-- V2.17 slim, low-profile wraparound instrument binnacle -->
+<!-- V2.18 slim, low-profile wraparound instrument binnacle -->
 <a-box position="0 .91 -2.58" width="4.72" height=".50" depth=".98" color="#cbd2d0"></a-box>
 <a-box position="0 1.16 -2.58" width="4.76" height=".075" depth="1.0" color="#303a40"></a-box>
 <!-- Compact continuous fascia: lowered to preserve the forward road sightline -->
@@ -258,7 +272,7 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4"];
 function makeAudio(){
   if(audioContext) return;
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -326,7 +340,7 @@ function roadMotionFrame(now){
   if(!roadMotionLastFrame)roadMotionLastFrame=now;
   const dt=Math.min(.05,Math.max(0,(now-roadMotionLastFrame)/1000));
   roadMotionLastFrame=now;
-  if(S.speed>.05&&dt>0){
+  if(S.moving&&S.speed>.05&&dt>0){
     const travel=(S.speed/3.6)*dt;
     roadMotionIds.forEach(id=>{
       const el=$(id);
@@ -349,6 +363,7 @@ $("h2detail").textContent=S.started?"Start-up state: simulated ready":"Standby �
 $("driveReady").textContent=S.started?"Simulated ready":"Unavailable";$("driveReady").className=S.started?"good":"pending";$("guideReady").textContent=S.checked?"Simulated available":"Not checked";$("guideReady").className=S.checked?"good":"pending";
 $("brakeReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("brakeReady").className=S.checked?"good":"pending";$("steerReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("steerReady").className=S.checked?"good":"pending";
 $("drivePermission").textContent=S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY";$("drivePermission").className=S.acked?"good":"pending";
+$("motionTest").disabled=!S.acked;$("motionState").textContent=S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.speed>0?"good":"pending";
 $("speed").textContent=S.speed.toFixed(1);$("speedTile").textContent=S.speed.toFixed(1)+" km/h";$("steerAngle").textContent=S.steer+"°";$("pedalState").textContent=S.pedal;
 updateCockpitHmi();
 }
@@ -397,15 +412,27 @@ function animatePedal(which){
 }
 
 function steer(delta){if(!S.acked)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
-function accelerate(){animatePedal("accelerator");if(!S.acked){S.pedal="ACCELERATOR INHIBITED";log("Pedal moved, but simulated traction is inhibited until OCC authority is acknowledged.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(35,S.speed+5);S.moving=S.speed>0;log("Accelerator input registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
-function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-5);if(S.speed===0)S.moving=false;log("Brake input registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
+function accelerate(){animatePedal("accelerator");if(!S.acked){S.pedal="ACCELERATOR INHIBITED";log("Accelerator input received, but traction is inhibited. Complete OCC grant and driver acknowledgement first.","SYSTEM");refresh();return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(35,S.speed+10);S.moving=S.speed>0;log("Accelerator input registered. Simulated speed increased to "+S.speed.toFixed(1)+" km/h. Road-motion simulation active.","DRIVER");refresh()}
+function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-10);if(S.speed===0)S.moving=false;log("Brake input registered. Simulated speed reduced to "+S.speed.toFixed(1)+" km/h.","DRIVER");refresh()}
+function motionTest(){
+  if(!S.acked){
+    log("Motion test unavailable. Obtain the separate simulated OCC grant and acknowledge it first.","SYSTEM");
+    refresh();
+    return;
+  }
+  S.speed=15;
+  S.moving=true;
+  S.pedal="MOTION TEST";
+  log("Visual motion test started at 15 km/h. Road markings and roadside scenery should move toward the cab.","SYSTEM");
+  refresh();
+}
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
-function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop.","DRIVER")}
+function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
 function reset(){Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
-$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("accelerate").onclick=accelerate;$("brake").onclick=brake;$("releasePedals").onclick=release;$("stopVehicle").onclick=stop;$("reset").onclick=reset;
+$("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("accelerate").onclick=accelerate;$("brake").onclick=brake;$("releasePedals").onclick=release;$("stopVehicle").onclick=stop;$("motionTest").onclick=motionTest;$("reset").onclick=reset;
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
 $("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
