@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.39
+# ART Driver Operational Simulator — Concept Prototype V2.72
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.39  
+**Current version:** Concept V2.72  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -719,3 +719,12 @@ The selected journey can be set from Rembus Depot to Rembus, Universiti, Melaban
 V2.50 replaces the fixed five-minute dwell with a selectable Vehicle HMI preset. Available settings are **00:30, 00:45, 01:00, 01:30, 02:00, 03:00 and 05:00**; the default after scenario reset is **01:00**. The driver can change the target while the vehicle is stationary, not docked and with passenger doors closed. The selected target is used for the next station stop. It is locked while the doors are open or the vehicle is moving, so the timer cannot be shortened during an active passenger exchange.
 
 At a SATO station docking, the doors open automatically and the selected dwell countdown begins. The HMI and Driving page display the remaining time and selected target. When the countdown reaches 00:00, the **CLOSE DOORS (DRIVER)** control becomes enabled on both the Vehicle HMI and Driving page. The driver confirms the platform is clear and presses the control manually. The control closes the simulated doors and continues through the existing route/authority conditions. The non-SATO door-open and passenger-exchange procedure is retained, with the same configurable dwell timer.
+
+
+## V2.72 — Simulator control recovery and source correction
+
+V2.72 corrects a malformed JavaScript statement in the driver station-side readout that prevented the main simulator script from parsing. When a script fails to parse, its event-handler registration does not run; the visible controls can therefore appear present but remain unresponsive. The earlier V2.71 correction addressed malformed line-break escapes in the EB recovery-state update. This release corrects the remaining syntax issue identified in the camera/readout section.
+
+The source retains the route destination selector, CBTC mode selectors, OCC workflow controls, EB recovery sequence, camera-view controls, station door/dwell controls and driving inputs. This release is a source-level correction; live browser interaction still requires verification in the deployed GitHub Pages site.
+
+**Refresh guidance:** use a hard refresh (Ctrl+Shift+R) after deployment. If controls remain unresponsive, inspect the browser Developer Tools Console for the first JavaScript error before changing individual button handlers.
