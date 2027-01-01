@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.6
+# ART Driver Operational Simulator — Design Baseline V2.7
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.6  
+**Simulator version:** Concept Prototype V2.7  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -421,3 +421,34 @@ The source includes the new dashboard geometry, HMI text elements, indicator lam
 
 ### 19.8 Version history update
 - **V2.6:** Replaced the monitor-like layout with a continuous conceptual dashboard, added a central speed/status display, left subsystem display, right OCC display, and state-linked indicator lamps.
+
+
+## 20. V2.7 — Interaction bootstrap repair and reduced dashboard footprint
+
+### 20.1 V2.6 issue
+The V2.6 HTML contained a malformed inline script opening boundary immediately after the A-Frame scene. Consequently, the browser parsed the application JavaScript as ordinary page content instead of executing it. This explains why tabs, cockpit-view controls, OCC actions and driving controls did not respond.
+
+### 20.2 Interaction repair
+V2.7 restores the `<script>` opening tag immediately after the closing A-Frame scene. Existing JavaScript scenario logic and event handlers are retained. Source-level checks confirm:
+- One A-Frame scene closing tag.
+- Matching inline script opening and closing tags.
+- No missing HTML element IDs among the JavaScript references extracted from `$(...)` selectors.
+- Retained handler definitions for page tabs, cockpit view, full screen, reset, OCC workflow, steering, accelerator and brake.
+
+### 20.3 Cockpit geometry refinement
+The HMI modules have been reduced and lowered to occupy a narrower band immediately above the dashboard fascia. The central display retains the speed gauge and concise vehicle status. The left display shows subsystem readiness. The right display shows OCC link, request, response and authority. The forward road scene is retained.
+
+### 20.4 Expected tablet behaviour
+On the HONOR Pad 9 browser:
+- Selecting OVERVIEW, VEHICLE HMI, OCC RADIO or DRIVING should switch the operations panel content.
+- COCKPIT VIEW should hide the operations panel; SHOW OPERATIONS PANEL should restore it.
+- FULL SCREEN should enter/exit browser full screen where supported.
+- Scenario buttons should update the workflow, HMI status and event log.
+- OCC request should produce a receipt / stand-by message, followed by a separate grant or withhold action.
+- Steering grips and Driving-tab steering buttons should change the displayed wheel angle after simulated authority acknowledgement.
+
+### 20.5 Verification boundary
+The source repair is confirmed at repository level. The live GitHub Pages build and actual tablet interaction need a fresh user test. The controls remain conceptual simulation interactions and do not connect to any real vehicle system.
+
+### 20.6 Version history update
+- **V2.7:** Restored the broken JavaScript bootstrap, retained the existing control handlers and reduced the HMI/dashboard footprint to improve forward scenery visibility.
