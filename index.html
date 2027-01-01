@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.50</title>
+<title>ART Driver Operational Simulator — Concept V2.51</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -205,7 +205,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.50 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.51 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -1140,21 +1140,27 @@ function finishDoorDeparture(){
   refresh();
 }
 function closeDoorsAndDepart(){
-  if(!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0){log("Door close command unavailable. The vehicle must be docked, stationary and the passenger doors must be open.","SYSTEM");refresh();return;}
-  const dwellRemaining=getStationDwellRemainingSeconds();if(dwellRemaining>0){log("Passenger dwell is still in progress ("+formatDwellTime(dwellRemaining)+" remaining). Keep the doors open; CLOSE DOORS unlocks when the selected "+formatDwellTime(S.stationDwellSettingSec)+" dwell is complete.","SYSTEM");refresh();return;}
+  if(!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0||S.doorMotion==="CLOSING"){log("Door close command unavailable. The vehicle must be docked, stationary and both passenger door sides must be open.","SYSTEM");refresh();return;}
+  const dwellRemaining=getStationDwellRemainingSeconds();
+  if(dwellRemaining>0){log("Passenger dwell is still in progress ("+formatDwellTime(dwellRemaining)+" remaining). Keep both doors open until the selected dwell is complete.","SYSTEM");refresh();return;}
   if(S.cbtcMode!=="SATO"&&!S.passengersDisembarked){log("Departure is locked. Complete the passenger disembarkation step before closing the doors.","SYSTEM");refresh();return;}
-  S.passengersDisembarked=true;S.doorMotion="CLOSING";S.stationDoorsOpen=false;S.pedal="DOORS CLOSING";refresh();log(S.currentStationName+": both-side door closing animation initiated. Traction remains inhibited until CLOSED and SECURED indication.","DRIVER");setTimeout(()=>{if(S.doorMotion!=="CLOSING")return;S.doorMotion="CLOSED";S.stationDocked=false;S.stationArrived=false;S.stationDwellStartMs=0;S.stationDwellCompletionAnnounced=false;S.lastStationServed=S.currentStationName;S.pedal="DOORS CLOSED — READY TO DEPART";finishDoorDeparture();},800);return;
-  log(S.currentStationName+": driver CLOSE DOORS command accepted. Passenger doors are now CLOSED.","DRIVER");
-  const station=ART_STATIONS.find(item=>item.name===S.currentStationName);const stationIndex=ART_STATIONS.findIndex(item=>item.name===S.currentStationName);
-  if(station){const group=$(station.id);if(group&&group.object3D)group.object3D.visible=false;}
-  if(stationIndex===S.routeDestinationIndex){
-    S.routeSet=false;S.routeLegComplete=true;S.routeOriginIndex=stationIndex;
-    log(S.currentStationName+": selected route destination reached. Set the next station-to-station route on the Vehicle HMI before requesting a new movement authority.","DRIVER");
-    if(station&&station.terminal){S.routeCompleted=true;S.pedal="BLUE LINE TERMINUS — ROUTE COMPLETE";log("Hikmah Exchange terminal procedure complete. Blue Line training journey finished at KM "+station.distanceKm.toFixed(1)+".","SYSTEM");}
-  }else{
-    log(S.currentStationName+": passenger stop complete. Continue the active route to "+routeStationLabel(S.routeDestinationIndex)+" under the existing acknowledged movement authority.","DRIVER");
-  }
+  S.passengersDisembarked=true;
+  S.doorMotion="CLOSING";
+  S.stationDoorsOpen=false;
+  S.pedal="DOORS CLOSING";
   refresh();
+  log(S.currentStationName+": both-side door closing animation initiated. Traction remains inhibited until both sides indicate CLOSED and SECURED.","DRIVER");
+  setTimeout(()=>{
+    if(S.doorMotion!=="CLOSING")return;
+    S.doorMotion="CLOSED";
+    S.stationDocked=false;
+    S.stationArrived=false;
+    S.stationDwellStartMs=0;
+    S.stationDwellCompletionAnnounced=false;
+    S.lastStationServed=S.currentStationName;
+    S.pedal="DOORS CLOSED — READY TO DEPART";
+    finishDoorDeparture();
+  },800);
 }
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
 let radioRecognition=null,radioListening=false;
