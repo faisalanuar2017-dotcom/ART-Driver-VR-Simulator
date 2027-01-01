@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.64</title>
+<title>ART Driver Operational Simulator — Concept V2.65</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -67,6 +67,13 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 body.cockpit #hud{display:none}body.cockpit #showPanel{display:block}
 #cockpitDashboardHud{display:none;position:fixed;z-index:25;top:68px;left:3vw;right:3vw;height:min(28vh,270px);grid-template-columns:minmax(0,2.25fr) minmax(190px,.78fr);gap:10px;color:#f4f8fb;pointer-events:auto}
 body.cockpit #cockpitDashboardHud{display:grid}
+#minimiseCockpitBtn{border-color:#2789a5;background:#12384a}
+#restoreCockpitHud{display:none;position:fixed;z-index:35;top:10px;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid #36b8d7;border-radius:9px;background:rgba(5,39,54,.94);color:#e9faff;font-size:11px;font-weight:900;box-shadow:0 5px 18px #00121c99}
+body.cockpit #minimiseCockpitBtn{display:inline-block}
+body.cockpit.hud-minimised #cockpitDashboardHud,
+body.cockpit.hud-minimised #cockpitRouteMap{display:none}
+body.cockpit.hud-minimised #restoreCockpitHud{display:block}
+
 .cockpit-card{min-width:0;min-height:0;padding:10px 12px;background:rgba(3,25,37,.95);border:2px solid #2586a4;border-radius:17px;box-shadow:0 9px 26px #00121c99,inset 0 0 18px #0a5d7130}
 .cockpit-card-title{display:flex;align-items:center;gap:10px;margin:0 0 7px;color:#fff;font-size:clamp(11px,1.15vw,17px);font-weight:800;letter-spacing:.25px;line-height:1.15}
 .cockpit-card-title .title-icon{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border:2px solid #1aa4c7;border-radius:7px;color:#28d5f5;font-size:18px;flex:0 0 auto}
@@ -204,7 +211,8 @@ body.cockpit #cockpitRouteMap{display:block}
 </style>
 </head>
 <body>
-<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="fullBtn">FULL SCREEN</button></div>
+<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><button id="fullBtn">FULL SCREEN</button></div>
+<button id="restoreCockpitHud" type="button" aria-label="Restore cockpit dashboard">SHOW COCKPIT HUD</button>
 
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="cockpitDashboardHud" aria-label="OCC authorisation workflow dashboard">
@@ -1837,9 +1845,16 @@ $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
 setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Selected passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
-$("showPanel").onclick=()=>{document.body.classList.remove("cockpit");$("cockpitBtn").textContent="COCKPIT VIEW"};
+function setCockpitHudMinimised(minimised){
+  document.body.classList.toggle("hud-minimised",!!minimised);
+  $("minimiseCockpitBtn").textContent=minimised?"SHOW HUD":"MINIMISE HUD";
+}
+$("minimiseCockpitBtn").onclick=()=>setCockpitHudMinimised(!document.body.classList.contains("hud-minimised"));
+$("restoreCockpitHud").onclick=()=>setCockpitHudMinimised(false);
+
+$("showPanel").onclick=()=>{document.body.classList.remove("cockpit","hud-minimised");$("cockpitBtn").textContent="COCKPIT VIEW"};
 $("cockpitOpsButton").onclick=()=>{
-  document.body.classList.remove("cockpit");
+  document.body.classList.remove("cockpit","hud-minimised");
   $("cockpitBtn").textContent="COCKPIT VIEW";
   const overviewTab=document.querySelector('[data-page="overview"]');
   if(overviewTab)overviewTab.click();
