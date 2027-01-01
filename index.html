@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.24</title>
+<title>ART Driver Operational Simulator — Concept V3.25</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -833,7 +833,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-box position="-.72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
   <!-- LHS platform-side passenger door: visual-only sliding panel, opened only while ART-02 is stopped -->
   <a-box id="art02PlatformDoor" position="-1.19 1.55 .32" width=".055" height="1.35" depth="1.15" color="#173b4a" material="metalness:.22;roughness:.38"></a-box>
-  <a-box position="-1.205 1.55 .32" width=".035" height="1.48" depth="1.28" color="#7fc4d5" material="transparent:true;opacity:.28"></a-box>
+  <a-box data-art02-door-glazing="true" position="-1.205 1.55 .32" width=".035" height="1.48" depth="1.28" color="#7fc4d5" material="transparent:true;opacity:.28"></a-box>
   <a-box position=".72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
   <a-text value="ART-02" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".55 .55 .55"></a-text>
 </a-entity>
@@ -1111,9 +1111,9 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-box position="-5.05 .16 0" width="2.35" height=".32" depth="16" color="#b9c3c5"></a-box>
   <a-box position="4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
   <a-box position="-4.9 3.05 0" width="2.85" height=".18" depth="16" color="#294454"></a-box>
-  <a-box position="2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="5.0 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
   <a-box position="2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
-  <a-box position="-2.95 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
+  <a-box position="-5.0 1.55 -7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
   <a-box position="-2.95 1.55 7.5" width=".12" height="3.0" depth=".12" color="#6d7b80"></a-box>
   <a-box position="2.95 3.35 -7.5" width="2.8" height=".72" depth=".14" color="#12384a"></a-box>
   <a-text value="SM01 · UNIVERSITI" position="1.62 3.28 -7.40" width="3.1" color="#ffffff" scale=".62 .62 .62"></a-text>
@@ -1605,7 +1605,7 @@ const BUILT_UP_SPEED_ZONES=[{startKm:4.0,endKm:5.6,label:"BUILT-UP CORRIDOR"},{s
 const STATION_DWELL_DEFAULT_SEC=60; // Default dwell; driver may select a different preset on Vehicle HMI.
 // Directional platform convention supplied for the conceptual Blue Line: UP to Hikmah Exchange = RHS; DOWN to Rembus = LHS. Stutong is a central-island station; the vehicle-facing side still changes with travel direction.
 const STATION_PLATFORM_TYPE={"SM07":"CENTRAL_ISLAND"};
-function getStationPlatformSide(station){if(station&&station.code==="SM01")return "LHS";return S.travelDirection==="DOWN"?"LHS":"RHS";}
+function getStationPlatformSide(station){return S.travelDirection==="UP"?"LHS":"RHS";}
 function getStationPlatformType(station){return STATION_PLATFORM_TYPE[station.code]||"SIDE_PLATFORM";}
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
 const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
@@ -1908,27 +1908,31 @@ function roadMotionFrame(now){
     if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
     if(S.speed<0.05){S.speed=0;S.moving=false;}
   }
-  // ART-02 visual stop-and-dwell scenario. It remains on the DOWN virtual lane,
-  // stops clear of the ART-01 cab at a platform, and never passes through the cockpit.
+  // ART-02 visual opposing service: opposite heading, DOWN guidance line, and its own platform side.
   const opposing=$("opposingArt02");
   if(opposing&&opposing.object3D){
     const art02Door=$("art02PlatformDoor");
+    const art02DoorGlazing=opposing.querySelector('[data-art02-door-glazing]');
+    opposing.object3D.rotation.y=Math.PI; // ART-02 faces the opposite direction to ART-01.
     if(S.stationDocked){
       if(!S.art02AtPlatform){
-        opposing.object3D.position.set(2.55,0,-28);
+        // Bring ART-02 alongside the opposite platform, not 28 m short of the station.
+        opposing.object3D.position.set(2.55,0,-7.5);
         S.art02AtPlatform=true;
       }
       opposing.object3D.visible=true;
-      if(art02Door)art02Door.setAttribute("position","-1.19 1.55 0");
+      // ART-01 UP uses LHS; ART-02 DOWN therefore uses its opposite-facing LHS,
+      // which is the global RHS platform. Slide the door outward from the vehicle body.
+      if(art02Door)art02Door.setAttribute("position","-1.48 1.55 0.32");
+      if(art02DoorGlazing)art02DoorGlazing.setAttribute("position","-1.50 1.55 0.32");
     }else{
       if(S.art02AtPlatform){
         S.art02AtPlatform=false;
         if(art02Door)art02Door.setAttribute("position","-1.19 1.55 0.32");
+        if(art02DoorGlazing)art02DoorGlazing.setAttribute("position","-1.205 1.55 0.32");
       }
       if(S.started&&S.routeSet&&dt>0){
         opposing.object3D.position.z+=(45*dt/3600)*ROUTE_VISUAL_METRES_PER_KM;
-        // Keep ART-02 visible as it approaches, passes alongside ART-01, and clears the cab.
-        // Recycle only after the rear of the opposing vehicle has passed the driver.
         if(opposing.object3D.position.z>18){
           opposing.object3D.visible=false;
           opposing.object3D.position.z=-150;
