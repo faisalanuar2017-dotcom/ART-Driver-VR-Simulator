@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.10
+# ART Driver Operational Simulator — Concept Prototype V2.11
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.10  
+**Current version:** Concept V2.11  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -198,3 +198,20 @@ Changes:
 - Retained the existing scenario workflow and interaction code.
 
 The 200 mm seat / eye-point adjustment and the HMI locations are conceptual starting assumptions. They require review against actual ART cab dimensions, seated anthropometry, eye ellipse, reach envelope, steering-wheel posture, pedal reach, display viewing angles and route sightlines before any operational or design acceptance.
+
+
+## V2.11 — Raised driver station, forward pedals and driver-facing HMI
+
+V2.11 responds to the first-person ergonomic review of V2.10.
+
+Changes:
+- Moved the conceptual seat cushion and backrest forward and raised them by approximately 140 mm.
+- Raised the driver eye point from 1.62 m to 1.76 m and moved it forward by approximately 180 mm to remain coordinated with the raised / advanced seat.
+- Raised the steering wheel centre from 0.76 m to 0.99 m and moved the assembly forward to keep it aligned with the driver's raised reach zone and the HMI cluster.
+- Relocated the brake and accelerator pedal assemblies forward beneath the dashboard / cockpit and raised their conceptual support plane slightly.
+- Grouped the left, central and right HMI instruments into separate assemblies.
+- Reclined each HMI by 10 degrees toward the driver; the left and right displays are additionally angled 10 degrees inward toward the driver centreline.
+- Retained the same JavaScript element IDs so dynamic status updates and existing control logic remain connected.
+- Retained the road environment, steering interactions, pedal interactions, dashboard buttons and simulated OCC workflow.
+
+The geometric changes are conceptual design assumptions only. Final seat, eye point, steering, pedal and display geometry must be validated using actual cab measurements, driver anthropometry, reach and clearance studies, field-of-view review and authorised human-factors engineering.
