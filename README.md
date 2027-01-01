@@ -653,3 +653,14 @@ The route is modelled from **Rembus (KM 0.2)** to **Hikmah Exchange (KM 27.0)**.
 Normal station arrival stops the training vehicle at the route reference. The driver opens doors, completes simulated passenger disembarkation, and closes the doors before continuing under the existing acknowledged authority. Hikmah Exchange is treated as the route terminus. The earlier placeholder stops at 150 m / 200 m have been removed.
 
 **Training-only limits:** open-area ATP supervision is 75 km/h; station approach supervision is 45 km/h for the 300 m before each station; 80 km/h remains the vehicle-model capability ceiling. These are illustrative settings, not approved ART restrictions. Only the Blue Line is modelled from the supplied schematic; Green and Red Line branches, exact geographic alignment, TSP / crossing locations, grade-separated geometry, route curvature and depot connectors are not fully represented. The source schematic itself is provisional and dated 30.08.2023.
+
+
+## V2.45 — Route information separated from Vehicle HMI; SATO automatic door opening
+
+Station names, codes and kilometre chainages remain on the **KUTS BLUE LINE** route page and 3D scenery signage. The Overview and Vehicle HMI no longer display station names or route chainage. The cockpit position field is a generic simulated data-availability indication, not a location readout.
+
+The Vehicle HMI now displays two operating states: **DOCKING STATUS** (DOCKED / NOT DOCKED) and **PASSENGER DOOR STATUS** (OPEN / CLOSED). The Driving page uses the same operational states instead of duplicating next-station names and chainage.
+
+For the **SATO training mode**, station arrival automatically sets the simulated docking state and opens passenger doors. The driver must manually select **CLOSE DOORS (DRIVER) / DEPART** after passenger exchange. The button is unavailable until the vehicle is docked, stationary and doors are open. Separate manual door-open and passenger-complete controls are hidden in SATO mode. Non-SATO modes retain the illustrative manual open / passenger-exchange / close sequence. A normal station stop retains the existing acknowledged movement authority.
+
+These are demonstrator behaviours only. Automatic door-opening logic, platform-side selection, interlocks, door proving and SATO operational rules have not been validated against actual ART design or approved operating instructions.
