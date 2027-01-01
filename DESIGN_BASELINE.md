@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.11
+# ART Driver Operational Simulator — Design Baseline V2.12
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.11  
+**Simulator version:** Concept Prototype V2.12  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -605,3 +605,54 @@ The proposed locations and angles are visualisation values, not certified ergono
 
 ### 24.8 Version history update
 - **V2.11:** Moved and raised the seat, raised the eye point and steering wheel, moved the pedals forward under the cockpit and angled the three HMI assemblies toward the driver.
+
+
+## 25. V2.12 — Forward driver station, footwell pedal and HMI orientation adjustment
+
+### 25.1 Design review input
+The V2.11 screenshot showed a useful forward road view, but further adjustment was requested:
+- Move the seat further forward to improve the apparent road and side-scene view.
+- Move both brake and accelerator pedals further forward beneath the cockpit.
+- Increase the HMI slant toward the driver's viewing position.
+
+### 25.2 Seat and eye point
+The seat is advanced a further 0.30 m in model coordinates:
+- Seat cushion centre changes from z = +0.23 m to z = -0.07 m.
+- Seat backrest centre changes from z = +0.58 m to z = +0.28 m.
+- Camera eye point changes from z = -0.08 m to z = -0.38 m.
+- Seat heights and nominal camera eye height (1.76 m) are retained.
+
+The camera translation is coordinated with the seat translation to keep the first-person point of view consistent with the conceptual occupant position.
+
+### 25.3 Forward pedal position
+Both pedal supports and pedal plates are moved into the forward footwell:
+- Brake support and plate centre: z = -1.88 m.
+- Accelerator support and plate centre: z = -1.88 m.
+- Pedal labels are repositioned to the same forward footwell region.
+
+The existing brake and accelerator DOM IDs remain unchanged so the event handlers remain attached. This change is a visual layout assumption only; foot length, ankle movement, knee angle, heel support, pedal spacing, reach and seat travel have not been validated.
+
+### 25.4 HMI orientation
+The three HMI displays remain grouped as separate assemblies. Their orientation is changed:
+- Left system display: 20 degrees recline toward the driver and 15 degrees inward yaw.
+- Central driver display: 20 degrees recline toward the driver, 0 degrees yaw.
+- Right OCC display: 20 degrees recline toward the driver and 15 degrees inward yaw.
+
+The previous orientations were 10 degrees recline and 10 degrees inward yaw for the side displays. The change aims to make the screens more readable from the updated seated eye point. Actual display readability, viewing distance, glare, reflections and recommended glance angles need human-factors assessment.
+
+### 25.5 Retained functionality
+V2.12 retains:
+- Road / guideway visual environment.
+- Driver overview and vehicle HMI panels.
+- Simulated hydrogen / fuel-cell and propulsion status.
+- LiDAR / guidance status indicators.
+- OCC radio request / receipt / grant / withhold / acknowledgement flow.
+- Steering-wheel interaction.
+- Brake and accelerator controls.
+- Full-screen and cockpit / operations view controls.
+
+### 25.6 Verification boundary
+The source was checked for JavaScript syntax, matching HTML IDs, updated seat / pedal / HMI geometry, and retained road and interaction functions. The final ergonomic impression and rendering must still be reviewed on the HONOR Pad 9 and Meta Quest 3. No actual vehicle interface or safety-critical behaviour is represented.
+
+### 25.7 Version history update
+- **V2.12:** Advanced seat and eye point by a further 300 mm, relocated both pedals forward beneath the cockpit, and increased HMI recline / inward orientation.
