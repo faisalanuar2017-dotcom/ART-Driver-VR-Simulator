@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.66</title>
+<title>ART Driver Operational Simulator — Concept V2.67</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -68,6 +68,12 @@ body.cockpit #hud{display:none}body.cockpit #showPanel{display:block}
 #cockpitDashboardHud{display:none;position:fixed;z-index:25;top:68px;left:3vw;right:3vw;height:min(28vh,270px);grid-template-columns:minmax(0,2.25fr) minmax(190px,.78fr);gap:10px;color:#f4f8fb;pointer-events:auto}
 body.cockpit #cockpitDashboardHud{display:grid}
 #minimiseCockpitBtn{border-color:#2789a5;background:#12384a}
+#driverViewControls{display:none;align-items:center;gap:4px;padding:3px;border:1px solid #416779;border-radius:9px;background:rgba(4,23,34,.9)}
+body.cockpit #driverViewControls{display:flex}
+#driverViewControls button{padding:7px 8px;font-size:9px;border-color:#386174;background:#102b3c}
+#driverViewControls button.active{background:#146b50;border-color:#39b98a}
+@media(max-width:700px){#viewbar{gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}#driverViewControls button{padding:6px 5px;font-size:8px}}
+
 .cockpit-card{position:relative;overflow:hidden}
 .cockpit-card-title{padding-right:82px}
 .cockpit-flow-head{padding-right:218px}
@@ -220,7 +226,7 @@ body.cockpit #cockpitRouteMap{display:block}
 </style>
 </head>
 <body>
-<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><button id="fullBtn">FULL SCREEN</button></div>
+<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><div id="driverViewControls" aria-label="Driver camera view"><button type="button" data-driver-view="left">LEFT SIDE</button><button type="button" data-driver-view="front" class="active">FRONT</button><button type="button" data-driver-view="right">RIGHT SIDE</button></div><button id="fullBtn">FULL SCREEN</button></div>
 <button id="restoreCockpitHud" type="button" aria-label="Restore cockpit dashboard">SHOW COCKPIT HUD</button>
 
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
@@ -1863,7 +1869,22 @@ document.querySelectorAll(".cockpit-card[data-cockpit-panel]").forEach(card=>{
     toggle.setAttribute("aria-expanded",String(!minimised));
   });
 });
-function setCockpitHudMinimised(minimised){
+function setDriverCameraView(view){
+  const camera=document.querySelector("a-camera");
+  if(!camera)return;
+  const angles={front:0,left:78,right:-78};
+  const yaw=(angles[view]??0)*Math.PI/180;
+  const look=camera.components&&camera.components["look-controls"];
+  if(look&&look.yawObject&&look.pitchObject){
+    look.yawObject.rotation.y=yaw;
+    look.pitchObject.rotation.x=-3*Math.PI/180;
+  }else{
+    camera.setAttribute("rotation",{x:-3,y:angles[view]??0,z:0});
+  }
+  document.querySelectorAll("[data-driver-view]").forEach(button=>button.classList.toggle("active",button.dataset.driverView===view));
+}
+document.querySelectorAll("[data-driver-view]").forEach(button=>button.addEventListener("click",()=>setDriverCameraView(button.dataset.driverView)));
+
   document.body.classList.toggle("hud-minimised",!!minimised);
   $("minimiseCockpitBtn").textContent=minimised?"SHOW HUD":"MINIMISE HUD";
 }
