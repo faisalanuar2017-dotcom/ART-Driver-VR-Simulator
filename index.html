@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.98</title>
+<title>ART Driver Operational Simulator — Concept V2.99</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1299,10 +1299,22 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   <a-text value="KM 27.0" position="2.15 2.83 -7.39" width="1.8" color="#f3cf72" scale=".38 .38 .38"></a-text>
   <a-box position="0 3.88 -7.5" width="7.4" height=".11" depth=".14" color="#70838a"></a-box>
 </a-entity>
+<!-- V2.99 DRIVER VIEW: seated eye-level perspective, panoramic forward and side glazing -->
 <!-- DRIVER CABIN: compact integrated cockpit -->
 <a-plane rotation="-90 0 0" position="0 0 0" width="6.4" height="8" color="#39464d"></a-plane>
-<a-box position="-3.12 1.62 -1" width=".16" height="3.25" depth="8" color="#465860"></a-box>
-<a-box position="3.12 1.62 -1" width=".16" height="3.25" depth="8" color="#465860"></a-box>
+<!-- Panoramic side-cab glazing: lower kick panels, slim pillars and clear side windows -->
+<a-box position="-3.12 .48 -1" width=".16" height=".96" depth="8" color="#465860"></a-box>
+<a-box position="3.12 .48 -1" width=".16" height=".96" depth="8" color="#465860"></a-box>
+<a-box position="-3.12 2.91 -1" width=".16" height=".62" depth="8" color="#465860"></a-box>
+<a-box position="3.12 2.91 -1" width=".16" height=".62" depth="8" color="#465860"></a-box>
+<a-box position="-3.12 1.92 -4.90" width=".16" height="1.10" depth=".16" color="#71848c"></a-box>
+<a-box position="-3.12 1.92 -1.00" width=".16" height="1.10" depth=".16" color="#71848c"></a-box>
+<a-box position="-3.12 1.92 2.90" width=".16" height="1.10" depth=".16" color="#71848c"></a-box>
+<a-box position="3.12 1.92 -4.90" width=".16" height="1.10" depth=".16" color="#71848c"></a-box>
+<a-box position="3.12 1.92 -1.00" width=".16" height="1.10" depth=".16" color="#71848c"></a-box>
+<a-box position="3.12 1.92 2.90" width=".16" height="1.10" depth=".16" color="#71848c"></a-box>
+<a-plane position="-3.035 1.94 -2.95" rotation="0 90 0" width="3.75" height="1.08" material="color:#9bd8e8;opacity:.13;transparent:true;roughness:.12;metalness:.08;side:double"></a-plane>
+<a-plane position="3.035 1.94 -2.95" rotation="0 90 0" width="3.75" height="1.08" material="color:#9bd8e8;opacity:.13;transparent:true;roughness:.12;metalness:.08;side:double"></a-plane>
 <a-plane rotation="90 0 0" position="0 3.28 -1" width="6.2" height="8" color="#2b3941"></a-plane>
 <!-- Panoramic windscreen -->
 <a-box position="0 3.04 -4.08" width="5.9" height=".14" depth=".14" color="#71848c"></a-box>
@@ -1413,7 +1425,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </a-entity>
 
 <a-text value="ART DRIVER CABIN" position="0 2.92 -3.86" align="center" width="2.7" scale=".55 .55 .55" color="#dbe5e9"></a-text>
-<a-entity><a-camera position="0 1.76 -.38" rotation="-3 0 0" fov="70" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="true" fuseTimeout="900" raycaster="objects:.clickable;far:14"></a-cursor></a-camera></a-entity>
+<a-entity><a-camera id="driverEyeCamera" position="0 1.72 -.38" rotation="-3 0 0" fov="78" wasd-controls="enabled:false" look-controls="enabled:true"><a-cursor color="#ffd166" fuse="true" fuseTimeout="900" raycaster="objects:.clickable;far:14"></a-cursor></a-camera></a-entity>
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
