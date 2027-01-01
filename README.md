@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.7
+# ART Driver Operational Simulator — Concept Prototype V2.8
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.7  
+**Current version:** Concept V2.8  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -155,3 +155,14 @@ Changes:
 - Retained clickable dashboard buttons, steering grips and pedal controls.
 
 The new source was checked for a valid opening and closing script boundary, a single A-Frame scene, and matching HTML IDs for JavaScript element references. Live browser testing is still required.
+
+
+## V2.8 — Natural seated driver viewpoint
+
+V2.8 adjusts the A-Frame camera to provide a more natural seated eye-level view:
+- Camera eye position: 1.62 m above the conceptual cabin floor.
+- Initial pitch: 2 degrees downward to keep the gaze close to the road ahead.
+- Field of view: 70 degrees to reduce the wide-angle appearance.
+- Existing cockpit geometry, road scene, displays and interaction logic are retained.
+
+These are visualisation parameters only. They are not derived from measured ART cabin dimensions or human-factors validation.
