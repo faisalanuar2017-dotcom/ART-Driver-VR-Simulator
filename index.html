@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.15</title>
+<title>ART Driver Operational Simulator — Concept V2.16</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -39,7 +39,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.15 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.16 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -96,7 +96,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:ambient;color:#ffffff;intensity:1.3"></a-entity>
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
-<!-- V2.15 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
+<!-- V2.16 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
 <a-box position="0 -.27 -46" width="110" height=".20" depth="96" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
 <a-box id="roadSurface" position="0 -.09 -46" width="8.6" height=".16" depth="92" color="#3d454a"></a-box>
@@ -160,7 +160,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box position="-2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="0 1.17 -4.08" width="5.9" height=".13" depth=".14" color="#71848c"></a-box>
-<!-- V2.15 slim, low-profile wraparound instrument binnacle -->
+<!-- V2.16 slim, low-profile wraparound instrument binnacle -->
 <a-box position="0 .91 -2.58" width="4.72" height=".50" depth=".98" color="#cbd2d0"></a-box>
 <a-box position="0 1.16 -2.58" width="4.76" height=".075" depth="1.0" color="#303a40"></a-box>
 <!-- Compact continuous fascia: lowered to preserve the forward road sightline -->
@@ -256,6 +256,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <script>
 const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false;
+const pedalAnimationFrames={};
 function makeAudio(){
   if(audioContext) return;
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -343,11 +344,42 @@ function request(){S.requested=true;S.granted=false;S.withheld=false;S.acked=fal
 function grant(){S.granted=true;S.withheld=false;stage(7);log("ART-01, OCC: simulated movement authority granted for this training scenario. Read back and acknowledge the instruction.","OCC");refresh()}
 function withhold(){S.granted=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Remain stopped. Review the instruction before making a new request.","OCC");refresh()}
 function ack(){S.acked=true;stage(8);log("OCC, ART-01: simulated instruction acknowledged.","DRIVER");refresh()}
+function animatePedal(which){
+  const id=which==="brake"?"brake3d":"accelerator3d";
+  const pedal=$(id);
+  if(!pedal||!pedal.object3D)return;
+  if(pedalAnimationFrames[which])cancelAnimationFrame(pedalAnimationFrames[which]);
+  const startedAt=performance.now();
+  const duration=260;
+  const pushFraction=.32;
+  function frame(now){
+    const t=Math.min(1,(now-startedAt)/duration);
+    let press;
+    if(t<pushFraction){
+      const u=t/pushFraction;
+      press=1-Math.pow(1-u,3);
+    }else{
+      const u=(t-pushFraction)/(1-pushFraction);
+      press=1-Math.pow(u,2);
+    }
+    pedal.object3D.position.y=-.045*press;
+    pedal.object3D.rotation.x=(8*Math.PI/180)*press;
+    if(t<1){
+      pedalAnimationFrames[which]=requestAnimationFrame(frame);
+    }else{
+      pedal.object3D.position.y=0;
+      pedal.object3D.rotation.x=0;
+      delete pedalAnimationFrames[which];
+    }
+  }
+  pedalAnimationFrames[which]=requestAnimationFrame(frame);
+  tone(which==="brake"?330:520,.055,.018);
+}
 function steer(delta){if(!S.acked)return;S.steer=Math.max(-45,Math.min(45,S.steer+delta));$("wheelAssembly").setAttribute("rotation","0 0 "+(-S.steer));refresh()}
-function accelerate(){if(!S.acked){log("Driving input inhibited: simulated authority has not been acknowledged.","SYSTEM");return}S.pedal="PRESSED";S.speed=Math.min(35,S.speed+1.5);S.moving=true;refresh()}
-function brake(){S.pedal="BRAKE";S.speed=Math.max(0,S.speed-4);if(S.speed===0)S.moving=false;refresh()}
-function release(){S.pedal="RELEASED";refresh()}
-function stop(){S.speed=0;S.moving=false;S.pedal="BRAKE";refresh();log("Training vehicle brought to a simulated stop.","DRIVER")}
+function accelerate(){animatePedal("accelerator");if(!S.acked){log("Accelerator pressed. Simulated movement remains inhibited until authority is acknowledged.","SYSTEM");return}S.pedal="ACCELERATOR PRESSED";S.speed=Math.min(35,S.speed+1.5);S.moving=true;refresh()}
+function brake(){animatePedal("brake");S.pedal="BRAKE PRESSED";S.speed=Math.max(0,S.speed-4);if(S.speed===0)S.moving=false;refresh()}
+function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
+function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop.","DRIVER")}
 function reset(){Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,steer:0,pedal:"RELEASED",moving:false});$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
