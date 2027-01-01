@@ -1,63 +1,219 @@
-# ART Driver Operational VR Simulator — Design Baseline V1.0
+# ART Driver Operational Simulator — Design Baseline V2.0
 
-## 1. User experience
-Single trainee perspective seated in a simulated ART driver cabin. A simulated OCC controller communicates by radio messages and scripted events. No OCC perspective switching.
+**Document status:** Research and development baseline  
+**Simulator version:** Concept Prototype V2.0  
+**Scenario:** ART-001  
+**Primary perspective:** Seated ART driver  
+**Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
 
-## 2. Architecture
-1. VR Driver Environment: cabin, dashboard, displays, radio.
-2. Human Interaction: mouse/keyboard for desktop; VR controller ray interaction for headset.
-3. Simulation Engine: workflow state machine, vehicle state and scenario progression.
-4. OCC Simulation: scripted radio messages and simulated authorisation.
-5. Scenario and Rules Engine: normal and abnormal training cases, preconditions and restrictions.
-6. Assessment: action log, sequence completion and competency evidence.
+## 1. Purpose and design intent
 
-## 3. Normal scenario ART-001
-S00 Vehicle assigned
-S01 Driver reporting complete
-S02 Pre-operational inspection complete
-S03 Simulated start-up complete
-S04 System readiness verified
-S05 OCC communication established
-S06 Movement request submitted
-S07 Simulated authority granted
-S08 Departure completed
-S09 Revenue-line entry confirmed
+This project is a research and learning demonstrator exploring how to design and develop a driver-perspective simulator for an Autonomous Rapid Transit (ART) vehicle.
 
-The state machine prevents departure before an explicit simulated authority grant and driver acknowledgement.
+The conceptual simulator represents a driver cabin with a steering wheel and foot-operated accelerator and brake controls, an illustrative vehicle HMI, a hydrogen fuel-cell propulsion concept, simulated radio communication with an Operations Control Centre (OCC), and a generic movement-supervision workflow.
 
-## 4. Prototype functional behaviour
-- Driver reporting advances S00 to S01.
-- Cabin inspection advances S01 to S02.
-- Simulated start-up advances S02 to S03.
-- System check advances S03 to S04.
-- OCC call advances S04 to S05.
-- Movement request advances S05 to S06.
-- Scripted OCC response grants simulated authority and advances to S07.
-- Driver acknowledgement enables departure.
-- Departure advances to S08.
-- Revenue-line confirmation advances to S09.
+The project is intended to support experimentation with 3D environments, human-machine interaction, vehicle-state simulation, scenario logic, radio interaction and immersive VR development. It is not an approved operational simulator, a validated representation of the SMSB ART vehicle, or a vehicle-control application.
 
-## 5. Software structure
-Prototype V1 uses A-Frame 1.7.0, HTML, CSS and JavaScript in one file for easy installation. A later production-oriented structure should separate:
-- `src/core/ScenarioStateMachine.js`
-- `src/vehicle/VehicleModel.js`
-- `src/occ/OCCController.js`
-- `src/radio/RadioService.js`
-- `src/assessment/AssessmentLogger.js`
-- `src/ui/DashboardUI.js`
-- `assets/models/`
-- `assets/audio/`
-- `scenarios/ART-001.json`
+## 2. Design principles
 
-## 6. Future data model
-Each event should capture event ID, scenario ID, simulated timestamp, actor, action, previous state, new state, result and assessment tag. Do not record personal data unless required and governed.
+1. **Driver-perspective experience:** The trainee remains in a seated, forward-facing driver perspective.
+2. **Conceptual engineering design:** Cabin layout, display arrangement and control placement are independently designed as a conceptual model. Actual vehicle conformity is not claimed.
+3. **Separation of functions:** Driver inputs, vehicle/HMI state, propulsion concept, guidance concept, OCC communication, movement authority and scenario logic are represented as distinct functional areas.
+4. **Explicit OCC decision:** A driver's movement request does not automatically grant authority. A separate simulated OCC action is required, followed by driver acknowledgement.
+5. **Research-only modelling:** Vehicle states, system indications, movement response and radio messages are illustrative.
+6. **No live interfaces:** The prototype is disconnected from all real ART, hydrogen, guidance, signalling, OCC and operational systems.
 
-## 7. Safety and assurance boundary
-The prototype is for concept demonstration and learning only. It is not a real vehicle controller, safety assurance tool, operational OCC connection or approved competency assessment device. No real ART interfaces are present. Operational terminology, start-up sequence, vehicle indications, radio protocol, movement authority and acceptance criteria must be sourced from approved ART documentation and validated by authorised operations, engineering, safety and training personnel.
+## 3. Conceptual cockpit and driver controls
 
-## 8. Next development increments
-- V1.1: improve 3D cockpit fidelity using approved cabin reference drawings and photos.
-- V1.2: add radio audio, selectable scripted OCC responses and withheld-authority branch.
-- V1.3: add abnormal scenarios and detailed assessment event logging.
-- V2.0: instructor-controlled scenario console and multi-session reporting.
-- Later: Unity/OpenXR implementation if higher-fidelity physical interaction, advanced simulation or integration is required.
+### 3.1 Driver position and cabin
+
+- Seated driver eye position and first-person camera.
+- Conceptual cabin shell and panoramic front windscreen.
+- Forward external guideway scene.
+- Dashboard and HMI arrangement.
+- Steering wheel positioned in front of the driver.
+- Footwell with separate illustrative brake and accelerator pedals.
+- Left-side system status area and right-side OCC radio area.
+
+### 3.2 Driver controls
+
+| Control | Conceptual role | V2.0 implementation |
+|---|---|---|
+| Steering wheel | Driver steering input | Button-based left/right input changes the displayed steering angle and wheel orientation |
+| Accelerator pedal | Driver propulsion demand | Simulated press increases the displayed speed in discrete increments |
+| Brake pedal | Driver braking input | Simulated press decreases the displayed speed in discrete increments |
+| Release pedals | Release foot-control input | Returns the pedal indication to released |
+| Controlled stop | Training convenience action | Sets the simulated speed to zero and records an event |
+
+The current speed response is deliberately simplified. It is not a physical vehicle-dynamics model and does not represent actual ART steering, acceleration, braking, traction or handling performance.
+
+## 4. Vehicle HMI concept
+
+The vehicle HMI is organised around the following conceptual information groups.
+
+| HMI group | Intended information |
+|---|---|
+| Vehicle identity and mode | Vehicle identifier and simulated operating mode |
+| Hydrogen / fuel-cell concept | Illustrative hydrogen-system and fuel-cell state |
+| Propulsion | Illustrative propulsion readiness |
+| Guidance | Illustrative LiDAR/guidance availability |
+| Steering | Illustrative steering-system status |
+| Braking | Illustrative braking-system status |
+| Communication | OCC radio-link status |
+| Movement authority | Request, grant and acknowledgement state |
+| Driving information | Simulated speed and steering input |
+| Event log | Driver actions, OCC messages and scenario events |
+
+No real hydrogen pressure, fuel-cell operating limits, purge sequence, isolation state, safety interlock, diagnostic code, alarm threshold or manufacturer-specific start-up logic is modelled. HMI labels and values are not manufacturer data.
+
+## 5. Hydrogen propulsion concept
+
+The simulator includes a conceptual hydrogen/fuel-cell status area to explore how propulsion-system information may be presented to a driver.
+
+V2.0 currently uses simplified illustrative states, including standby and simulated ready. It does not calculate hydrogen consumption, fuel-cell power, battery energy, thermal state, high-pressure storage, ventilation, leak detection or hydrogen safety logic.
+
+Any future hydrogen-system model must remain an abstract research model unless supported by reliable system architecture, equipment data and authorised technical requirements. Real operating instructions and safety responses must not be inferred from this prototype.
+
+## 6. Guidance and movement-supervision concept
+
+The design recognises a conceptual separation between:
+- Driver steering and foot controls.
+- Vehicle propulsion and braking.
+- Onboard monitoring and vehicle HMI.
+- Guidance / LiDAR concept.
+- OCC communication.
+- Movement supervision and authority.
+
+The prototype uses the neutral term **movement supervision**. It does not establish that the actual ART uses CBTC. CBTC-specific architecture, messages, movement-authority logic, train-control functions or interfaces must not be introduced as factual ART characteristics until the project's approved system architecture confirms them.
+
+## 7. OCC communication and authority workflow
+
+The OCC function is represented as a simulated training role. V2.0 provides:
+- Establish simulated radio communication.
+- Submit a simulated movement request.
+- Display a separate simulated OCC grant action.
+- Record driver acknowledgement.
+- Enable simplified driving interactions only after acknowledgement of the simulated authority.
+
+The radio dialogue and authority messages are examples created for the demonstrator. They are not approved SMSB radio phraseology, communications protocol, operational authority or permission to move.
+
+## 8. Scenario ART-001 — normal training sequence
+
+| Stage | Scenario state | V2.0 behaviour |
+|---|---|---|
+| S00 | Vehicle assigned | Initial state; ART-01 assigned for training |
+| S01 | Driver reporting complete | Driver reporting action recorded |
+| S02 | Cabin inspection complete | Inspection action recorded |
+| S03 | Simulated start-up complete | Illustrative hydrogen/fuel-cell and propulsion state set to simulated ready |
+| S04 | System readiness reviewed | Illustrative HMI review marks selected conceptual status items available |
+| S05 | OCC communication established | Simulated radio link is established and event logged |
+| S06 | Movement request submitted | Driver request recorded; no automatic grant occurs |
+| S07 | Simulated authority granted | Separate OCC-role action records the simulated grant |
+| S08 | Simulated authority acknowledged | Driver acknowledgement recorded; simplified driving controls become available |
+
+V2.0 does not yet implement a validated route, actual departure movement, revenue-line entry, stopping points, speed profile, traffic signal priority or operational journey. These are potential future research increments, subject to a defined and validated scenario model.
+
+## 9. Software and runtime architecture
+
+### 9.1 Current prototype implementation
+
+V2.0 is a single-page web application using:
+- HTML for the application structure.
+- CSS for the operations panel, HMI tabs and responsive layout.
+- JavaScript for scenario state, UI updates, event logging and simple control behaviour.
+- A-Frame 1.7.0 for the 3D scene and WebXR entry.
+- A-Frame CDN dependency for loading the framework.
+
+### 9.2 Logical modules
+
+The current single-file implementation combines functions that may be separated as the project develops:
+
+1. Driver Interface — operational panel, HMI tabs and cockpit view.
+2. Cabin and Interaction — 3D cabin, steering wheel, pedals and clickable controls.
+3. Vehicle State Model — illustrative propulsion, guidance, steering, braking and speed state.
+4. HMI Presentation — vehicle status, warnings/indications and driving information.
+5. Radio / OCC Simulation — simulated communication, request, grant and acknowledgement.
+6. Scenario State Machine — workflow sequencing and state gating.
+7. Event Logger — driver and OCC events displayed in the event log.
+8. VR Interaction — A-Frame camera, cursor and controller laser interaction.
+
+### 9.3 Candidate modular structure for later development
+
+```text
+src/
+  core/
+    ScenarioStateMachine.js
+    EventBus.js
+  cabin/
+    CabinScene.js
+    DriverControls.js
+  vehicle/
+    VehicleState.js
+    SteeringModel.js
+    PropulsionModel.js
+    BrakeModel.js
+  hmi/
+    DriverHMI.js
+    SystemStatus.js
+  occ/
+    OCCController.js
+    RadioService.js
+    MovementSupervision.js
+  scenarios/
+    ART-001.json
+  assessment/
+    AssessmentLogger.js
+assets/
+  models/
+  textures/
+  audio/
+index.html
+README.md
+DESIGN_BASELINE.md
+```
+
+This is a proposed future structure; V2.0 currently keeps the implementation in `index.html`.
+
+## 10. Interaction and device support
+
+- Desktop: mouse interaction with the operations panel and 3D scene.
+- Tablet: touch interaction with the responsive operations interface and 3D scene.
+- VR: A-Frame WebXR entry and controller laser interaction are included as a prototype capability.
+- Meta Quest 3: intended future immersive test platform, subject to browser/WebXR compatibility and interaction testing.
+
+The prototype loads A-Frame from a CDN and therefore requires internet access. Immersive WebXR normally requires a supported browser and secure origin such as HTTPS or localhost.
+
+## 11. Research limitations and assurance boundary
+
+This is a disconnected research and learning demonstrator. It has no connection to an ART vehicle, hydrogen equipment, LiDAR, signalling, CBTC, OCC or any operational network.
+
+The following are not validated or implemented as real system functions:
+- Actual ART cabin geometry and control placement.
+- Actual hydrogen/fuel-cell start-up and shutdown logic.
+- Vehicle diagnostic values, alarms, limits and interlocks.
+- Actual steering, propulsion and braking dynamics.
+- Actual LiDAR/guidance behaviour.
+- Actual movement-control or signalling architecture.
+- Actual OCC radio protocol and movement-authority process.
+- Operational driving rules, restrictions and emergency responses.
+- Formal competency standards or assessment criteria.
+
+The simulator must not be used for real vehicle operation, operational decision-making or formal competency assessment. Any future formal training use would require a defined verification and validation programme and review by appropriately authorised operations, engineering, safety and training personnel against approved project documentation.
+
+## 12. Future development roadmap
+
+| Increment | Research / development focus |
+|---|---|
+| V2.0 | Conceptual cockpit, steering/pedal interactions, illustrative hydrogen HMI, OCC communication and generic movement-supervision workflow |
+| V2.5 | Improve cabin proportions, seated viewpoint, external scenery, control interaction and visual HMI layout |
+| V3.0 | Develop structured vehicle-state models, configurable scenarios, illustrative fault states and event logging |
+| V3.5 | Explore more detailed vehicle dynamics and subsystem simulation using explicit assumptions and test cases |
+| V4.0 | Improve immersive VR interaction for Meta Quest 3 and evaluate Unity/OpenXR if appropriate |
+| V5.0 | Explore instructor configuration, scenario scoring, replay and research assessment reports |
+
+## 13. Version history
+
+- **V1.0:** Initial browser-based driver-cabin demonstrator and scripted OCC workflow.
+- **V1.1:** Corrected the 3D cabin view and windscreen visibility.
+- **V1.2:** Added operations-panel and cockpit viewing modes.
+- **V2.0:** Introduced the conceptual steering/accelerator/brake arrangement, illustrative hydrogen/fuel-cell HMI, OCC request/grant/acknowledgement workflow and generic movement-supervision concept.
