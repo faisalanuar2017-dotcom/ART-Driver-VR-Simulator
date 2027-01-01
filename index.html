@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.32</title>
+<title>ART Driver Operational Simulator — Concept V2.33</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -21,6 +21,16 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 .tile b{display:block;color:#9db3c1;font-size:9px;margin-bottom:4px}.good{color:#7de0a8}.pending{color:#ffd166}.fault{color:#ff8585}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
 #radioLog{height:100px;overflow:auto;background:#0d1b28;border:1px solid #385368;border-radius:7px;padding:7px;font-size:10px;line-height:1.4}
+.workflow{margin:9px 0;padding:9px;border:1px solid #466276;border-radius:8px;background:#102838}
+.workflow-head{font-size:10px;font-weight:800;letter-spacing:.35px;color:#9fd6eb;margin:0 0 5px}
+.workflow-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,1fr);align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #294455}
+.workflow-row:last-of-type{border-bottom:0}
+.workflow-row strong{font-size:10px;color:#eaf3f8;line-height:1.2}
+.workflow-state{font-size:10px;font-weight:800;text-align:right;line-height:1.2}
+.workflow-state.good{color:#7de0a8}.workflow-state.pending{color:#ffd166}.workflow-state.fault{color:#ff8585}
+.workflow-actions{margin:8px 0 0}
+.workflow-actions button{width:100%;font-size:10px}
+
 #occFeedback{border:1px solid #5a7486;background:#102b3a;border-radius:8px;padding:9px;margin:8px 0;font-size:11px;line-height:1.4}
 #occFeedback strong{display:block;color:#9fd6eb;margin-bottom:4px}
 .line{padding:3px 0;border-bottom:1px solid #20384a}
@@ -52,7 +62,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.32 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.33 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -65,6 +75,14 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>OCC COMMUNICATION</b><span id="comm" class="pending">NOT ESTABLISHED</span></div>
 <div class="tile"><b>MOVEMENT AUTHORITY</b><span id="authority" class="pending">NOT REQUESTED</span></div>
 <div class="tile"><b>SIMULATED VEHICLE SPEED</b><span id="speedTile" class="good">0 km/h</span></div>
+</div>
+<div class="workflow" aria-label="Live OCC communication and movement authority workflow">
+  <div class="workflow-head">OCC RADIO & MOVEMENT AUTHORISATION — LIVE STATUS</div>
+  <div class="workflow-row"><strong>5 · CALL OCC</strong><span id="overviewCallState" class="workflow-state pending">WAITING FOR SYSTEM CHECK</span></div>
+  <div class="workflow-row"><strong>6 · REQUEST AUTHORITY</strong><span id="overviewRequestState" class="workflow-state pending">LOCKED — CALL OCC FIRST</span></div>
+  <div class="workflow-row"><strong>OCC DECISION</strong><span id="overviewOccDecisionState" class="workflow-state pending">NO REQUEST RECEIVED</span></div>
+  <div class="workflow-row"><strong>7 · DRIVER ACKNOWLEDGEMENT</strong><span id="overviewAckState" class="workflow-state pending">WAITING FOR OCC GRANT</span></div>
+  <div class="workflow-actions"><button id="openOccTab" type="button">OPEN OCC RADIO PANEL</button></div>
 </div>
 <div class="actions">
 <button id="report">1 · REPORT FOR DUTY</button><button id="inspect" disabled>2 · CABIN INSPECTION</button>
@@ -431,7 +449,15 @@ function refresh(){
 set("hydrogen",S.started?"SIMULATED READY":"STANDBY",S.started?"good":"pending");set("prop",S.started?"SIMULATED READY":"NOT READY",S.started?"good":"pending");
 set("lidar",S.checked?"SIMULATED AVAILABLE":"NOT CHECKED",S.checked?"good":"pending");set("comm",S.radio?"CONNECTED":"NOT ESTABLISHED",S.radio?"good":"pending");
 set("authority",S.granted?(S.acked?"ACKNOWLEDGED":"GRANTED"):S.withheld?"WITHHELD":(S.requested?"PENDING":"NOT REQUESTED"),S.granted?"good":S.withheld?"fault":"pending");
-$("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
+  const workflowStatus=(id,message,state)=>{
+    const node=$(id);
+    if(node){node.textContent=message;node.className="workflow-state "+state;}
+  };
+  workflowStatus("overviewCallState",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING — COMPLETE SYSTEM CHECK",S.radio?"good":"pending");
+  workflowStatus("overviewRequestState",S.acked?"REQUEST COMPLETED — ACKNOWLEDGED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REVIEW":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?"READY — REQUEST VIA OCC RADIO":"LOCKED — CALL OCC FIRST",S.acked||S.granted?"good":S.withheld?"fault":"pending");
+  workflowStatus("overviewOccDecisionState",S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO RADIO LINK",S.granted||S.acked?"good":S.withheld?"fault":"pending");
+  workflowStatus("overviewAckState",S.acked?"DRIVER ACKNOWLEDGED":S.granted?"GRANTED — ACKNOWLEDGEMENT REQUIRED":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.acked?"good":S.granted?"pending":S.withheld?"fault":"pending");
+  $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
 $("call").disabled=!S.checked||S.radio;$("request").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=!S.granted||S.acked;
 $("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=!S.radio||(S.requested&&!S.withheld)||S.granted;
 $("pttButton").disabled=!S.radio;$("transmitRadio").disabled=!S.radio;$("speakOcc").disabled=!S.radio||!latestOccMessage;$("occGrant").disabled=!S.requested||S.granted||S.withheld||S.acked;$("occWithhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack2").disabled=!S.granted||S.acked;
@@ -605,6 +631,7 @@ function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{c
 function stop(){animatePedal("brake");S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
 function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,withheld:false,acked:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false});$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
+$("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
 $("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
