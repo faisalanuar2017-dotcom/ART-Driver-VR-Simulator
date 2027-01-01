@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.38
+# ART Driver Operational Simulator — Concept Prototype V2.39
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.38  
+**Current version:** Concept V2.39  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -555,3 +555,16 @@ V2.38 makes the selected driving mode visible to the simulated CBTC and OCC stat
 - A mode change while stationary updates the OCC awareness display and clears any previous request / authority / acknowledgement state so the sequence must be repeated.
 
 This represents a simulated mode-registration / OCC-awareness workflow only. It does not create a real CBTC network connection, transmit a real vehicle mode telegram, or prove that the actual ART CBTC architecture uses these labels or this communication path.
+
+
+## V2.39 — ART movement sound effect
+
+V2.39 adds a generated, speed-responsive propulsion / rolling sound to the existing SOUND ON/OFF system.
+
+- The movement sound is created using the Web Audio API after the user enables SOUND ON, preserving browser audio-permission behaviour.
+- A soft low-frequency motor hum and filtered rolling-noise layer fade in when the simulated vehicle is moving above zero speed.
+- Motor pitch, filter character and rolling-noise level rise with simulated speed.
+- The sound smoothly fades out when the vehicle stops, speed returns to zero, or SOUND OFF is selected.
+- Existing radio tones, cockpit ambience and CBTC / OCC workflow are retained.
+
+The sound is synthesised for training feedback. It is not a recording, acoustic measurement or verified sound profile of an actual ART vehicle.
