@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.19
+# ART Driver Operational Simulator — Concept Prototype V2.20
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.19  
+**Current version:** Concept V2.20  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -363,3 +363,18 @@ V2.19 adds an integrated simulated speed indication and a controlled radio voice
 Voice recognition / synthesis is a browser capability and may not be available on every device or browser. Typed-message transmission remains available as a fallback.
 
 All radio phrases are generic training examples. They are not approved SMSB radio phraseology or an operational instruction.
+
+
+## V2.20 — Larger, centred HMI speed indication
+
+V2.20 improves the legibility of the numerical vehicle-speed indication.
+
+- Increased the central 3D HMI speed-number scale from 0.58 to 0.96.
+- Repositioned the numerical value to the centre of the circular speed-ring graphic.
+- Increased the unit label to 0.25 scale and centred it beneath the digits.
+- Repositioned and widened the speed bar so it aligns beneath the speed ring and updates across its full length.
+- Increased the 2D Vehicle HMI speed readout to 23 px, bold, with a slightly taller progress bar.
+- Kept the same live S.speed data binding for both displays.
+- Retained the road-motion loop, accelerator/brake behaviour, radio push-to-talk, typed-message fallback and spoken OCC response.
+
+The numeric size and panel arrangement are visual design values for the prototype. Final speed-display legibility, glance time, visual angle and hierarchy require evaluation at the intended display size and driver eye point.
