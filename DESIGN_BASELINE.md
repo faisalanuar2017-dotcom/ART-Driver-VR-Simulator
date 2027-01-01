@@ -1448,3 +1448,39 @@ For SATO / RM, the generic training ATP layer monitors 45 km/h at the Building A
 The committed source was checked for JavaScript syntax, unique element IDs, resolved DOM references, retained 80 km/h maximum, the two exact zone boundaries, updated 45 / 75 km/h values, dynamic active-zone status, automatic stop and authority cancellation, CBTC reset and fresh OCC grant / acknowledgement gates, and updated version / documentation labels. These are source-level checks only. The browser deployment and physical tablet / VR interactions still require user-side verification.
 
 The 45 / 75 / 80 km/h values and distance references are illustrative training parameters only. They are not an approved ART speed profile, surveyed alignment, building proximity rule, tangent / curve restriction, certified ATP curve or safety case. “Tangen” is retained as the user-provided zone name pending confirmation of the official place / route spelling.
+
+
+## 52. V2.43 — Open-area ATP limit and passenger stations on the existing route
+
+### 52.1 Route intent
+Retain the user's existing straight-road route scene and introduce two station stops along it. The former Tangen Area speed restriction is removed. The concept ATP profile is 75 km/h in open sections and 45 km/h on station approaches. The simulator's absolute speed ceiling remains 80 km/h; under SATO / RM, ATP intervention is expected above the lower active limit.
+
+### 52.2 Demonstration route profile
+
+| Route reference | Location / activity | Simulated limit / action |
+|---|---|---|
+| 0.000 km to 0.100 km | Open area | ATP limit 75 km/h |
+| 0.100 km to 0.150 km | Approach to ART Station 01 | ATP limit 45 km/h |
+| 0.150 km | ART Station 01 | Normal station stop; passenger exchange |
+| 0.150 km to 0.200 km | Station 01 to Station 02 / approach | ATP limit 45 km/h |
+| 0.200 km | ART Station 02 | Normal station stop; passenger exchange |
+| Beyond 0.200 km | Open area | ATP limit 75 km/h |
+
+Distances are odometer references in metres expressed as kilometres. They are not surveyed coordinates. The requested 150 and 200 distance references are interpreted as 150 m and 200 m so they fit this short demonstrator route; a true 150 km / 200 km route would require a substantially different route scale and scenario structure.
+
+### 52.3 Station visualisation and passenger sequence
+Two roadside ART station platforms with canopy, station sign and simplified waiting-passenger figures are added to the existing straight road. Their visual locations move with the road scenery at 150 m and 200 m. On crossing each station reference, the simulator stops at the odometer point without cancelling acknowledged movement authority. The driver follows this sequence:
+1. Vehicle stopped at station.
+2. Open doors / start disembarkation.
+3. Complete passenger disembarkation.
+4. Close doors / depart.
+
+The next station is shown on the Driving and Vehicle HMI panels. Accelerator use is inhibited until passenger exchange and door closure are complete. The previously acknowledged movement authority remains in force for normal departure; a new OCC grant is not required solely because of a normal station stop.
+
+### 52.4 ATP intervention and authority reset
+With SATO or RM selected, the generic ATP layer supervises 75 km/h in open areas and 45 km/h on station approaches. An overspeed intervention remains separate from a normal station stop: it stops the vehicle, cancels the prior request / grant / MA / acknowledgement, and requires CBTC mode reset, mode re-selection and registration, a new request, explicit OCC grant and a new driver acknowledgement. ATP-CutOut continues to disable the generic demonstrator ATP intervention.
+
+### 52.5 Verification boundary
+The HTML source was checked for JavaScript syntax, unique HTML IDs, resolved DOM references, correct open-area and station-approach limits, station references at 0.150 km and 0.200 km, station scene groups and road markings, station crossing detection, passenger exchange actions, authority retention on normal station departure, route reset geometry, and retained ATP / OCC re-authorisation behaviour. These are source-level checks only. Browser visual fit, tablet controls and Meta Quest presentation still need to be checked in the user's session.
+
+All distances, station geometry, passenger exchange, speed limits and stopping logic are illustrative software features. No actual ART route alignment, platform dimensions, passenger door controls, timetable, braking curves, statutory speed restrictions or operating procedures have been verified or implemented.
