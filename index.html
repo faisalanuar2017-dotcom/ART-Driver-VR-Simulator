@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.21</title>
+<title>ART Driver Operational Simulator — Concept V3.22</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1927,7 +1927,9 @@ function roadMotionFrame(now){
       }
       if(S.started&&S.routeSet&&dt>0){
         opposing.object3D.position.z+=(45*dt/3600)*ROUTE_VISUAL_METRES_PER_KM;
-        if(opposing.object3D.position.z>-18){
+        // Keep ART-02 visible as it approaches, passes alongside ART-01, and clears the cab.
+        // Recycle only after the rear of the opposing vehicle has passed the driver.
+        if(opposing.object3D.position.z>18){
           opposing.object3D.visible=false;
           opposing.object3D.position.z=-150;
         }else{
