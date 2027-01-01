@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.17
+# ART Driver Operational Simulator — Concept Prototype V2.18
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.17  
+**Current version:** Concept V2.18  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -320,3 +320,20 @@ V2.17 responds to the V2.16 tablet test report that selecting the physical 3D pe
 - The continuous road surface and edge / corridor lines remain fixed as the visual reference surface.
 
 This is a simple kinematic visual demonstrator. It does not model actual ART traction, steering geometry, CBTC movement authority, braking curves, acceleration limits, ride dynamics, route geometry or vehicle telemetry.
+
+
+## V2.18 — Movement diagnosis and visible motion test
+
+V2.18 responds to the user report that the vehicle did not appear to move after accelerator selection.
+
+Changes:
+- Added a movement-state tile to the Driving page. It displays STOPPED or MOVING — ROAD SCENERY ACTIVE.
+- Added a dedicated MOTION TEST button on the Driving page. It is disabled until the separate simulated OCC authority has been granted and acknowledged. When enabled, it sets the visual training speed to 15 km/h to provide a clear test of the motion-rendering loop.
+- Increased the simulated speed increment per accelerator press from 5 km/h to 10 km/h, capped at 35 km/h.
+- Increased the simulated speed reduction per brake press from 5 km/h to 10 km/h, bounded at zero.
+- Added more evenly spaced road centre-line dashes so forward movement is easier to see from the driver's viewpoint.
+- Changed the road-motion loop to require both a positive speed and the moving flag.
+- Retained the authority gate. Accelerator and motion-test inputs do not enable traction before the OCC grant and driver acknowledgement.
+- Retained the existing 3D pedal click handlers and pedal animation.
+
+Use the root GitHub Pages URL for testing; the earlier version-specific subfolder URL returned a 404 in the user's browser. The motion test is a diagnostic visual control, not a representation of actual ART propulsion or control behaviour.
