@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.89</title>
+<title>ART Driver Operational Simulator — Concept V2.90</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -414,10 +414,40 @@ body.cockpit #cockpitDashboardHud [data-cockpit-panel="cbtc"] .status-indicator{
 body.cockpit #cockpitDashboardHud [data-cockpit-panel="cbtc"] .cockpit-marker{
  width:15px!important;height:15px!important;font-size:9px!important;
 }
+
+/* V2.90: three distinct operating workspaces, sharing the same live simulation state. */
+#viewbar button.workspace-active{background:#146b50;border-color:#39b98a;color:#fff}
+body.cockpit.cockpit-mode #cockpitDashboardHud{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="workflow"],
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="faults"]{display:none!important}
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"],
+body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="doors"]{display:block!important}
+body.cockpit.troubleshooting-view #cockpitDashboardHud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-rows:minmax(220px,auto)!important;align-content:start!important;overflow-y:auto!important}
+body.cockpit.troubleshooting-view #cockpitDashboardHud [data-cockpit-panel="workflow"],
+body.cockpit.troubleshooting-view #cockpitDashboardHud [data-cockpit-panel="doors"]{display:none!important}
+body.cockpit.troubleshooting-view #cockpitDashboardHud [data-cockpit-panel="faults"],
+body.cockpit.troubleshooting-view #cockpitDashboardHud [data-cockpit-panel="cbtc"]{display:block!important}
+body.cockpit.occ-checklist-view #cockpitDashboardHud{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(190px,auto)!important;align-content:start!important;overflow-y:auto!important}
+body.cockpit.occ-checklist-view #cockpitDashboardHud [data-cockpit-panel="cbtc"],
+body.cockpit.occ-checklist-view #cockpitDashboardHud [data-cockpit-panel="faults"],
+body.cockpit.occ-checklist-view #cockpitDashboardHud [data-cockpit-panel="doors"]{display:none!important}
+body.cockpit.occ-checklist-view #cockpitDashboardHud [data-cockpit-panel="workflow"]{display:block!important;min-height:230px!important}
+body.cockpit.troubleshooting-view #cockpitDashboardHud .cockpit-card,
+body.cockpit.occ-checklist-view #cockpitDashboardHud .cockpit-card{height:auto!important;min-height:220px!important;overflow:visible!important}
+body.cockpit.troubleshooting-view #cockpitDashboardHud .cockpit-card-body,
+body.cockpit.occ-checklist-view #cockpitDashboardHud .cockpit-card-body{height:auto!important;overflow:visible!important}
+body.cockpit.troubleshooting-view #cockpitRouteMap,
+body.cockpit.occ-checklist-view #cockpitRouteMap{display:none!important}
+@media(max-width:700px){
+ #viewbar{max-width:calc(100vw - 12px);gap:3px}
+ #viewbar button{font-size:8px;padding:7px 6px}
+ body.cockpit.cockpit-mode #cockpitDashboardHud{grid-template-columns:1fr 1fr!important;height:min(45vh,360px)!important}
+ body.cockpit.troubleshooting-view #cockpitDashboardHud{grid-template-columns:1fr!important}
+}
 </style>
 </head>
 <body>
-<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><div id="driverViewControls" aria-label="Driver camera view"><button type="button" data-driver-view="left">LEFT 90°</button><button type="button" data-driver-view="front" class="active">FRONT</button><button type="button" data-driver-view="right">RIGHT 90°</button><span id="driverStationSideReadout">STATION SIDE: WAITING FOR STATION</span></div><button id="troubleshootViewBtn" type="button">TROUBLESHOOTING VIEW</button><button id="fullBtn">FULL SCREEN</button></div>
+<div id="viewbar"><button id="soundBtn" class="warn">SOUND OFF</button><button id="cockpitBtn">COCKPIT VIEW</button><button id="occChecklistViewBtn" type="button">OCC AUTHORISATION</button><button id="minimiseCockpitBtn" type="button" style="display:none">MINIMISE HUD</button><div id="driverViewControls" aria-label="Driver camera view"><button type="button" data-driver-view="left">LEFT 90°</button><button type="button" data-driver-view="front" class="active">FRONT</button><button type="button" data-driver-view="right">RIGHT 90°</button><span id="driverStationSideReadout">STATION SIDE: WAITING FOR STATION</span></div><button id="troubleshootViewBtn" type="button">TROUBLESHOOTING VIEW</button><button id="fullBtn">FULL SCREEN</button></div>
 <button id="restoreCockpitHud" type="button" aria-label="Restore cockpit dashboard">SHOW COCKPIT HUD</button>
 
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
@@ -2143,8 +2173,22 @@ $("hmiCloseDoorsDepart").onclick=closeDoorsAndDepart;$("hmiDwellSetting").addEve
 $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
 setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Selected passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
-$("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
-$("troubleshootViewBtn").onclick=()=>{const active=document.body.classList.toggle("troubleshooting-view");document.body.classList.toggle("cockpit",active);$("cockpitBtn").textContent=active?"OPERATIONS VIEW":"COCKPIT VIEW";$("troubleshootViewBtn").textContent=active?"EXIT TROUBLESHOOTING":"TROUBLESHOOTING VIEW";document.body.classList.remove("hud-minimised");};
+function setWorkspaceView(view){
+  document.body.classList.add("cockpit");
+  document.body.classList.remove("cockpit-mode","troubleshooting-view","occ-checklist-view","hud-minimised");
+  if(view==="cockpit")document.body.classList.add("cockpit-mode");
+  if(view==="troubleshooting")document.body.classList.add("troubleshooting-view");
+  if(view==="occ")document.body.classList.add("occ-checklist-view");
+  $("cockpitBtn").classList.toggle("workspace-active",view==="cockpit");
+  $("troubleshootViewBtn").classList.toggle("workspace-active",view==="troubleshooting");
+  $("occChecklistViewBtn").classList.toggle("workspace-active",view==="occ");
+  $("cockpitBtn").textContent="COCKPIT VIEW";
+  $("troubleshootViewBtn").textContent="TROUBLESHOOTING";
+  $("occChecklistViewBtn").textContent="OCC AUTHORISATION";
+}
+$("cockpitBtn").onclick=()=>setWorkspaceView("cockpit");
+$("troubleshootViewBtn").onclick=()=>setWorkspaceView("troubleshooting");
+$("occChecklistViewBtn").onclick=()=>setWorkspaceView("occ");
 document.querySelectorAll(".cockpit-card[data-cockpit-panel]").forEach(card=>{
   const toggle=card.querySelector(".cockpit-panel-toggle");
   if(!toggle)return;
