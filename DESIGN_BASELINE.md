@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.27
+# ART Driver Operational Simulator — Design Baseline V2.28
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.27  
+**Simulator version:** Concept Prototype V2.28  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1093,3 +1093,23 @@ The central speed numeral remains at `2.0 2.0 2.0`. The circular gauge remains a
 
 ### 36.4 Verification boundary
 The updated HTML was checked for JavaScript syntax, duplicate element IDs and unresolved references used by the JavaScript. The committed source was fetched again to verify the new text scales and retained speed-gauge geometry. These checks do not replace visual confirmation on the HONOR Pad 9 and Meta Quest 3; actual legibility and line fit should be reviewed at the driver's seated eye point. The prototype is for training and research only and has no live ART or OCC connection.
+
+
+## 37. V2.28 — Substantial HMI typography enlargement
+
+### 37.1 Driver feedback and design response
+The tablet screenshot review showed that the V2.27 font adjustment remained too small at the driver's displayed view. V2.28 therefore applies a larger step-change rather than a marginal increment.
+
+### 37.2 Font hierarchy
+- Left, centre and right panel headings: scale `0.38 0.38 0.38`.
+- Operational status text across the three panels: scale `0.34 0.34 0.34`.
+- `km/h` unit label: scale `0.36 0.36 0.36`.
+- START / CHECK and OCC RADIO dashboard labels: scale `0.30 0.30 0.30`.
+
+The effective text-wrap widths were reduced in proportion to the larger scale, while wording was shortened to keep the status rows within the existing panel width.
+
+### 37.3 Unchanged HMI geometry and speed gauge
+The cockpit panel locations and overall dashboard arrangement are retained. The central speed digits remain at scale `2.0 2.0 2.0`; the circular gauge remains at inner radius `0.095`, outer radius `0.112`, and position `-.45 0 .095`.
+
+### 37.4 Verification boundary
+The updated source was checked for JavaScript syntax, duplicate HTML IDs and unresolved JavaScript references. The committed file was fetched again to verify the HMI text scales and retained speed-gauge settings. Actual legibility, line fit and visual balance still require confirmation on the HONOR Pad 9 and Meta Quest 3. The prototype remains for training and research only, without live ART or OCC interfaces.
