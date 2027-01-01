@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.30
+# ART Driver Operational Simulator — Concept Prototype V2.31
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.30  
+**Current version:** Concept V2.31  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -455,3 +455,16 @@ V2.30 makes the two requested readiness lines substantially larger after the pri
 - The central speed value remains at scale `2.0`; the circular speed gauge remains unchanged.
 
 The current build should be loaded with a fresh cache-busting URL. Final appearance and line fit still require user-side visual confirmation.
+
+
+## V2.31 — Simulated hydrogen consumption during movement
+
+V2.31 adds a dynamic hydrogen-level display to the central driver HMI.
+
+- Simulated H2 level initialises at `100.0%` and is displayed as a numeric percentage with a horizontal level bar.
+- H2 level decreases only while the simulated vehicle is moving, the simulated speed is above zero, and the hydrogen/fuel-cell start-up state is active.
+- The illustrative consumption rule is `H2 percentage points consumed = speed (km/h) × 0.001 × elapsed seconds`. For example, this produces a simulated reduction of about 0.9 percentage points per minute at 15 km/h and 2.1 points per minute at 35 km/h.
+- Consumption pauses when the vehicle is stopped or speed reaches zero. The display bar changes from green to amber and then red as the simulated level falls.
+- Reset restores the simulated H2 level to `100.0%`.
+
+The rate is an arbitrary training-display parameter to make the level change observable. It is not based on measured ART hydrogen consumption, tank capacity, fuel-cell efficiency, route profile or an engineering performance model. The display is not connected to the actual vehicle.
