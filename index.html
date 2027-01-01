@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.65</title>
+<title>ART Driver Operational Simulator — Concept V2.66</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -68,6 +68,15 @@ body.cockpit #hud{display:none}body.cockpit #showPanel{display:block}
 #cockpitDashboardHud{display:none;position:fixed;z-index:25;top:68px;left:3vw;right:3vw;height:min(28vh,270px);grid-template-columns:minmax(0,2.25fr) minmax(190px,.78fr);gap:10px;color:#f4f8fb;pointer-events:auto}
 body.cockpit #cockpitDashboardHud{display:grid}
 #minimiseCockpitBtn{border-color:#2789a5;background:#12384a}
+.cockpit-card{position:relative;overflow:hidden}
+.cockpit-card-title{padding-right:82px}
+.cockpit-flow-head{padding-right:218px}
+.cockpit-panel-toggle{position:absolute;right:9px;top:7px;padding:5px 7px;font-size:8px;line-height:1.1;border-color:#2789a5;background:#12384a;white-space:nowrap}
+#cockpitOpsButton{right:91px}
+.cockpit-card.is-minimised{height:auto;min-height:0;align-self:start}
+.cockpit-card.is-minimised .cockpit-card-body{display:none}
+@media(max-width:800px){.cockpit-panel-toggle{right:5px;top:5px;padding:4px 5px;font-size:7px}.cockpit-flow-head{padding-right:190px}#cockpitOpsButton{right:78px}}
+
 #restoreCockpitHud{display:none;position:fixed;z-index:35;top:10px;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid #36b8d7;border-radius:9px;background:rgba(5,39,54,.94);color:#e9faff;font-size:11px;font-weight:900;box-shadow:0 5px 18px #00121c99}
 body.cockpit #minimiseCockpitBtn{display:inline-block}
 body.cockpit.hud-minimised #cockpitDashboardHud,
@@ -216,18 +225,18 @@ body.cockpit #cockpitRouteMap{display:block}
 
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="cockpitDashboardHud" aria-label="OCC authorisation workflow dashboard">
-  <div class="cockpit-card">
-    <div class="cockpit-card-title cockpit-flow-head"><span class="title-icon">☷</span>OVERVIEW — OPERATIONAL WORKFLOW (OCC AUTHORISATION)<button id="cockpitOpsButton" type="button">OPEN OPERATIONS</button></div>
-    <div class="cockpit-flow-list">
+  <div class="cockpit-card" data-cockpit-panel="workflow">
+    <div class="cockpit-card-title cockpit-flow-head"><span class="title-icon">☷</span>OVERVIEW — OPERATIONAL WORKFLOW (OCC AUTHORISATION)<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button><button id="cockpitOpsButton" type="button">OPEN OPERATIONS</button></div>
+    <div class="cockpit-card-body"><div class="cockpit-flow-list">
       <div class="cockpit-flow-row pending" id="cockpitCallRow"><span class="cockpit-marker pending" id="cockpitCallMarker">○</span><strong>5 · CALL OCC</strong><span class="cockpit-value pending" id="cockpitCallValue">WAITING FOR SYSTEM CHECK</span></div>
       <div class="cockpit-flow-row pending" id="cockpitRequestRow"><span class="cockpit-marker pending" id="cockpitRequestMarker">○</span><strong>6 · REQUEST AUTHORITY</strong><span class="cockpit-value pending" id="cockpitRequestValue">LOCKED — CALL OCC FIRST</span></div>
       <div class="cockpit-flow-row pending" id="cockpitDecisionRow"><span class="cockpit-marker pending" id="cockpitDecisionMarker">○</span><strong>OCC DECISION</strong><span class="cockpit-value pending" id="cockpitDecisionValue">NO REQUEST RECEIVED</span></div>
       <div class="cockpit-flow-row pending" id="cockpitAckRow"><span class="cockpit-marker pending" id="cockpitAckMarker">○</span><strong>7 · DRIVER ACKNOWLEDGEMENT</strong><span class="cockpit-value pending" id="cockpitAckValue">WAITING FOR OCC GRANT</span></div>
-    </div>
+    </div></div>
   </div>
-  <div class="cockpit-card">
-    <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC TRAIN CONTROL</div>
-    <div class="cockpit-occ-list cbtc-list">
+  <div class="cockpit-card" data-cockpit-panel="cbtc">
+    <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC TRAIN CONTROL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
+    <div class="cockpit-card-body"><div class="cockpit-occ-list cbtc-list">
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitCbtcLinkMarker">○</span><strong>CBTC DATA LINK</strong><span id="cockpitCbtcLinkValue">NOT READY</span></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitTrainPositionMarker">○</span><strong>POSITION FEEDBACK</strong><span id="cockpitTrainPositionValue">NOT AVAILABLE</span></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitMaMarker">○</span><strong>MOVEMENT AUTHORITY</strong><span id="cockpitMaValue">NOT ISSUED</span></div>
@@ -236,9 +245,9 @@ body.cockpit #cockpitRouteMap{display:block}
     </div>
   </div>
 
-  <div class="cockpit-card door-cockpit-card">
-    <div class="cockpit-card-title"><span class="title-icon">⇆</span>PASSENGER DOOR / DWELL</div>
-    <div class="door-hmi">
+  <div class="cockpit-card door-cockpit-card" data-cockpit-panel="doors">
+    <div class="cockpit-card-title"><span class="title-icon">⇆</span>PASSENGER DOOR / DWELL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
+    <div class="cockpit-card-body"><div class="door-hmi">
       <div class="door-side-grid">
         <div class="door-side"><b>LEFT SIDE</b><span id="cockpitLeftDoorStatus" class="door-lamp">CLOSED</span></div>
         <div class="door-side"><b>RIGHT SIDE</b><span id="cockpitRightDoorStatus" class="door-lamp">CLOSED</span></div>
@@ -250,7 +259,7 @@ body.cockpit #cockpitRouteMap{display:block}
         <div id="cockpitDoorInterlock" class="door-interlock">TRACTION INHIBITED — DOOR STATUS</div>
         <div class="door-controls"><button id="cockpitOpenDoors" type="button">OPEN BOTH</button><button id="cockpitCloseDoors" type="button" class="warn">CLOSE BOTH</button></div>
       </div>
-    </div>
+    </div></div>
   </div>
 </section>
 
@@ -1845,6 +1854,15 @@ $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
 setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Selected passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 $("cockpitBtn").onclick=()=>{document.body.classList.toggle("cockpit");$("cockpitBtn").textContent=document.body.classList.contains("cockpit")?"OPERATIONS VIEW":"COCKPIT VIEW"};
+document.querySelectorAll(".cockpit-card[data-cockpit-panel]").forEach(card=>{
+  const toggle=card.querySelector(".cockpit-panel-toggle");
+  if(!toggle)return;
+  toggle.addEventListener("click",()=>{
+    const minimised=card.classList.toggle("is-minimised");
+    toggle.textContent=minimised?"MAXIMISE":"MINIMISE";
+    toggle.setAttribute("aria-expanded",String(!minimised));
+  });
+});
 function setCockpitHudMinimised(minimised){
   document.body.classList.toggle("hud-minimised",!!minimised);
   $("minimiseCockpitBtn").textContent=minimised?"SHOW HUD":"MINIMISE HUD";
