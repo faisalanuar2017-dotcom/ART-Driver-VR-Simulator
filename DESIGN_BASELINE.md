@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.36
+# ART Driver Operational Simulator — Design Baseline V2.37
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.36  
+**Simulator version:** Concept Prototype V2.37  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1297,3 +1297,30 @@ The displayed train position is explicitly identified as a trip reference and up
 
 ### 45.4 Verification and safety boundary
 The committed HTML was re-fetched and checked for JavaScript syntax, duplicate element IDs, unresolved JavaScript element references, dynamic CBTC status bindings, MA state handling, acknowledgement gating, speed-cap handling, reset behaviour and live trip-reference updates. These are source-level checks only. The simulator remains disconnected from all real ART, CBTC, LiDAR, radio, OCC and operational networks. The actual ART control architecture, approved operation mode and system terminology must be confirmed against authoritative project design documents before this concept is presented as an as-built system.
+
+
+## 46. V2.37 — CBTC mode selection before movement
+
+### 46.1 Mode options and user interface
+V2.37 adds a mandatory selection control for the three mode labels provided for this ART simulator concept:
+- `SATO`
+- `RM`
+- `ATP-CutOut`
+
+The selector is presented in two locations: the Overview page under CBTC Mode Selection, and the right-side CBTC Train Control cockpit panel. Both controls use the same `S.cbtcMode` state and remain synchronised. Selection is enabled after the simulated system check and locked while the simulated vehicle is moving.
+
+### 46.2 Sequence gate
+A CBTC mode must be selected before a movement-authority request can be submitted, whether the request is made from the Overview action, OCC Radio action or typed/voice-transcribed radio request. The simulated OCC grant action also checks that a mode has been selected. Driver acknowledgement and movement controls continue to require the preceding simulated system check, OCC request, OCC grant, MA issue and acknowledgement sequence.
+
+### 46.3 Change of mode after a request
+If the mode is changed while stationary after a request, OCC decision, MA issue or acknowledgement has been recorded, those prior authority/request states are cleared. The radio link remains available, but the driver must submit a new movement-authority request and repeat the OCC decision and acknowledgement sequence for the newly selected mode. Mode changes are rejected while speed is above zero or movement remains active.
+
+### 46.4 Mode-specific indication and limitations
+- **SATO:** displayed as selected. Mode-specific driving and ATP behaviour are not modelled.
+- **RM:** displayed as selected. Mode-specific driving and ATP behaviour are not modelled.
+- **ATP-CutOut:** displayed as selected, with the ATP status explicitly showing `ATP CUT OUT — NOT ACTIVE`.
+
+The software does not infer the detailed operational meaning, restrictions or interlocks for these mode labels. The options are selection/state labels only pending validation of the approved mode descriptions, permitted movements, authority conditions, speed restrictions, braking behaviour, driver responsibilities and ATP/ATS interaction. The existing 35 km/h cap is a generic software demonstration cap that remains in place for all choices; it must not be mistaken for ATP supervision or an authorised speed limit.
+
+### 46.5 Verification boundary
+The updated source was re-fetched and checked for JavaScript syntax, duplicate element IDs, unresolved DOM references, both selector elements, selection-state synchronisation, mandatory mode checks in request/grant/acknowledgement/accelerator paths, reset-to-unselected behaviour, mode-change invalidation of earlier authority state, and ATP-CutOut status indication. This is source-level verification only. Actual interface rendering and interaction need to be checked on the target tablet / headset. The prototype is disconnected from live ART, CBTC, OCC, radio and vehicle systems.
