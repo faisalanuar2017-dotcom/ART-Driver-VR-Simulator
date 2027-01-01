@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.17
+# ART Driver Operational Simulator — Design Baseline V2.18
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.17  
+**Simulator version:** Concept Prototype V2.18  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -895,3 +895,45 @@ Live testing is still needed on the HONOR Pad 9 and Meta Quest 3. The model does
 
 ### 30.9 Version history update
 - **V2.17:** Separated touchscreen and XR cursor inputs, enlarged and strengthened the pedal animation, retained the authority gate, and added speed-driven road / roadside scenery movement.
+
+
+## 31. V2.18 — Movement diagnosis and visible road-motion test
+
+### 31.1 User-test issue
+The user reported that the vehicle did not move. Source review showed that accelerator input was gated behind the simulated OCC grant and driver acknowledgement, while the user interface did not provide a dedicated visible movement diagnostic. The road-motion loop also relied on the internal speed value without a separately displayed movement state.
+
+### 31.2 Movement status indication
+The Driving page now includes a dedicated VEHICLE MOTION tile:
+- **STOPPED — 0 km/h** when simulated speed is zero.
+- **MOVING — ROAD SCENERY ACTIVE** when simulated speed is above zero.
+
+This lets the trainee distinguish an authority/input issue from a visual rendering issue.
+
+### 31.3 Dedicated visual motion test
+A MOTION TEST · 15 km/h button has been added to the Driving page. It is disabled unless the simulated movement-authority sequence has been completed through OCC grant and driver acknowledgement. When enabled, it sets the simulator's speed state to 15 km/h and marks the simulated vehicle as moving.
+
+This button is a diagnostic visual test only. It does not model a real driving command and does not represent an operational vehicle interface.
+
+### 31.4 Accelerator and brake response
+- Accelerator selection produces pedal animation and increases simulated speed by 10 km/h per accepted press, capped at 35 km/h.
+- Brake selection animates the brake pedal and decreases simulated speed by 10 km/h, with a minimum of zero.
+- Accelerator remains inhibited until simulated authority has been acknowledged.
+- Controlled stop sets speed to zero and stops the motion loop.
+
+### 31.5 Road-motion visibility
+Additional centre-line dashes are added at regular intervals across the visible road length. The motion loop now checks both S.moving and positive S.speed before updating the position of the road dashes, crossing markings, traffic signals, trees and buildings.
+
+### 31.6 Interaction and source verification
+Existing 3D pedal click handlers are retained. Source checks confirmed:
+- JavaScript syntax.
+- No duplicate DOM element IDs.
+- No missing DOM references used by the script.
+- Motion-test button and event binding.
+- Motion-test authority gate.
+- Accelerator / brake speed response.
+- Motion-loop and expanded road-dash references.
+
+Live testing on the HONOR Pad 9 is still required. No real ART vehicle, OCC or movement-control interface is connected.
+
+### 31.7 Version history update
+- **V2.18:** Added a gated 15 km/h motion test, visible movement status, larger speed steps, more frequent centre-line dashes and explicit moving-state control in the road-motion loop.
