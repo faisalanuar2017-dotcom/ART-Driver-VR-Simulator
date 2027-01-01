@@ -2,7 +2,7 @@
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.72  
+**Current version:** Concept V2.73  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -728,3 +728,8 @@ V2.72 corrects a malformed JavaScript statement in the driver station-side reado
 The source retains the route destination selector, CBTC mode selectors, OCC workflow controls, EB recovery sequence, camera-view controls, station door/dwell controls and driving inputs. This release is a source-level correction; live browser interaction still requires verification in the deployed GitHub Pages site.
 
 **Refresh guidance:** use a hard refresh (Ctrl+Shift+R) after deployment. If controls remain unresponsive, inspect the browser Developer Tools Console for the first JavaScript error before changing individual button handlers.
+
+
+## V2.73 — Restore cockpit HUD minimisation function
+
+A further source review found that the cockpit HUD minimisation function declaration was missing while its function body and event handlers remained in the script. This left orphaned statements at script scope and caused a JavaScript parse error. V2.73 restores the `setCockpitHudMinimised(minimised)` function declaration around the existing body. The complete inline JavaScript now passes a JavaScript syntax parse check. This is source-level validation; live browser interaction remains to be confirmed.
