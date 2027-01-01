@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.16
+# ART Driver Operational Simulator — Design Baseline V2.17
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.16  
+**Simulator version:** Concept Prototype V2.17  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -824,3 +824,74 @@ Source checks confirm JavaScript syntax, existing pedal DOM IDs, animation funct
 
 ### 29.9 Version history update
 - **V2.16:** Added visual movement of the accelerator and brake plates, coupled to the existing simulated speed increment / decrement logic, with neutral return animation and optional sound feedback.
+
+
+## 30. V2.17 — Pedal input reliability and road-motion simulation
+
+### 30.1 User-test issue
+The V2.16 tablet test reported that selecting the brake or accelerator did not produce a clearly visible response and that the vehicle / road environment did not appear to move.
+
+### 30.2 Input-source configuration
+V2.17 separates the A-Frame input modes:
+- A mouse / touchscreen cursor component using `rayOrigin: mouse`.
+- An XR select cursor component using `rayOrigin: xrselect`.
+- Existing hand-controller laser controls for VR interaction.
+- A timed gaze cursor on the camera as an input fallback.
+
+The scene raycaster is restricted to `.clickable` entities and uses a larger interaction range. This aims to improve the ability to select the pedals on a touchscreen and through XR input.
+
+### 30.3 Pedal visual response
+The brake and accelerator plates are enlarged to improve targetability. The pedal animation now:
+- Presses down by approximately 105 mm in the conceptual local geometry.
+- Rotates by approximately 16 degrees.
+- Holds briefly in the depressed state.
+- Returns to neutral over the remaining animation interval.
+- Changes colour during the press for additional visual feedback.
+
+These values are visual demonstration parameters only and do not represent real pedal travel or force.
+
+### 30.4 Accelerator response
+When the accelerator is selected:
+1. The visual pedal animation occurs.
+2. If simulated OCC authority has not been acknowledged, the system logs an inhibition message, refreshes the HMI and leaves speed at zero.
+3. If acknowledged simulated authority is present, speed increases by a fixed 5 km/h increment, capped at 35 km/h.
+4. The speed indication updates and the road-motion loop begins / continues.
+
+The simulated authority gate remains in place to reinforce the difference between a driver request and a separately granted and acknowledged movement permission.
+
+### 30.5 Brake response
+When the brake is selected:
+1. The brake pedal animation occurs.
+2. Simulated speed decreases by a fixed 5 km/h increment, with a lower bound of zero.
+3. The moving state clears when the speed reaches zero.
+4. The speed indication and event log are updated.
+
+This is not a service-brake or emergency-brake dynamics model.
+
+### 30.6 Forward road motion
+A continuous animation-frame loop reads the simulator's internal speed value. When speed is greater than zero, it advances:
+- Broken centre-line road markings.
+- Junction / crossing surface and transverse markings.
+- Roadside traffic-signal posts and signal heads.
+- Roadside trees.
+- Low-rise roadside buildings.
+
+When moving objects pass the near-field threshold, their Z-coordinate is recycled to the far end of the extended road environment. The underlying road surface and continuous edge / corridor lines remain fixed. This produces a simplified forward-travel illusion from the static driver viewpoint.
+
+### 30.7 Retained functionality
+V2.17 retains the dashboard, HMI state updates, steering input, pedals, simulated hydrogen / fuel-cell / propulsion / guidance indicators, OCC request / grant / withhold / acknowledgement sequence, sound control, operations panel and cockpit view.
+
+### 30.8 Verification boundary
+The source was checked for:
+- JavaScript syntax.
+- Unique HTML element IDs.
+- Valid script boundaries.
+- Existing pedal and HMI DOM identifiers.
+- Dual mouse/XR cursor configuration.
+- Pedal animation and speed-response functions.
+- The continuous road-motion loop and moving-scene object identifiers.
+
+Live testing is still needed on the HONOR Pad 9 and Meta Quest 3. The model does not connect to a real ART vehicle, OCC or CBTC system and does not reproduce actual vehicle dynamics or approved operating procedures.
+
+### 30.9 Version history update
+- **V2.17:** Separated touchscreen and XR cursor inputs, enlarged and strengthened the pedal animation, retained the authority gate, and added speed-driven road / roadside scenery movement.
