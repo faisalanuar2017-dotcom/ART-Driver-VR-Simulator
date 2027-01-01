@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.6
+# ART Driver Operational Simulator — Concept Prototype V2.7
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.6  
+**Current version:** Concept V2.7  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -142,3 +142,16 @@ V2.6 focuses on cockpit presentation and display readability.
 - Retained the forward road scene, interactive steering wheel, pedals, dashboard controls, simulated OCC request/grant/withhold flow and optional sound.
 
 All displayed values and statuses remain illustrative software states, not live vehicle instrumentation.
+
+
+## V2.7 — Interaction repair and reduced cockpit obstruction
+
+V2.7 addresses the V2.6 tablet review. The JavaScript opening tag in the previous HTML had been damaged during a scene replacement, which prevented the UI interaction code from executing. The script boundary has been restored.
+
+Changes:
+- Restored the inline JavaScript block so the overview/HMI/OCC/driving tabs, report/inspection/start-up/system-check actions, OCC request/grant/withhold/acknowledgement, steering/pedals, cockpit-view toggle, full-screen control, reset and sound control can execute.
+- Reduced the three HMI display modules and lowered them onto the dashboard fascia to expose more of the forward scenery.
+- Retained a central speed/status display, left subsystem display and right OCC / movement-authority display.
+- Retained clickable dashboard buttons, steering grips and pedal controls.
+
+The new source was checked for a valid opening and closing script boundary, a single A-Frame scene, and matching HTML IDs for JavaScript element references. Live browser testing is still required.
