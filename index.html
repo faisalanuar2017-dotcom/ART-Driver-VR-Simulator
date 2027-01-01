@@ -193,7 +193,7 @@ async function toggleSound(){
   makeAudio();if(!audioContext){$("soundBtn").textContent="AUDIO NOT SUPPORTED";return}
   try{await audioContext.resume()}catch(e){}
   soundEnabled=!soundEnabled;
-  if(ambientGain)ambientGain.gain.setTargetAtTime(soundEnabled?.45:0,audioContext.currentTime,.18);
+  if(ambientGain)ambientGain.gain.setTargetAtTime(soundEnabled ? 0.45 : 0,audioContext.currentTime,.18);
   $("soundBtn").textContent=soundEnabled?"SOUND ON":"SOUND OFF";
   $("soundBtn").classList.toggle("active",soundEnabled);
   if(soundEnabled){radioBeep();log("Audio enabled: low cabin ambience and interface/radio tones are active.","SYSTEM")}
