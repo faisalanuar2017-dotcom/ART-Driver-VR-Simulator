@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.93</title>
+<title>ART Driver Operational Simulator — Concept V2.94</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -502,6 +502,26 @@ body.cockpit.cockpit-mode #cockpitDashboardHud [data-cockpit-panel="cbtc"] .stat
   grid-template-columns:20px minmax(0,1fr) minmax(82px,.9fr)!important;
   min-height:46px!important;
  }
+}
+
+/* V2.94: minimised cockpit must clear the full driver-view canvas. */
+body.cockpit.cockpit-mode.hud-minimised #cockpitDashboardHud,
+body.cockpit.cockpit-mode.hud-minimised #cockpitRouteMap{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+body.cockpit.cockpit-mode.hud-minimised #restoreCockpitHud{
+ display:block!important;
+ z-index:60!important;
+ pointer-events:auto!important;
+}
+body.cockpit.cockpit-mode.hud-minimised #viewbar{
+ pointer-events:none!important;
+}
+body.cockpit.cockpit-mode.hud-minimised #viewbar #minimiseCockpitBtn,
+body.cockpit.cockpit-mode.hud-minimised #viewbar #soundBtn{
+ pointer-events:auto!important;
 }
 </style>
 </head>
