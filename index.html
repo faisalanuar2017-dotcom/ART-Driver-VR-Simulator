@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.02</title>
+<title>ART Driver Operational Simulator — Concept V3.03</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1398,13 +1398,13 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-box position="0 .72 -.07" width=".96" height=".17" depth=".82" color="#344c58"></a-box>
 <a-box position="0 1.30 .28" width=".96" height="1.08" depth=".20" color="#344c58"></a-box>
 
-<!-- Side-offset footwell: pedals remain low and forward, clear of steering-wheel projection -->
-<a-box position="0 .17 -1.69" width="1.72" height=".12" depth=".74" color="#46545b"></a-box>
-<a-box position="-.50 .245 -1.72" width=".34" height=".09" depth=".42" rotation="10 0 0" color="#354a54"></a-box>
-<a-box position=".50 .245 -1.72" width=".34" height=".09" depth=".42" rotation="10 0 0" color="#354a54"></a-box>
+<!-- V3.03: compact, reachable footwell; pedal faces raised slightly and kept within driver envelope -->
+<a-box position="0 .17 -1.48" width="1.72" height=".12" depth=".78" color="#46545b"></a-box>
+<a-box position="-.50 .245 -1.48" width=".34" height=".09" depth=".42" rotation="10 0 0" color="#354a54"></a-box>
+<a-box position=".50 .245 -1.48" width=".34" height=".09" depth=".42" rotation="10 0 0" color="#354a54"></a-box>
 
 <!-- Brake pedal: driver's left footwell side -->
-<a-entity id="brakePedalAssembly" position="-.50 .34 -1.66" rotation="12 0 0">
+<a-entity id="brakePedalAssembly" position="-.50 .37 -1.43" rotation="12 0 0">
   <a-box class="clickable" id="brake3d" position="0 0 0" width=".34" height=".09" depth=".38" color="#d15b5b"></a-box>
   <a-box position="0 -.055 -.02" width=".24" height=".035" depth=".30" color="#26383f"></a-box>
   <a-text value="BRAKE" position="-.19 .10 .19" width=".75" color="#ffffff" scale=".34 .34 .34"></a-text>
@@ -1412,14 +1412,14 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </a-entity>
 
 <!-- Independent Deadman vigilance pedal -->
-<a-entity id="deadmanPedalAssembly" position="0 .34 -1.66" rotation="12 0 0">
+<a-entity id="deadmanPedalAssembly" position="0 .37 -1.43" rotation="12 0 0">
 <a-box class="clickable" id="deadman3d" position="0 0 0" width=".30" height=".09" depth=".34" color="#e0b84f"></a-box>
 <a-box position="0 -.055 -.02" width=".22" height=".035" depth=".27" color="#26383f"></a-box>
 <a-text value="DEADMAN" position="-.23 .10 .18" width=".9" color="#ffffff" scale=".29 .29 .29"></a-text>
 <a-text id="deadman3dLabel" value="PRESSED" position="-.15 -.10 .18" width=".65" color="#f7e5a8" scale=".25 .25 .25"></a-text>
 </a-entity>
 <!-- Accelerator pedal: driver's right footwell side -->
-<a-entity id="acceleratorPedalAssembly" position=".50 .34 -1.66" rotation="12 0 0">
+<a-entity id="acceleratorPedalAssembly" position=".50 .37 -1.43" rotation="12 0 0">
   <a-box class="clickable" id="accelerator3d" position="0 0 0" width=".34" height=".09" depth=".38" color="#35a979"></a-box>
   <a-box position="0 -.055 -.02" width=".24" height=".035" depth=".30" color="#26383f"></a-box>
   <a-text value="ACCELERATOR" position="-.28 .10 .19" width="1.1" color="#ffffff" scale=".29 .29 .29"></a-text>
