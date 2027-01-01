@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.21
+# ART Driver Operational Simulator — Design Baseline V2.26
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.21  
+**Simulator version:** Concept Prototype V2.26  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1058,3 +1058,20 @@ V2.21 retains:
 
 ### 34.5 Verification boundary
 The source was checked for JavaScript syntax, duplicate IDs, unresolved DOM references, exact 2.00 speed text scale, increased speed ring and bar dimensions, retained radio functions and retained road-motion loop. The enlarged display must still be visually checked on the HONOR Pad 9 to confirm that the digits fit the actual tablet viewport and the central HMI screen.
+
+
+## 35. V2.26 — Finalised central speed display proportions
+
+### 35.1 Approved visual setting
+The central 3D HMI numerical speed readout is set to an exact A-Frame text scale of `2.0 2.0 2.0` on the X, Y and Z axes. This supersedes the larger experimental scales and retains the compact numeric appearance selected during the visual review.
+
+### 35.2 Circular gauge retained
+The speed ring is retained at:
+- Inner radius: `0.095`
+- Outer radius: `0.112`
+- Position: `-.45 0 .095`
+
+No further reduction or relocation of the circle is included in V2.26. The speed text remains at its existing position within the ring. Other dashboard panels, status indicators, labels and controls are unchanged.
+
+### 35.3 Functional and verification boundary
+The displayed speed remains dynamically driven by the simulator state. V2.26 is a visual refinement only; it does not change the scenario logic, simulated movement authority sequence, radio functions, road-motion logic or control behaviour. Source values were re-fetched after commit to verify the speed scale and ring geometry. Actual readability and fit should continue to be checked on the HONOR Pad 9 and Meta Quest 3. This prototype is not an approved operational simulator and has no live interface to ART or OCC systems.
