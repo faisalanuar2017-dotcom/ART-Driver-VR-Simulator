@@ -810,51 +810,69 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-box id="roadEdgeLeft" position="-4.12 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
 <a-box id="roadEdgeRight" position="4.12 .002 -12150" width=".14" height=".035" depth="24300" color="#eeeadd"></a-box>
 <!-- Narrow visual guidance corridor markings -->
+<!-- Two-way ART dedicated corridor: continuous double centre separator; one lane per direction. -->
+<a-box id="artLaneDividerLeft" position="-.10 .006 -12150" width=".055" height=".035" depth="24300" color="#e2bd54"></a-box>
+<a-box id="artLaneDividerRight" position=".10 .006 -12150" width=".055" height=".035" depth="24300" color="#e2bd54"></a-box>
+<!-- Opposing ART-02 service in the adjacent dedicated lane, travelling towards Rembus Depot. -->
+<a-entity id="opposingArt02" position="2.05 0 -115" rotation="0 180 0">
+  <a-box position="0 1.35 0" width="2.35" height="2.45" depth="8.4" color="#d9e5e8"></a-box>
+  <a-box position="0 2.48 -.15" width="2.30" height=".28" depth="7.85" color="#0b3446"></a-box>
+  <a-box position="0 1.78 4.23" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
+  <a-box position="0 1.78 -4.23" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
+  <a-box position="-.78 .38 0" width=".38" height=".62" depth="7.2" color="#20282c"></a-box>
+  <a-box position=".78 .38 0" width=".38" height=".62" depth="7.2" color="#20282c"></a-box>
+  <a-box position="-.72 1.05 4.30" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box>
+  <a-box position=".72 1.05 4.30" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box>
+  <a-box position="-.72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
+  <a-box position=".72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
+  <a-text value="ART-02" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".55 .55 .55"></a-text>
+</a-entity>
+
 <a-box id="guideLineLeft" position="-1.72 .003 -12150" width=".045" height=".025" depth="24300" color="#bba56c"></a-box>
 <a-box id="guideLineRight" position="1.72 .003 -12150" width=".045" height=".025" depth="24300" color="#bba56c"></a-box>
 <!-- Broken centre line, starting near the windscreen -->
-<a-box id="roadDash1" position="0 .004 -8" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash2" position="0 .004 -14" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash3" position="0 .004 -20" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash4" position="0 .004 -26" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash5" position="0 .004 -46" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash6" position="0 .004 -52" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash7" position="0 .004 -58" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash8" position="0 .004 -64" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash9" position="0 .004 -70" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash10" position="0 .004 -32" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash11" position="0 .004 -38" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash12" position="0 .004 -44" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash13" position="0 .004 -50" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash14" position="0 .004 -56" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash15" position="0 .004 -62" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash16" position="0 .004 -76" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash17" position="0 .004 -82" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash18" position="0 .004 -88" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash19" position="0 .004 -94" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash20" position="0 .004 -100" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash21" position="0 .004 -106" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash22" position="0 .004 -112" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash23" position="0 .004 -118" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash24" position="0 .004 -124" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash25" position="0 .004 -130" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash26" position="0 .004 -136" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash27" position="0 .004 -142" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash28" position="0 .004 -148" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash29" position="0 .004 -154" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash30" position="0 .004 -160" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash31" position="0 .004 -166" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash32" position="0 .004 -172" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash33" position="0 .004 -178" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash34" position="0 .004 -184" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash35" position="0 .004 -190" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash36" position="0 .004 -196" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash37" position="0 .004 -202" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash38" position="0 .004 -208" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash39" position="0 .004 -214" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash40" position="0 .004 -220" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash41" position="0 .004 -226" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
-<a-box id="roadDash42" position="0 .004 -232" width=".14" height=".03" depth="2.2" color="#f5f0dd"></a-box>
+<a-box id="roadDash1" position="0 .004 -8" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash2" position="0 .004 -14" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash3" position="0 .004 -20" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash4" position="0 .004 -26" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash5" position="0 .004 -46" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash6" position="0 .004 -52" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash7" position="0 .004 -58" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash8" position="0 .004 -64" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash9" position="0 .004 -70" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash10" position="0 .004 -32" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash11" position="0 .004 -38" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash12" position="0 .004 -44" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash13" position="0 .004 -50" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash14" position="0 .004 -56" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash15" position="0 .004 -62" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash16" position="0 .004 -76" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash17" position="0 .004 -82" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash18" position="0 .004 -88" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash19" position="0 .004 -94" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash20" position="0 .004 -100" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash21" position="0 .004 -106" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash22" position="0 .004 -112" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash23" position="0 .004 -118" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash24" position="0 .004 -124" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash25" position="0 .004 -130" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash26" position="0 .004 -136" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash27" position="0 .004 -142" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash28" position="0 .004 -148" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash29" position="0 .004 -154" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash30" position="0 .004 -160" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash31" position="0 .004 -166" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash32" position="0 .004 -172" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash33" position="0 .004 -178" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash34" position="0 .004 -184" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash35" position="0 .004 -190" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash36" position="0 .004 -196" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash37" position="0 .004 -202" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash38" position="0 .004 -208" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash39" position="0 .004 -214" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash40" position="0 .004 -220" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash41" position="0 .004 -226" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
+<a-box id="roadDash42" position="0 .004 -232" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
 <!-- TSP-controlled road junction. No pedestrian zebra crossing is provided across the ART dedicated lane. -->
 <a-box id="tspJunctionSurface" position="0 .001 -35" width="8.5" height=".035" depth="4.5" color="#454d51"></a-box>
 <!-- Illustrative traffic signals -->
@@ -1368,7 +1386,7 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","opposingArt02","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
 const initialRouteObjects={};
 roadMotionIds.forEach(id=>{const el=$(id);if(el&&el.object3D){const p=el.object3D.position;initialRouteObjects[id]={x:p.x,y:p.y,z:p.z,visible:el.object3D.visible};}});
 function resetRouteScene(){roadMotionIds.forEach(id=>{const el=$(id),p=initialRouteObjects[id];if(el&&el.object3D&&p){el.object3D.position.set(p.x,p.y,p.z);el.object3D.visible=p.visible;}});}
@@ -1791,6 +1809,14 @@ function roadMotionFrame(now){
     const rate=S.speed<targetSpeed?2.5:4.0;
     if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
     if(S.speed<0.05){S.speed=0;S.moving=false;}
+  }
+  // Independent opposing-direction ART-02 visual traffic. It moves towards ART-01 while a route is active; this is scenery only, not a traffic-control or headway model.
+  if(S.started&&S.routeSet&&dt>0){
+    const opposing=$("opposingArt02");
+    if(opposing&&opposing.object3D){
+      opposing.object3D.position.z+=(45*dt/3600)*ROUTE_VISUAL_METRES_PER_KM;
+      if(opposing.object3D.position.z>18)opposing.object3D.position.z=-150;
+    }
   }
   if(S.moving&&S.speed>.05&&dt>0){
     const previousKm=S.tripKm;
