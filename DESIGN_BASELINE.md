@@ -1,7 +1,7 @@
-# ART Driver Operational Simulator — Design Baseline V2.39
+# ART Driver Operational Simulator — Design Baseline V2.96
 
 **Document status:** Research and development baseline  
-**Simulator version:** Concept Prototype V2.72  
+**Simulator version:** Concept Prototype V2.96  
 **Scenario:** ART-001  
 **Primary perspective:** Seated ART driver  
 **Technology:** HTML, CSS, JavaScript, A-Frame 1.7.0 and WebXR
@@ -1671,3 +1671,43 @@ This remains a conceptual research and learning prototype. Speed profiles, signa
 ## 61. V2.73 JavaScript parse correction
 
 A source validation pass found an orphaned cockpit HUD minimisation function body: the function declaration was missing while its statements and event handlers remained. V2.73 restores the `setCockpitHudMinimised(minimised)` declaration. The full inline JavaScript passes a syntax parse check after this correction. This confirms syntactic validity only; runtime initialisation, DOM binding, pointer/touch behaviour and end-to-end control actions still require live browser verification.
+
+
+## 62. V2.96 — Direction-aware station platform and passenger exchange
+
+### 62.1 Station approach and docking
+
+The active Blue Line scenario uses the selected station chainage as the station stopping reference. During the illustrative SATO / ATC journey, the vehicle speed is regulated by the configured training profile, the vehicle stops at the station reference, traction is inhibited and the station-docked state is set. The simulator records the current station and platform-side selection.
+
+### 62.2 Directional platform-side rule
+
+The conceptual platform-side convention is:
+
+| Direction | Journey | Platform-facing doors |
+|---|---|---|
+| UP | Rembus Depot towards Hikmah Exchange | RHS |
+| DOWN | Hikmah Exchange towards Rembus Depot | LHS |
+
+The station-side helper uses the journey direction to return RHS for UP and LHS for DOWN. **SM07 Stutong** is separately tagged as a **CENTRAL_ISLAND** platform type. This distinguishes its platform arrangement from the side-platform type assigned by default to the other station records. The vehicle-facing door side remains direction-dependent.
+
+The current route state is initialised to UP. A complete DOWN return route and user-facing direction selector have not yet been implemented; the DOWN mapping is therefore a prepared design rule, not a claim that reverse operation is already available.
+
+### 62.3 Automatic door opening and dwell
+
+On station docking in SATO mode, the simulator automatically sets the platform-facing door state to OPEN and keeps the opposite side locked. The configured dwell timer starts at the same point. The default dwell is 60 seconds, with the existing selectable presets of 30, 45, 60, 90, 120, 180 and 300 seconds. The timer is displayed and refreshed while the vehicle remains docked with doors open.
+
+Non-SATO modes retain the manual door-open action and passenger-exchange completion condition. Automatic opening is therefore limited to the conceptual SATO scenario logic.
+
+### 62.4 Manual door closure and departure
+
+When the selected dwell reaches zero, the driver may manually select CLOSE DOORS. The command is inhibited while the timer remains active. The simulated door state transitions through CLOSING to CLOSED, the vehicle leaves the docked state, and the event log records the platform-facing door side and interlock release. The driver must then apply the accelerator to continue movement. Normal intermediate station departure retains the existing acknowledged movement authority; no new OCC grant is generated solely because of an intermediate stop.
+
+### 62.5 Stutong central-island treatment
+
+Stutong (SM07, schematic KM 15.6) is labelled CENTRAL_ISLAND in the station data. The current 3D scene does not establish or validate the real platform geometry, track arrangement, door alignment or passenger circulation. Central-island status and the direction-to-door-side convention must be verified against the approved station and track-layout drawings before any operational use.
+
+### 62.6 Verification and assurance boundary
+
+Source-level checks should confirm: (1) UP selects RHS; (2) DOWN selects LHS; (3) SM07 is identified as CENTRAL_ISLAND; (4) SATO docking opens only the selected platform-facing door side; (5) opposite-side doors remain locked; (6) dwell starts on automatic opening; (7) early door closure is inhibited; (8) driver closure becomes available after dwell; and (9) traction remains inhibited until simulated doors are CLOSED / SECURED.
+
+The current deployed route supports the UP journey only. Reverse route selection, reverse station indexing, reverse scenery movement and end-to-end DOWN journey testing remain outstanding. The platform-side rule, door operation, dwell and interlock behaviour are conceptual training logic and are not approved ART operating rules, safety evidence or validated vehicle functions.
