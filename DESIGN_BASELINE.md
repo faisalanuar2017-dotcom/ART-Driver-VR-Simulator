@@ -1403,3 +1403,22 @@ The OCC status and cockpit workflow indicate ATP intervention, cancelled authori
 The committed source was checked for JavaScript syntax, unique HTML IDs, resolved DOM references, 80 km/h speed-gauge scaling, 30 / 60 km/h zone definitions, zone-entry and in-zone overspeed checks, automatic stop / authority cancellation, reset action gating, mandatory mode re-selection, fresh OCC grant and driver acknowledgement gates, and ATP-CutOut behaviour. These are source-level checks only. Browser rendering, tablet interaction, headset controls, audio and route progression must be tested in the user's session.
 
 All speeds and route positions are invented simulator parameters. No actual ART line speed, local speed restriction, braking curve, ATP design, safe braking distance, radio / CBTC telegram, OCC process or safety case has been verified or implemented. The simulator remains disconnected from live ART, CBTC, LiDAR and OCC equipment.
+
+
+## 50. V2.41 — Continuous tablet throttle / brake input
+
+### 50.1 Design objective
+Make speed response continuous and more intuitive on the tablet Driving page. The previous V2.40 tablet button used a single +10 km/h step per tap, which could be mistaken for a non-responsive or fixed-speed control.
+
+### 50.2 Input response
+- Pointer-down / press-and-hold on **ACCELERATOR** raises speed at 8 km/h per second, clamped at the 80 km/h open-section maximum.
+- Pointer release, cancellation, loss of pointer capture or browser-window blur releases the accelerator command.
+- Pointer-down / press-and-hold on **BRAKE** reduces speed at 14 km/h per second to zero. Releasing the brake ends the deceleration command.
+- The 3D VR accelerator / brake click interactions remain discrete +10 / -10 km/h steps.
+- Full stop and ATP intervention clear any held input so the vehicle cannot continue accelerating after the stop.
+
+### 50.3 Retained ATP and OCC sequence
+The active route-zone limit remains 30 km/h in Area A, 60 km/h in Area B and 80 km/h in open sections. SATO / RM use the generic simulated ATP intervention. The intervention cancels prior authority; the driver must reset CBTC mode, select/register again, request movement authority, receive a separate simulated OCC grant and acknowledge the new authority before movement resumes. ATP-CutOut remains an explicitly inactive ATP demonstration selection.
+
+### 50.4 Verification boundary
+Source-level checks passed for JavaScript syntax, unique element IDs, resolved DOM references, continuous accelerator/brake rates, pointer press/release event wiring, input clear on reset / stop / ATP intervention, 80 km/h maximum clamp, and retention of speed-zone ATP logic. Browser-level testing is still required on the HONOR Pad 9 and Meta Quest 3. Speed response rates are invented interaction settings and do not represent ART vehicle performance or validated safety behaviour.
