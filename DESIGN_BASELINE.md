@@ -1544,3 +1544,27 @@ For non-SATO modes, the previous manual-open and passenger-exchange-complete con
 Source-level validation includes JavaScript syntax, unique element IDs, resolved DOM references, route-only station / chainage presentation, the two HMI state indicators, SATO auto-open on station arrival, manual close gating, non-SATO manual sequence, and docked-state reset after departure. Runtime state-machine checks were run against extracted station arrival and door-operation functions. Browser, tablet and Meta Quest presentation still require user testing.
 
 The SATO automatic opening behaviour is a user-directed training assumption. It is not a claim about validated ART SATO door control, platform-side selection, door interlocks, door proving, dwell logic or the approved operating procedure. The simulator remains disconnected from real ART and OCC equipment.
+
+
+## 55. V2.46 — Rembus Depot origin, HMI route selection and movement/audio tuning
+
+### 55.1 Start location and HMI route setup
+The scenario initial position is moved to **Rembus Depot at KM 0.0**. The first passenger station is Rembus (SM00P) at KM 0.2. A route setup panel is added to the Vehicle HMI with a read-only current origin and a destination selector populated from the 15-station Blue Line chainage list. At the depot, the origin is Rembus Depot. After a completed route leg, the origin becomes the station just served.
+
+The driver must select a destination and use SET ROUTE before transmitting an OCC movement-authority request. The selected route is kept active while the vehicle stops at intermediate stations. After arriving at the selected destination and manually closing doors, the route leg is complete. The next route can then be selected from the current station. Each new route leg requires a fresh OCC request, grant and driver acknowledgement before movement. Existing acknowledged authority is retained for intermediate station departure during an active selected route.
+
+### 55.2 Route and station-state logic
+The route destination index controls which station ends the current selected journey. Station crossing events are only processed while a route is active and only through the selected destination. A route cannot be set while moving, docked, in an ATP trip or at the terminal. Destination must be later than the current origin in the Blue Line station sequence. The terminal remains Hikmah Exchange.
+
+### 55.3 3D route scenery progression
+The scenery scale changes from 30 to 120 virtual metres per route kilometre, providing four times the apparent road / roadside motion at the same simulated speed. Station scene origins are placed at their chainage multiplied by 120 and move by the same visual-distance increment as the route odometer. Station groups are excluded from the 150 m recycling loop used for generic roadside props; they remain tied to their station chainages until served. Road and terrain meshes are extended to cover the compressed 3.24 km visual corridor. The added Rembus Depot scene is reset to its initial position at scenario reset.
+
+At 30 km/h, this factor represents 1.0 virtual metre per second of scenery movement (compared with 0.25 m/s in the previous version). This is a visual scaling choice, not a change to physical vehicle speed or route odometer rate.
+
+### 55.4 Audio mix revision
+The generated motor gain target is reduced to 0.030 and rolling-noise gain target to 0.011. The fundamental motor pitch progression is reduced to 36 + 0.90 × speed (Hz), and filter emphasis is lowered. Cabin ambience gain is reduced to 0.16. Radio beeps and driver/OCC notification tones retain their separate signal levels.
+
+### 55.5 Verification boundary
+Source checks include JavaScript syntax, unique HTML IDs, resolved DOM references, 15 station options, depot-origin route selection, destination validation, route-leg completion, route-set gating of OCC request and traction, retained SATO door close workflow, route/station scenery scale alignment, 4× visual motion factor, and the reduced audio gain/pitch settings. Runtime checks cover setting a route from Rembus Depot to Universiti and completing a selected route leg at Universiti.
+
+The visual route remains a compressed straight corridor and is not an exact reproduction of the provisional plan. The route selector is a software demonstrator, not an actual ATS route-setting or interlocking function. Acceleration, braking, acoustic profile and ATP behaviour are illustrative only.
