@@ -1329,6 +1329,7 @@ function roadMotionFrame(now){
     const distanceDeltaKm=Math.max(0,targetKm-previousKm);
     const travel=distanceDeltaKm*ROUTE_VISUAL_METRES_PER_KM;
     S.tripKm=targetKm;
+    updateCockpitRouteMap(); // Keep cockpit ART marker synchronized on every movement frame.
     if(S.started){S.h2Level=Math.max(0,S.h2Level-(distanceDeltaKm*H2_CONSUMPTION_PERCENT_PER_KM));}
     updateH2Hmi();updateCbtcPositionDisplay();
     roadMotionIds.forEach(id=>{
