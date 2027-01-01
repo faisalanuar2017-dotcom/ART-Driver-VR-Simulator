@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.12
+# ART Driver Operational Simulator — Concept Prototype V2.13
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.12  
+**Current version:** Concept V2.13  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -230,3 +230,18 @@ Changes:
 - Retained dashboard, steering-wheel, HMI state, road, driver workflow, OCC and pedal/steering interactions.
 
 These are model-space design assumptions. The seat, eye point, pedal locations and HMI angles require actual cab-dimension, driver anthropometry, reach, leg-clearance, eye-point, sightline and display-glance validation.
+
+
+## V2.13 — Side-offset visible pedal arrangement
+
+V2.13 responds to the driver's first-person screenshot review. The steering wheel visually obscured the brake and accelerator plates because both were close to the centreline.
+
+Changes:
+- Replaced the two centred pedal plates with separate left and right pedal assemblies in the lower footwell.
+- Brake is placed on the driver's left side; accelerator is placed on the driver's right side.
+- Pedals remain low and forward beneath the cockpit/dashboard.
+- Added a visible support / footwell base, slightly inclined pedal faces, clear BRAKE and ACCELERATOR labels, and PRESS labels.
+- Retained the existing `brake3d` and `accelerator3d` IDs, so the existing interactive event handlers continue to operate.
+- Steering-wheel position, raised/forward seat, driver viewpoint, angled HMI, road scenery and OCC workflow are retained.
+
+The side-offset is a visualisation and interaction choice for the training prototype. Actual pedal spacing, foot travel, pedal force, reach envelope, heel support and leg posture require vehicle-specific ergonomic validation.
