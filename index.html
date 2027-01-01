@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.20</title>
+<title>ART Driver Operational Simulator — Concept V2.21</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -31,7 +31,7 @@ h1{font-size:16px;margin:0 0 4px}.sub{font-size:10px;color:#a9bdca;margin-bottom
 body.cockpit #hud{display:none}body.cockpit #showPanel{display:block}
 #disclaimer{font-size:9px;color:#a9bac6;line-height:1.35;margin-top:8px;border-top:1px solid #263e50;padding-top:7px}
 a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
-.speedReadout{display:block;font-size:23px;font-weight:800;letter-spacing:.35px;line-height:1.15;margin:2px 0 5px;color:#7de0a8}
+.speedReadout{display:block;font-size:46px;font-weight:800;letter-spacing:.2px;line-height:1.05;margin:3px 0 7px;color:#7de0a8}
 .speedTrack{height:8px;background:#243b47;border-radius:6px;overflow:hidden;margin-top:6px;border:1px solid #476173}
 #hmiSpeedFill{height:100%;width:0%;background:#43b99a;transition:width .18s linear}
 .speedScale{display:block;color:#90a8b8;font-size:8px;margin-top:3px}
@@ -52,7 +52,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.20 · ART-001 · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.21 · ART-001 · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -130,7 +130,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-entity light="type:ambient;color:#ffffff;intensity:1.3"></a-entity>
 <a-entity light="type:directional;color:#ffffff;intensity:0.9" position="-3 8 5"></a-entity>
 
-<!-- V2.20 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
+<!-- V2.21 OUTSIDE ENVIRONMENT: solid 3D terrain and road geometry -->
 <a-box position="0 -.27 -80" width="110" height=".20" depth="166" color="#849b83"></a-box>
 <!-- Solid road body: top surface at approximately ground level -->
 <a-box id="roadSurface" position="0 -.09 -80" width="8.6" height=".16" depth="160" color="#3d454a"></a-box>
@@ -207,7 +207,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <a-box position="-2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="2.94 2.08 -4.08" width=".14" height="1.82" depth=".14" color="#71848c"></a-box>
 <a-box position="0 1.17 -4.08" width="5.9" height=".13" depth=".14" color="#71848c"></a-box>
-<!-- V2.20 slim, low-profile wraparound instrument binnacle -->
+<!-- V2.21 slim, low-profile wraparound instrument binnacle -->
 <a-box position="0 .91 -2.58" width="4.72" height=".50" depth=".98" color="#cbd2d0"></a-box>
 <a-box position="0 1.16 -2.58" width="4.76" height=".075" depth="1.0" color="#303a40"></a-box>
 <!-- Compact continuous fascia: lowered to preserve the forward road sightline -->
@@ -235,12 +235,12 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
   <a-box position="0 0 0" width="1.72" height=".42" depth=".12" color="#1a272d"></a-box>
   <a-plane position="0 0 .075" width="1.63" height=".34" color="#082f3d"></a-plane>
   <a-text value="ART-01 | DRIVER DISPLAY" position="-.75 .15 .09" width="3.3" color="#c4dbe5" scale=".21 .21 .21"></a-text>
-  <a-ring id="speedRing" position="-.45 0 .095" radius-inner=".145" radius-outer=".177" color="#6c8c9c"></a-ring>
-  <a-text id="mainSpeedText" value="0.0" position="-.45 .025 .115" width=".66" align="center" color="#ffffff" scale=".96 .96 .96"></a-text>
-  <a-text value="km/h" position="-.45 -.125 .115" width=".42" align="center" color="#c3d7e1" scale=".25 .25 .25"></a-text>
-  <a-box id="speedBarTrack" position="-.45 -.182 .105" width=".64" height=".022" depth=".012" color="#29414c"></a-box>
-  <a-box id="speedBarFill" position="-.77 -.182 .12" width=".64" height=".016" depth=".014" scale=".001 1 1" color="#43b99a"></a-box>
-  <a-text id="mainStatusText" value="H2 STBY&#10;FC OFF&#10;PROP WAIT&#10;GUIDE CHECK" position="-.07 .02 .10" width="2.35" color="#b4f1d3" scale=".235 .235 .235"></a-text>
+  <a-ring id="speedRing" position="-.45 0 .095" radius-inner=".215" radius-outer=".245" color="#6c8c9c"></a-ring>
+  <a-text id="mainSpeedText" value="0.0" position="-.45 .025 .115" width=".66" align="center" color="#ffffff" scale="2.00 2.00 2.00"></a-text>
+  <a-text value="km/h" position="-.45 -.155 .115" width=".48" align="center" color="#d5e5ec" scale=".32 .32 .32"></a-text>
+  <a-box id="speedBarTrack" position="-.45 -.205 .105" width=".70" height=".026" depth=".012" color="#29414c"></a-box>
+  <a-box id="speedBarFill" position="-.80 -.205 .12" width=".70" height=".018" depth=".014" scale=".001 1 1" color="#43b99a"></a-box>
+  <a-text id="mainStatusText" value="H2 STBY&#10;FC OFF&#10;PROP WAIT&#10;GUIDE CHECK" position=".10 .015 .10" width="2.0" color="#b4f1d3" scale=".21 .21 .21"></a-text>
   <a-sphere id="lampSteering" position=".73 .10 .10" radius=".03" color="#d0a044"></a-sphere>
   <a-sphere id="lampBrake" position=".73 -.07 .10" radius=".03" color="#d0a044"></a-sphere>
 </a-entity>
@@ -363,7 +363,7 @@ function updateCockpitHmi(){
   if($("mainSpeedText"))$("mainSpeedText").setAttribute("value",S.speed.toFixed(1));
   const speedRatio=Math.max(0,Math.min(1,S.speed/35));
   const speedFill=$("speedBarFill");
-  if(speedFill&&speedFill.object3D){speedFill.object3D.scale.x=Math.max(.001,speedRatio);speedFill.object3D.position.x=-.77+.32*speedRatio;}
+  if(speedFill&&speedFill.object3D){speedFill.object3D.scale.x=Math.max(.001,speedRatio);speedFill.object3D.position.x=-.80+.35*speedRatio;}
   if($("speedBarFill"))$("speedBarFill").setAttribute("color",S.speed>=25?"#e5ac45":"#43b99a");
   if($("mainStatusText"))$("mainStatusText").setAttribute("value",mainStatus);
   if($("systemHmiText"))$("systemHmiText").setAttribute("value",systems);
