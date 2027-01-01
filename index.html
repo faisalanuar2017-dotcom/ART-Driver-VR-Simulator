@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V2.44</title>
+<title>ART Driver Operational Simulator — Concept V2.45</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -151,7 +151,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
     <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC TRAIN CONTROL</div>
     <div class="cockpit-occ-list cbtc-list">
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitCbtcLinkMarker">○</span><strong>CBTC DATA LINK</strong><span id="cockpitCbtcLinkValue">NOT READY</span></div>
-      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitTrainPositionMarker">○</span><strong>TRAIN POSITION</strong><span id="cockpitTrainPositionValue">NOT LOCATED</span></div>
+      <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitTrainPositionMarker">○</span><strong>POSITION FEEDBACK</strong><span id="cockpitTrainPositionValue">NOT AVAILABLE</span></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitMaMarker">○</span><strong>MOVEMENT AUTHORITY</strong><span id="cockpitMaValue">NOT ISSUED</span></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitAtpMarker">○</span><strong>ATP SUPERVISION</strong><span id="cockpitAtpValue">STANDBY</span></div>
       <div class="cockpit-occ-row"><span class="cockpit-marker pending" id="cockpitModeMarker">○</span><strong>CBTC MODE</strong><div class="cockpit-mode-control"><span id="cockpitModeValue">SELECT MODE</span><select id="cockpitCbtcModeSelect" class="cbtc-mode-select" disabled><option value="">SELECT MODE</option><option value="SATO">SATO</option><option value="RM">RM</option><option value="ATP-CutOut">ATP-CutOut</option></select></div></div>
@@ -160,7 +160,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 </section>
 <section id="hud">
 <h1>ART Driver Operational Simulator</h1>
-<div class="sub">Concept Prototype V2.44 · KUTS Blue Line · Driver perspective · Training only</div>
+<div class="sub">Concept Prototype V2.45 · KUTS Blue Line · Driver perspective · Training only</div>
 <div id="stage">S00 — VEHICLE ASSIGNED</div><div id="instruction">Complete driver reporting to begin the scenario.</div>
 <div class="tabs">
 <button data-page="overview" class="active">OVERVIEW</button><button data-page="route">KUTS BLUE LINE</button><button data-page="hmi">VEHICLE HMI</button><button data-page="occ">OCC RADIO</button><button data-page="drive">DRIVING</button>
@@ -239,12 +239,12 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>CBTC MODE</b><span id="cbtcSelectedModeStatus" class="pending">Not selected</span></div>
 <div class="tile"><b>MOVEMENT AUTHORITY</b><span id="cbtcAuthorityStatus" class="pending">Not issued</span></div>
 <div class="tile"><b>ATP SPEED SUPERVISION</b><span id="cbtcAtpStatus" class="pending">Standby</span></div>
-<div class="tile"><b>SIMULATED POSITION</b><span id="cbtcPositionStatus" class="pending">Trip reference 0.000 km</span></div>
 <div class="tile"><b>ACTIVE SPEED ZONE / LIMIT</b><span id="activeSpeedLimitStatus" class="good">OPEN SECTION — 80 km/h</span></div>
 <div class="tile"><b>ATP INTERVENTION / RESET</b><span id="atpEventStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
-<div class="tile"><b>NEXT / CURRENT STATION</b><span id="hmiStationStatus" class="pending">REMBUS — KM 0.2</span></div>
+<div class="tile"><b>DOCKING STATUS</b><span id="hmiDockingStatus" class="pending">NOT DOCKED</span></div>
+<div class="tile"><b>PASSENGER DOOR STATUS</b><span id="hmiDoorStatus" class="pending">CLOSED</span></div>
 </div>
-<p style="font-size:10px;color:#b8c9d3">HMI values are illustrative training indicators. No real hydrogen pressure, fuel-cell limits, safety interlocks or vehicle diagnostic data are represented.</p>
+<p style="font-size:10px;color:#b8c9d3">HMI values are illustrative training indicators. In the SATO scenario, passenger doors change to OPEN automatically on simulated station docking; the driver must manually select CLOSE DOORS before departure. These indications are not connected to real ART equipment.</p>
 <button id="hmiCheck">RUN SIMULATED HMI STATUS REVIEW</button>
 </div>
 <div id="occ" class="page">
@@ -280,8 +280,8 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div id="drivebox"><div class="metric"><strong id="speed">0</strong><span>km/h · SIMULATED (MAX 80)</span></div><div class="metric"><strong id="steerAngle">0°</strong><span>STEERING INPUT</span></div><div class="metric"><strong id="pedalState">RELEASED</strong><span>ACCELERATOR</span></div></div>
 <div class="tile"><b>TRIP DISTANCE</b><span id="tripDistance">0.000 km</span></div>
 <div class="tile"><b>ACTIVE SPEED RESTRICTION</b><span id="driveSpeedLimitStatus" class="good">OPEN AREA — 75 km/h</span></div>
-<div class="tile"><b>NEXT STATION / ARRIVAL</b><span id="stationStatus" class="pending">ART STATION 01 — 0.150 km</span></div>
-<div class="tile"><b>PASSENGER EXCHANGE</b><span id="passengerStatus" class="pending">NOT AT STATION</span></div>
+<div class="tile"><b>DOCKING STATUS</b><span id="driveDockingStatus" class="pending">NOT DOCKED</span></div>
+<div class="tile"><b>PASSENGER DOOR STATUS</b><span id="driveDoorStatus" class="pending">CLOSED</span></div>
 <div class="tile"><b>ATP EVENT / CBTC RESET</b><span id="driveAtpStatus" class="pending">STANDBY — TRAINING ONLY</span></div>
 <p style="font-size:10px;color:#b8c9d3">KUTS Blue Line: Rembus KM 0.2 to Hikmah Exchange KM 27.0, 15 schematic stations. ATP limits: 75 km/h open area; 45 km/h within 300 m of each station. Vehicle model ceiling: 80 km/h.</p>
 <div class="actions"><button id="openStationDoors" disabled>OPEN DOORS / START DISEMBARKATION</button><button id="completePassengerExchange" disabled>COMPLETE DISEMBARKATION</button><button id="closeDoorsDepart" disabled>CLOSE DOORS / DEPART</button></div>
@@ -290,7 +290,7 @@ a-scene{position:fixed!important;inset:0;width:100vw;height:100vh;z-index:1}
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open areas and 45 km/h on approaches to ART Station 01 and ART Station 02 for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h station-approach limits and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The Blue Line station distances are transcribed from the provisional schematic dated 30.08.2023. The 3D road alignment is a compressed straight-corridor representation, not a surveyed reproduction of all curves, junctions, depots, grade separations or TSP crossings. The 75 km/h open limit, 45 km/h station-approach limits, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open areas and 45 km/h on approaches to ART Station 01 and ART Station 02 for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h station-approach limits and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The Blue Line station distances are transcribed from the provisional schematic dated 30.08.2023. In the SATO training scenario, doors open automatically when the simulator detects station docking and the driver manually commands door closure before departure. This is a demonstrator rule, not a validated actual ART door-control specification. The 3D road alignment is a compressed straight-corridor representation, not a surveyed reproduction of all curves, junctions, depots, grade separations or TSP crossings. The 75 km/h open limit, 45 km/h station-approach limits, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:55;far:140;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -811,7 +811,7 @@ async function toggleSound(){
   updateArtMovementSound();
 }
 
-const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:1,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus",routeCompleted:false};
+const S={step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:1,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus",routeCompleted:false};
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=75; // Training ATP limit for open Blue Line sections.
 const ART_SIM_STATION_APPROACH_LIMIT_KMH=45; // Training-only approach limit before each station.
@@ -848,25 +848,30 @@ function resetCbtcMode(){
 }
 function arriveAtStation(station){
   S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;
-  S.stationArrived=true;S.stationDoorsOpen=false;S.passengersDisembarked=false;
-  S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION STOP";
-  log("ART-01 arrived at "+station.name+" at trip reference "+station.distanceKm.toFixed(3)+" km. Vehicle stopped for passenger exchange. Open the doors to begin simulated disembarkation.","SYSTEM");
-  log("OCC: Station arrival reported for "+station.name+". Existing simulated movement authority remains in force for departure after passenger exchange and door closure.","OCC");refresh();
+  S.stationArrived=true;S.stationDocked=true;S.stationDoorsOpen=S.cbtcMode==="SATO";S.passengersDisembarked=false;
+  S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";
+  log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");
+  if(S.cbtcMode==="SATO")log("SATO station-door sequence: passenger doors opened automatically after simulated docking. Driver must manually select CLOSE DOORS after passenger exchange.","SYSTEM");
+  else log("Passenger doors remain closed for this non-SATO training mode. Use the manual door-open control before passenger disembarkation.","SYSTEM");
+  log("OCC: Station docking reported. Existing acknowledged simulated movement authority remains in force for normal departure after the door-close command.","OCC");refresh();
 }
 function openStationDoors(){
-  if(!S.stationArrived||S.speed>0||S.stationDoorsOpen){log("Station doors can only be opened after the vehicle has stopped at an ART station.","SYSTEM");refresh();return;}
-  S.stationDoorsOpen=true;S.pedal="DOORS OPEN";log(S.currentStationName+": simulated passenger doors opened. Passenger disembarkation may proceed.","DRIVER");refresh();
+  if(S.cbtcMode==="SATO"){log("SATO door opening is automatic on docking. The driver is required to select CLOSE DOORS manually after passenger exchange.","SYSTEM");refresh();return;}
+  if(!S.stationDocked||!S.stationArrived||S.speed>0||S.stationDoorsOpen){log("Manual door opening is available only when the vehicle is docked and stationary.","SYSTEM");refresh();return;}
+  S.stationDoorsOpen=true;S.pedal="DOORS OPEN";log(S.currentStationName+": simulated passenger doors opened manually. Passenger disembarkation may proceed.","DRIVER");refresh();
 }
 function completePassengerExchange(){
-  if(!S.stationArrived||!S.stationDoorsOpen||S.passengersDisembarked){log("Complete passenger disembarkation only while the vehicle is stopped at a station with doors open.","SYSTEM");refresh();return;}
+  if(S.cbtcMode==="SATO"){log("SATO passenger exchange proceeds with doors open. Select CLOSE DOORS manually when ready to depart.","SYSTEM");refresh();return;}
+  if(!S.stationDocked||!S.stationDoorsOpen||S.passengersDisembarked){log("Complete passenger disembarkation only while the vehicle is docked with doors open.","SYSTEM");refresh();return;}
   S.passengersDisembarked=true;S.pedal="PASSENGER EXCHANGE COMPLETE";log(S.currentStationName+": passenger disembarkation completed in the training scenario. Confirm the platform is clear, then close the doors.","SYSTEM");refresh();
 }
 function closeDoorsAndDepart(){
-  if(!S.stationArrived||!S.stationDoorsOpen||!S.passengersDisembarked){log("Departure is locked. Complete passenger disembarkation and close the doors in sequence first.","SYSTEM");refresh();return;}
-  S.stationDoorsOpen=false;S.stationArrived=false;S.lastStationServed=S.currentStationName;S.pedal="READY TO DEPART";
+  if(!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0){log("Door close command unavailable. The vehicle must be docked, stationary and the passenger doors must be open.","SYSTEM");refresh();return;}
+  if(S.cbtcMode!=="SATO"&&!S.passengersDisembarked){log("Departure is locked. Complete the passenger disembarkation step before closing the doors.","SYSTEM");refresh();return;}
+  S.passengersDisembarked=true;S.stationDoorsOpen=false;S.stationDocked=false;S.stationArrived=false;S.lastStationServed=S.currentStationName;S.pedal="DOORS CLOSED — READY TO DEPART";
+  log(S.currentStationName+": driver CLOSE DOORS command accepted. Passenger doors are now CLOSED. Departure may proceed under the existing acknowledged simulated movement authority.","DRIVER");
   const station=ART_STATIONS.find(item=>item.name===S.currentStationName);if(station){const group=$(station.id);if(group&&group.object3D)group.object3D.visible=false;}
-  if(station&&station.terminal){S.routeCompleted=true;S.pedal="ROUTE COMPLETE";log(S.currentStationName+": terminal passenger exchange complete. Blue Line training route finished at KM "+station.distanceKm.toFixed(1)+". Reset the scenario to run again.","DRIVER");}
-  else{log(S.currentStationName+": doors closed. Passenger exchange complete. ART-01 may depart under the existing acknowledged simulated movement authority; a new OCC grant is not required for a normal station departure.","DRIVER");}
+  if(station&&station.terminal){S.routeCompleted=true;S.pedal="ROUTE COMPLETE";log(S.currentStationName+": terminal station procedure complete. Blue Line training route finished at KM "+station.distanceKm.toFixed(1)+". Reset the scenario to run again.","DRIVER");}
   refresh();
 }
 function stage(n){S.step=n;$("stage").textContent=stages[n];$("instruction").textContent=instr[n]}
@@ -963,11 +968,8 @@ function updateCockpitHmi(){
   lamp("lampAuthority",S.acked?"#42b883":S.withheld?"#c65050":S.granted?"#d0a044":"#627784");
 }
 function updateCbtcPositionDisplay(){
-  const positionText="TRIP REF "+S.tripKm.toFixed(3)+" KM";
   const cockpitPosition=$("cockpitTrainPositionValue");
-  const hmiPosition=$("cbtcPositionStatus");
-  if(cockpitPosition&&S.checked)cockpitPosition.textContent=positionText;
-  if(hmiPosition&&S.checked)hmiPosition.textContent=positionText;
+  if(cockpitPosition)cockpitPosition.textContent=S.checked?"SIMULATED POSITION DATA AVAILABLE":"NOT AVAILABLE";
 }
 function roadMotionFrame(now){
   if(!roadMotionLastFrame)roadMotionLastFrame=now;
@@ -1032,7 +1034,6 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   const selectedModeStatus=S.cbtcMode?S.cbtcMode+" SELECTED":"NOT SELECTED — REQUIRED BEFORE REQUEST";
   const occModeStatus=S.cbtcModeRegistered?S.cbtcMode+" — RECEIVED VIA SIMULATED CBTC":"NO MODE REGISTERED";
   const modeRegistrationStatus=S.cbtcModeRegistered?"MODE REGISTERED — OCC AWARE":"WAITING FOR DRIVER SELECTION";
-  const cbtcPos="TRIP REF "+S.tripKm.toFixed(3)+" KM";
   const put=(id,value,cls)=>{const el=$(id);if(el){el.textContent=value;if(cls)el.className=cls;}};
   put("cbtcOverviewLink",cbtcLink,S.checked?"good":"pending");
   put("cbtcOverviewMa",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
@@ -1045,7 +1046,6 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   ["overviewCbtcModeSelect","cockpitCbtcModeSelect"].forEach(id=>{const select=$(id);if(select){select.value=S.cbtcMode||"";select.disabled=!S.checked||S.speed>0||S.moving||S.atpTripLatched;}})
   put("cbtcAuthorityStatus",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
   put("cbtcAtpStatus",cbtcAtp,atpClass);
-  put("cbtcPositionStatus",cbtcPos,S.checked?"good":"pending");
   put("activeSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   put("driveSpeedLimitStatus",speedZoneText,activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   const nextStation=ART_STATIONS[S.stationIndex]||null;
@@ -1057,10 +1057,14 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
   put("routeActiveLimit",activeZone.label+" — "+activeZone.limit+" km/h",activeZone.limit<ART_SIM_OPEN_SPEED_LIMIT_KMH?"pending":"good");
   const routeProgressFill=$("routeProgressFill");if(routeProgressFill)routeProgressFill.style.width=routeProgress+"%";
   document.querySelectorAll("[data-route-index]").forEach(node=>{const index=Number(node.dataset.routeIndex);const servedThrough=S.stationArrived?S.stationIndex-2:S.stationIndex-1;let state=S.routeCompleted||index<=servedThrough?"SERVED":S.stationArrived&&index===S.stationIndex-1?"CURRENT STOP":index===S.stationIndex?"NEXT":"UPCOMING";node.classList.toggle("served",state==="SERVED");node.classList.toggle("current",state==="CURRENT STOP");node.classList.toggle("next",state==="NEXT");const stateNode=node.querySelector(".route-station-state");if(stateNode)stateNode.textContent=state;});
-  const passengerText=!S.stationArrived?S.lastStationServed?(S.lastStationServed+" — PASSENGER EXCHANGE COMPLETE"):"NOT AT STATION":!S.stationDoorsOpen?"STOPPED — OPEN DOORS TO DISEMBARK":!S.passengersDisembarked?"DOORS OPEN — PASSENGERS DISEMBARKING":"DISEMBARKATION COMPLETE — CLOSE DOORS";
-  put("stationStatus",stationText,S.stationArrived?"pending":"good");
-  put("hmiStationStatus",stationText,S.stationArrived?"pending":"good");
-  put("passengerStatus",passengerText,S.stationArrived?"pending":S.lastStationServed?"good":"pending");
+  const dockingText=S.stationDocked?"DOCKED":"NOT DOCKED";
+  const doorText=S.stationDoorsOpen?"OPEN":"CLOSED";
+  const dockingClass=S.stationDocked?"good":"pending";
+  const doorClass=S.stationDoorsOpen?"good":"pending";
+  put("hmiDockingStatus",dockingText,dockingClass);
+  put("driveDockingStatus",dockingText,dockingClass);
+  put("hmiDoorStatus",doorText,doorClass);
+  put("driveDoorStatus",doorText,doorClass);
   put("atpEventStatus",cbtcAtp,atpClass);
   put("driveAtpStatus",cbtcAtp,atpClass);
   const mini=(valueId,markerId,message,state)=>{
@@ -1069,7 +1073,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
     if(marker){marker.textContent=state==="good"?"✓":state==="fault"?"!":"○";marker.className="cockpit-marker "+state;}
   };
   mini("cockpitCbtcLinkValue","cockpitCbtcLinkMarker",cbtcLink,S.checked?"good":"pending");
-  mini("cockpitTrainPositionValue","cockpitTrainPositionMarker",S.checked?cbtcPos:"NOT LOCATED",S.checked?"good":"pending");
+  mini("cockpitTrainPositionValue","cockpitTrainPositionMarker",S.checked?"SIMULATED POSITION DATA AVAILABLE":"NOT AVAILABLE",S.checked?"good":"pending");
   mini("cockpitMaValue","cockpitMaMarker",cbtcMa,S.acked||S.maIssued?"good":S.withheld?"fault":"pending");
   mini("cockpitAtpValue","cockpitAtpMarker",cbtcAtp,atpClass);
   mini("cockpitModeValue","cockpitModeMarker",S.atpTripLatched?"RESET REQUIRED — "+(S.cbtcMode||"MODE CLEARED"):S.cbtcModeRegistered?S.cbtcMode+" — OCC AWARE":selectedModeStatus,S.atpTripLatched?"fault":S.cbtcModeRegistered?"good":"pending");
@@ -1099,9 +1103,12 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
 
   $("report").disabled=S.reported;$("inspect").disabled=!S.reported||S.inspected;$("startup").disabled=!S.inspected||S.started;$("systems").disabled=!S.started||S.checked;
 $("resetCbtcMode").disabled=!S.atpTripLatched||S.speed>0||S.moving;
-$("openStationDoors").disabled=!S.stationArrived||S.speed>0||S.stationDoorsOpen;
-$("completePassengerExchange").disabled=!S.stationArrived||!S.stationDoorsOpen||S.passengersDisembarked;
-$("closeDoorsDepart").disabled=!S.stationArrived||!S.stationDoorsOpen||!S.passengersDisembarked;
+$("openStationDoors").disabled=S.cbtcMode==="SATO"||!S.stationDocked||S.speed>0||S.stationDoorsOpen;
+$("openStationDoors").style.display=S.cbtcMode==="SATO"?"none":"";
+$("completePassengerExchange").disabled=S.cbtcMode==="SATO"||!S.stationDocked||!S.stationDoorsOpen||S.passengersDisembarked;
+$("completePassengerExchange").style.display=S.cbtcMode==="SATO"?"none":"";
+$("closeDoorsDepart").disabled=!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0||(S.cbtcMode!=="SATO"&&!S.passengersDisembarked);
+$("closeDoorsDepart").textContent=S.cbtcMode==="SATO"?"CLOSE DOORS (DRIVER) / DEPART":"CLOSE DOORS / DEPART";
 $("call").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("request").disabled=S.atpTripLatched||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
 $("radioConnect").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("movementRequest").disabled=S.atpTripLatched||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;
 $("pttButton").disabled=!S.radio;$("transmitRadio").disabled=!S.radio;$("speakOcc").disabled=!S.radio||!latestOccMessage;$("occGrant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("occWithhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack2").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
@@ -1109,7 +1116,7 @@ $("radioStatus").textContent=S.radio?"CONNECTED":"DISCONNECTED";$("occStatus").t
 $("h2detail").textContent=S.started?"Start-up state: simulated ready":"Standby — simulated";$("h2detail").className=S.started?"good":"pending";$("fc").textContent=S.started?"Simulated ON":"Not started";$("fc").className=S.started?"good":"pending";
 $("driveReady").textContent=S.started?"Simulated ready":"Unavailable";$("driveReady").className=S.started?"good":"pending";$("guideReady").textContent=S.checked?"Simulated available":"Not checked";$("guideReady").className=S.checked?"good":"pending";
 $("brakeReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("brakeReady").className=S.checked?"good":"pending";$("steerReady").textContent=S.checked?"Illustrative check complete":"Not checked";$("steerReady").className=S.checked?"good":"pending";
-$("drivePermission").textContent=S.atpTripLatched?"ATP TRIP — RESET MODE / REAUTHORISE":S.stationArrived?"STATION STOP — COMPLETE PASSENGER EXCHANGE":S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY";$("drivePermission").className=S.atpTripLatched?"fault":S.stationArrived?"pending":S.acked?"good":"pending";
+$("drivePermission").textContent=S.atpTripLatched?"ATP TRIP — RESET MODE / REAUTHORISE":S.stationDocked?"DOCKED — DOOR CONTROL REQUIRED":S.acked?"SIMULATED AUTHORITY ACKNOWLEDGED":"WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY";$("drivePermission").className=S.atpTripLatched?"fault":S.stationDocked?"pending":S.acked?"good":"pending";
 $("motionTest").disabled=S.atpTripLatched||S.stationArrived||S.routeCompleted||!S.acked||!S.maIssued||!S.cbtcMode;$("motionState").textContent=S.atpTripLatched?"ATP AUTOMATIC STOP — RESET CBTC MODE":S.routeCompleted?"BLUE LINE ROUTE COMPLETE":S.stationArrived?"STOPPED AT "+S.currentStationName:S.speed>0?"MOVING — ROAD SCENERY ACTIVE":"STOPPED — 0 km/h";$("motionState").className=S.atpTripLatched?"fault":S.stationArrived?"pending":S.speed>0?"good":"pending";
 $("speed").textContent=S.speed.toFixed(1);$("speedTile").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedReadout").textContent=S.speed.toFixed(1)+" km/h";$("hmiSpeedFill").style.width=(Math.min(ART_SIM_MAX_SPEED_KMH,S.speed)/ART_SIM_MAX_SPEED_KMH*100)+"%";$("hmiSpeedFill").style.background=S.speed>=getSpeedZone().limit?"#e5ac45":"#43b99a";$("steerAngle").textContent=S.steer+"°";$("pedalState").textContent=S.pedal;
 updateCockpitHmi();
@@ -1290,7 +1297,7 @@ function motionTest(){
 }
 function release(){S.pedal="RELEASED";["brake3d","accelerator3d"].forEach(id=>{const el=$(id);if(el&&el.object3D){el.object3D.position.y=0;el.object3D.rotation.x=0}});Object.keys(pedalAnimationFrames).forEach(k=>{cancelAnimationFrame(pedalAnimationFrames[k]);delete pedalAnimationFrames[k]});refresh()}
 function stop(){animatePedal("brake");S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;S.pedal="BRAKE PRESSED";refresh();log("Training vehicle brought to a simulated stop. Road-motion simulation halted.","DRIVER")}
-function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:1,stationArrived:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus",routeCompleted:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
+function reset(){if(radioRecognition&&radioListening){try{radioRecognition.stop()}catch(e){}}radioListening=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();Object.assign(S,{step:0,reported:false,inspected:false,started:false,checked:false,radio:false,requested:false,granted:false,maIssued:false,withheld:false,acked:false,cbtcMode:"",cbtcModeRegistered:false,speed:0,h2Level:100,tripKm:0,steer:0,pedal:"RELEASED",moving:false,acceleratorHeld:false,brakeHeld:false,atpTripLatched:false,atpTripZone:"",atpTripKm:0,atpTripLimit:0,atpTripCount:0,atpResetDone:false,stationIndex:1,stationArrived:false,stationDocked:false,stationDoorsOpen:false,passengersDisembarked:false,currentStationName:"",lastStationServed:"Rembus",routeCompleted:false});S.tripKm=ROUTE_START_KM;resetRouteScene();$("radioDraft").value="";$("pttButton").textContent="🎙 PUSH TO TALK";$("micStatus").textContent="READY WHEN RADIO CONNECTED";$("micStatus").className="pending";setVoiceStatus("RADIO DISCONNECTED");$("radioLog").innerHTML='<div class="line">SYSTEM: ART-01 assigned. Training simulation loaded.</div>';$("wheelAssembly").setAttribute("rotation","0 0 0");stage(0);refresh()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))});
 $("openOccTab").onclick=()=>{const occTab=document.querySelector('[data-page="occ"]');if(occTab)occTab.click();};
 $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
