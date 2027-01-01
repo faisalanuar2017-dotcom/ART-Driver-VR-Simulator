@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.14
+# ART Driver Operational Simulator — Concept Prototype V2.15
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.14  
+**Current version:** Concept V2.15  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -261,3 +261,20 @@ Changes:
 - Preserved existing HMI element IDs, state-update functions, pedal controls, steering interaction, road scenery and OCC workflow.
 
 The arrangement is an original conceptual design inspired by modern transit cockpit ergonomics, not a reproduction of any real vehicle console or a measured ART cab layout. Final geometry, visibility, display angles, glare and information hierarchy need human-factors review.
+
+
+## V2.15 — Slim fascia and compact driver-facing HMI
+
+V2.15 responds to the tablet review of V2.14. The unified instrument fascia was visually too tall and broad, the outer HMI modules approached the viewport edges, and the 3D cabin title was clipped.
+
+Changes:
+- Reduced the instrument fascia height from 0.78 m to 0.50 m and lowered its centre to y = 1.19 m.
+- Reduced fascia width and depth, and lowered the upper trim to preserve more of the forward windscreen / road view.
+- Shortened and lowered the wraparound side wings so they do not form tall side blocks.
+- Moved the left and right HMI modules inward and slightly lower, and reduced their housing and screen sizes so they are more comfortably within the driver's view.
+- Reduced the central HMI housing slightly and lowered it to align with the slimmer fascia.
+- Retained 24-degree driver-facing recline and 18-degree inward yaw for the two side displays.
+- Replaced the oversized 3D cabin title with a smaller, less intrusive label; the version number remains visible in the operations panel.
+- Preserved the existing HMI state IDs, indicator lamps, road mesh, steering / pedal controls and OCC scenario workflow.
+
+This is a visual refinement of the conceptual cockpit. The final screen positions, viewing angles, instrument fascia dimensions and road sightlines require review using actual cab data and human-factors validation.
