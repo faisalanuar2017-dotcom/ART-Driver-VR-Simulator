@@ -550,7 +550,12 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 
 #routeTestPanel{display:none;position:fixed;z-index:80;top:76px;right:14px;width:min(360px,42vw);max-height:78vh;overflow:auto;background:rgba(8,20,31,.97);border:1px solid #39c7a0;border-radius:12px;padding:14px;color:#eaf5fa;box-shadow:0 10px 32px #0008;font:13px Arial,sans-serif}
 body.troubleshooting-view #routeTestPanel{display:block}
-#routeTestPanel .route-test-heading{font-weight:800;color:#6ee0b8;margin-bottom:10px;letter-spacing:.04em}
+#routeTestPanel .route-test-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;color:#6ee0b8;margin-bottom:10px;letter-spacing:.04em}
+#routeTestPanel .route-test-heading button{flex:0 0 auto;padding:6px 9px;background:#24465a;border:1px solid #527487;font-size:10px}
+#routeTestPanel.route-test-minimised{width:min(290px,42vw);max-height:none;padding:9px 12px}
+#routeTestPanel.route-test-minimised .route-test-controls,#routeTestPanel.route-test-minimised p{display:none}
+#routeTestPanel.route-test-minimised .route-test-heading{margin:0;font-size:12px}
+@media(max-width:700px){#routeTestPanel.route-test-minimised{width:auto;max-width:calc(100vw - 32px)}}
 #routeTestPanel .route-test-controls{display:grid;gap:7px}
 #routeTestPanel label{font-size:12px;color:#b7cbd7}
 #routeTestPanel select,#routeTestPanel input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #527487;border-radius:7px;background:#142b3b;color:#fff;font-size:14px}
@@ -566,7 +571,7 @@ body.troubleshooting-view #routeTestPanel{display:block}
 
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
 <section id="routeTestPanel" aria-label="Route test controls">
-  <div class="route-test-heading">TEST MODE · ROUTE / STATION ALIGNMENT</div>
+  <div class="route-test-heading"><span>TEST MODE · ROUTE / STATION ALIGNMENT</span><button id="routeTestPanelToggle" type="button" aria-expanded="true">MINIMISE</button></div>
   <div class="route-test-controls">
     <label for="routeTestStation">Quick station selection</label>
     <select id="routeTestStation"><option value="">Select station…</option></select>
@@ -2495,6 +2500,13 @@ $("hmiCloseDoorsDepart").onclick=closeDoorsAndDepart;$("hmiDwellSetting").addEve
 $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
 setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Selected passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
+const routeTestPanelToggle=$("routeTestPanelToggle");
+if(routeTestPanelToggle)routeTestPanelToggle.addEventListener("click",()=>{
+  const panel=$("routeTestPanel");
+  const minimised=panel.classList.toggle("route-test-minimised");
+  routeTestPanelToggle.textContent=minimised?"EXPAND":"MINIMISE";
+  routeTestPanelToggle.setAttribute("aria-expanded",String(!minimised));
+});
 function initialiseRouteTestControls(){
   const stationSelect=$("routeTestStation");
   if(!stationSelect||stationSelect.options.length>1)return;
