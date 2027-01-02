@@ -557,6 +557,16 @@ body.cockpit.cockpit-mode.cockpit-hud-visible #restoreCockpitHud{
  display:none!important;pointer-events:none!important;
 }
 
+
+/* V3.41: collapsed cockpit cards must shrink to their title bar, not retain a blank canvas. */
+body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised{
+ height:36px!important;min-height:36px!important;max-height:36px!important;
+ padding:7px!important;overflow:hidden!important;align-self:start!important;
+}
+body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
+ display:none!important;height:0!important;min-height:0!important;max-height:0!important;
+ overflow:hidden!important;padding:0!important;margin:0!important;
+}
 /* V3.37: make cockpit information panels genuinely touch-scrollable on tablets. */
 body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
   top:68px!important;left:2vw!important;right:2vw!important;
