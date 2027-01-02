@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "project": "ART Driver Simulator - Kuching Asset Prototype",
+  "status": "asset selection baseline; binary GLBs not yet vendored or browser-tested",
+  "licensePolicy": "Use only assets with verified CC0/public-domain permissions. Recheck each asset page before packaging.",
+  "assets": [
+    {
+      "id": "kuching-shop-house",
+      "role": "building",
+      "sourcePage": "https://factory.railisland.com/model/proc-building-commercial-modern/",
+      "format": "GLB",
+      "license": "CC0 1.0",
+      "dimensionsMetres": {"width": 8.6, "depth": 9.6, "height": 11.0},
+      "triangles": 1690,
+      "notes": "Four-storey procedural commercial townhouse; source offers 2-5 storey, width and façade finish variants. Review visual style and orient its shopfront toward the ART corridor before use."
+    },
+    {
+      "id": "tropical-tree-banyan",
+      "role": "vegetation",
+      "sourcePage": "https://mint.gg/free-3d-models/collection/tropical-trees/realistic",
+      "format": "GLB",
+      "license": "CC0 1.0",
+      "fileSizeApprox": "4 MB",
+      "triangles": 19024,
+      "notes": "Realistic Banyan Tree; use as a hero tree sparingly, create lower-detail distant variants for tablet performance."
+    },
+    {
+      "id": "passenger-sedan",
+      "role": "traffic-vehicle",
+      "sourcePage": "https://www.innerscene.com/tools/library/3d-parts/sedan-car-42109739",
+      "format": "GLB",
+      "license": "CC0",
+      "fileSizeApprox": "627 KB",
+      "dimensionsMetres": {"length": 4.7, "width": 2.3, "height": 1.5},
+      "notes": "Unbranded exterior visualization; nominal real-world scale, not manufacturer CAD."
+    }
+  ],
+  "integrationRules": [
+    "Keep all imported models inside a separate scenery root.",
+    "Do not alter ART movement, CBTC, OCC, station, braking or route logic.",
+    "Remove only the matching legacy primitive scenery after its replacement is visible and tested.",
+    "Use instancing or shared geometry/materials for repeated trees and buildings where possible.",
+    "Use distance-based visibility/LOD and keep tablet memory in mind.",
+    "Do not claim route or geographic accuracy; this is illustrative Kuching context."
+  ]
+}
