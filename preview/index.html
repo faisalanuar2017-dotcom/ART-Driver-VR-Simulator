@@ -2565,6 +2565,13 @@ function setCockpitHudMinimised(minimised){
   document.body.classList.toggle("hud-minimised",!!minimised);
   document.body.classList.toggle("cockpit-hud-visible",!minimised);
   $("minimiseCockpitBtn").textContent=minimised?"SHOW HUD":"MINIMISE HUD";
+  if(!minimised){
+    document.querySelectorAll("#cockpitDashboardHud .cockpit-card").forEach(card=>{
+      card.classList.remove("is-minimised");
+      const toggle=card.querySelector(".cockpit-panel-toggle");
+      if(toggle){toggle.textContent="MINIMISE";toggle.setAttribute("aria-expanded","true");}
+    });
+  }
 }
 $("minimiseCockpitBtn").onclick=()=>setCockpitHudMinimised(!document.body.classList.contains("hud-minimised"));
 $("restoreCockpitHud").onclick=()=>setCockpitHudMinimised(false);
