@@ -542,71 +542,11 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 /* V2.96: direction-aware platform selection and explicit station door/dwell behaviour. */
 /* V2.97: 5 m station docking capture window prevents asymptotic ATC approach from stopping short. */
 
-/* V3.38: cockpit driving view prioritises the 3D windscreen and scenery. */
-body.cockpit.cockpit-mode:not(.cockpit-hud-visible) #cockpitDashboardHud,
-body.cockpit.cockpit-mode:not(.cockpit-hud-visible) #cockpitRouteMap{
- display:none!important;visibility:hidden!important;pointer-events:none!important;
-}
-body.cockpit.cockpit-mode:not(.cockpit-hud-visible) #restoreCockpitHud{
- display:block!important;z-index:60!important;pointer-events:auto!important;
-}
-body.cockpit.cockpit-mode.cockpit-hud-visible #cockpitDashboardHud{
- display:grid!important;visibility:visible!important;pointer-events:auto!important;
-}
-body.cockpit.cockpit-mode.cockpit-hud-visible #restoreCockpitHud{
- display:none!important;pointer-events:none!important;
-}
+/* V3.38 layout override reverted to V3.36 baseline. */
 
 
-/* V3.41: collapsed cockpit cards must shrink to their title bar, not retain a blank canvas. */
-body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised{
- height:36px!important;min-height:36px!important;max-height:36px!important;
- padding:7px!important;overflow:hidden!important;align-self:start!important;
-}
-body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
- display:none!important;height:0!important;min-height:0!important;max-height:0!important;
- overflow:hidden!important;padding:0!important;margin:0!important;
-}
-/* V3.37: make cockpit information panels genuinely touch-scrollable on tablets. */
-body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
-  top:68px!important;left:2vw!important;right:2vw!important;
-  bottom:150px!important;height:auto!important;max-height:none!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  grid-auto-rows:minmax(190px,auto)!important;
-  align-content:start!important;align-items:stretch!important;
-  overflow-y:auto!important;overflow-x:hidden!important;
-  padding:0 3px 10px!important;
-  overscroll-behavior-y:contain!important;
-  -webkit-overflow-scrolling:touch!important;
-  touch-action:pan-y!important;scrollbar-width:thin!important;
-}
-body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card{
-  height:240px!important;min-height:190px!important;max-height:260px!important;
-  overflow:hidden!important;
-}
-body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body{
-  height:calc(100% - 29px)!important;min-height:0!important;
-  max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
-  touch-action:pan-y!important;scrollbar-width:thin!important;
-}
-body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body *{
-  touch-action:pan-y;
-}
-body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body button,
-body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body select{
-  touch-action:manipulation;
-}
-@media(max-width:700px){
- body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
-  top:62px!important;left:8px!important;right:8px!important;bottom:130px!important;
-  grid-template-columns:1fr!important;grid-auto-rows:minmax(185px,auto)!important;
- }
- body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card{
-  height:220px!important;max-height:240px!important;
- }
-}
+/* V3.41 layout override reverted to V3.36 baseline. */
+/* V3.37 layout override reverted to V3.36 baseline. */
 </style>
 </head>
 <body>
@@ -2573,15 +2513,7 @@ document.querySelectorAll("[data-driver-view]").forEach(button=>button.addEventL
 
 function setCockpitHudMinimised(minimised){
   document.body.classList.toggle("hud-minimised",!!minimised);
-  document.body.classList.toggle("cockpit-hud-visible",!minimised);
   $("minimiseCockpitBtn").textContent=minimised?"SHOW HUD":"MINIMISE HUD";
-  if(!minimised){
-    document.querySelectorAll("#cockpitDashboardHud .cockpit-card").forEach(card=>{
-      card.classList.remove("is-minimised");
-      const toggle=card.querySelector(".cockpit-panel-toggle");
-      if(toggle){toggle.textContent="MINIMISE";toggle.setAttribute("aria-expanded","true");}
-    });
-  }
 }
 $("minimiseCockpitBtn").onclick=()=>setCockpitHudMinimised(!document.body.classList.contains("hud-minimised"));
 $("restoreCockpitHud").onclick=()=>setCockpitHudMinimised(false);
