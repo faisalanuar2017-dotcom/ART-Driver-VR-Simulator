@@ -823,3 +823,17 @@ The ART corridor now displays a pair of parallel green/turquoise dashed lines fo
 The public-road lane dividers remain separate dashed white markings. The ART guidance markings are not physical rails, do not represent a surveyed or approved road marking standard, and do not implement actual LiDAR sensing, localisation, path planning or automatic steering. They are visual cues in this learning prototype only.
 
 **Review points:** Confirm both green dashed pairs remain centred beneath ART-01 and ART-02 along the route, preserve separation between the two directional lanes, remain visually distinct from public-road markings, and do not conflict with station platforms, junctions or roadside objects. Actual line spacing, colour, dimensions and placement require validation against approved project road geometry and the ART supplier's sensor / guidance design before operational use.
+
+
+## V3.34 — Three-coach ART consist concept
+
+The conceptual vehicle representation has been extended to a three-coach formation for both ART-01 and opposing ART-02.
+
+- **ART-01:** identified as a three-coach consist in the simulator configuration. The current driver cockpit view remains the lead-coach cab view; the full exterior three-coach body representation is not yet modelled for ART-01.
+- **ART-02:** represented by three connected coach sections moving together as one opposing vehicle, with visual articulation connectors between adjacent sections.
+- **Passenger doors:** ART-02 has a visual platform-side door on each coach. The three door panels are commanded together in the simulated platform-stop state.
+- **Movement:** ART-02 continues to use the opposing-direction visual movement loop, with a longer pass/reset distance to accommodate the extended consist.
+
+This is a conceptual geometry update, not a verified representation of the actual SMSB ART vehicle. Coach length, width, articulation geometry, door locations, passenger capacity, clearances and formation arrangement are provisional and must be checked against approved supplier drawings and project engineering information. The model does not establish actual vehicle dynamics, articulation behaviour, door interlocks or passenger safety performance.
+
+**Review points:** Check that all three ART-02 coaches remain visually connected while approaching, passing and clearing ART-01; confirm that the platform-side doors are visible and aligned consistently at a station; and review the consist's clearance from the opposing vehicle, platforms, roadside structures and station furniture. Browser runtime behaviour still requires user verification.
