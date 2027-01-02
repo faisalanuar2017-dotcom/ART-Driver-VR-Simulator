@@ -2304,11 +2304,13 @@ function transmitRadioMessage(){
   const isMovementRequest=(/request|requesting/.test(normal)&&/authority/.test(normal));
   if(isMovementRequest&&(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked)){log("A movement request requires a valid route, completed system checks and no active ATP trip.","SYSTEM");setVoiceStatus("CHECK ROUTE / SYSTEM STATUS","pending");refresh();return;}
   if(isMovementRequest){
-    if(S.granted&&!S.withheld){
+    if(S.cbtcMode!=="SATO"||!S.cbtcModeRegistered){
+      log("ART-01, OCC: select and register SATO mode before submitting your movement-authority request.","OCC");
+    }else if(S.granted&&!S.withheld){
       log("OCC: A simulated movement authority is already active. Use the existing acknowledgement control if it is awaiting acknowledgement.","OCC");
     }else{
-      S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;S.cbtcMode="";S.cbtcModeRegistered=false;S.modeInstructionIssued=true;stage(6);
-      log("ART-01, OCC: movement request received. Remain stationary and select SATO mode as instructed. OCC will verify the mode and route before issuing authority.","OCC");
+      S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);
+      log("ART-01, OCC: request received. Checking route availability, route conflicts and other ART movements on the revenue line. Remain stationary pending OCC decision.","OCC");
     }
   }else if(normal.includes("radio check")){
     log("Radio check received, ART-01. OCC voice channel is clear for this training exercise.","OCC");
