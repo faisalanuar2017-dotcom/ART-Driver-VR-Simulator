@@ -1429,6 +1429,14 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
         startZ:120,endZ:-1200,interval:90,roadEdgeX:10,buildingOffsetX:24,
         buildingMinHeight:5,buildingMaxHeight:13,seed:2027
       });
+      // Add a second shared-geometry segment ahead of the first so the
+      // environment remains visible on long journeys without rebuilding meshes.
+      const primary=window.kuchingIllustrativeSceneInstance.group;
+      const secondary=primary.clone(true);
+      secondary.name="KUCHING_ILLUSTRATIVE_URBAN_CONTEXT_SEGMENT_B";
+      secondary.position.z=-1320;
+      scene.object3D.add(secondary);
+      window.kuchingScenerySegments=[primary,secondary];
       scene.dataset.kuchingContextReady="true";
       console.info("[Kuching 3D] Illustrative urban context loaded (visual-only).");
     }catch(error){
@@ -1979,9 +1987,14 @@ function roadMotionFrame(now){
     // Keep the separate Kuching visual layer synchronised with the same
     // travelled distance used by road traffic and station objects.
     // The ART remains the camera reference; scenery moves towards the driver.
-    const kuchingContext=window.kuchingIllustrativeSceneInstance;
-    if(kuchingContext&&kuchingContext.group){
-      kuchingContext.group.position.z+=travel;
+    const kuchingSegments=window.kuchingScenerySegments;
+    if(kuchingSegments&&kuchingSegments.length){
+      kuchingSegments.forEach(segment=>{
+        segment.position.z+=travel;
+        // Each 1,320 m scenery segment wraps behind the next segment.
+        // This preserves a continuous forward view without accumulating distance.
+        while(segment.position.z>=1320)segment.position.z-=2640;
+      });
     }
     roadMotionIds.forEach(id=>{
       const el=$(id);
