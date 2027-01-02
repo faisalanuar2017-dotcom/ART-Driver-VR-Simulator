@@ -109,20 +109,28 @@
     const length=Math.abs(cfg.endZ-cfg.startZ);
     addBox(cfg.roadEdgeX*2+cfg.buildingOffsetX*2+120,.35,length,materials.ground,0,cfg.groundY-.35,(cfg.startZ+cfg.endZ)/2);
     for(let z=cfg.startZ;z>cfg.endZ;z-=cfg.interval){
+      // One scenery segment represents approximately one route kilometre.
+      // Use distinct urban, open-green and mixed roadside stretches.
+      const progress=cfg.startZ-z;
+      const zone=(Math.floor(progress/300)%3); // 0 urban, 1 open green, 2 mixed edge
       for(const side of [-1,1]){
-        const count=1+Math.floor(rand()*2);
-        for(let j=0;j<count;j++){
-          const width=9+rand()*5,depth=11+rand()*8;
-          const height=cfg.buildingMinHeight+rand()*(cfg.buildingMaxHeight-cfg.buildingMinHeight);
-          const bx=side*(cfg.buildingOffsetX+rand()*12+j*19);
-          const bz=z-rand()*cfg.interval*.68;
-          const facades=[materials.plasterA,materials.plasterB,materials.plasterC,materials.plasterD];
-          addShoplot(side,bx,bz,width,depth,height,facades[Math.floor(rand()*facades.length)],j+Math.floor(rand()*10));
+        const urban=zone===0;
+        const mixed=zone===2;
+        if(urban){
+          const count=1+Math.floor(rand()*2);
+          for(let j=0;j<count;j++){
+            const width=9+rand()*5,depth=11+rand()*8;
+            const height=cfg.buildingMinHeight+rand()*(cfg.buildingMaxHeight-cfg.buildingMinHeight);
+            const bx=side*(cfg.buildingOffsetX+rand()*12+j*19);
+            const bz=z-rand()*cfg.interval*.68;
+            const facades=[materials.plasterA,materials.plasterB,materials.plasterC,materials.plasterD];
+            addShoplot(side,bx,bz,width,depth,height,facades[Math.floor(rand()*facades.length)],j+Math.floor(rand()*10));
+          }
+          addBox(5,.18,82,materials.pavement,side*(cfg.roadEdgeX+7),-.08,z-40);
         }
-        // Pavement strip separating shopfronts from the road verge.
-        addBox(5,.18,82,materials.pavement,side*(cfg.roadEdgeX+7),-.08,z-40);
-        // Tropical trees with multiple leaf clusters rather than a single polygon sphere.
-        for(let t=0;t<3;t++){
+        // Green/open stretches have no buildings and more landscape planting.
+        const treeCount=urban?1:(mixed?2:4);
+        for(let t=0;t<treeCount;t++){
           const tx=side*(cfg.roadEdgeX+5+rand()*7),tz=z-rand()*cfg.interval;
           const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,3.2,7),materials.trunk);
           trunk.position.set(tx,1.6,tz);root.add(trunk);
@@ -134,6 +142,7 @@
             root.add(cluster);
           }
         }
+        // Keep lighting infrastructure through urban and open sections.
         const lx=side*(cfg.roadEdgeX+11),lz=z-cfg.interval*.45;
         const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.10,4.1,6),materials.lamp);
         pole.position.set(lx,2.05,lz);root.add(pole);
