@@ -1889,3 +1889,25 @@ The green paired markings are a visual aid representing an ADAS/LiDAR-referenced
 - Obtain approved road cross-sections, ART supplier guidance / sensor requirements and project engineering approval before treating any dimensions, colours or placement as an operational design baseline.
 
 The current arrangement is a conceptual visual representation only. It does not establish a validated ADAS/LiDAR system or operational guidance capability.
+
+
+## 68. V3.34 — Three-coach ART consist concept
+
+### 68.1 Vehicle formation
+The conceptual simulator configuration identifies ART-01 and ART-02 as three-coach formations. ART-01 currently retains a lead-coach driver cockpit view; the complete external three-coach body geometry for ART-01 is not yet represented. ART-02 is visually represented by three coach bodies arranged longitudinally and moving as a single parent entity.
+
+### 68.2 Articulation and passenger doors
+Visual articulation connectors are included between the ART-02 coach bodies to communicate a connected multi-coach formation. A visual passenger-door panel is provided on each ART-02 coach. In the station-stop state, the three door panels are moved together to represent platform-side opening; they return to their closed positions when the vehicle leaves the simulated station state. This is visual behaviour only and does not model actual articulation mechanics, door control logic, interlocks or safety systems.
+
+### 68.3 Provisional geometry and limitations
+The coach dimensions, spacing, articulation connectors, door positions and overall consist length are illustrative placeholders. They are not derived from approved ART supplier drawings and must not be treated as vehicle dimensions, swept-path data, platform interface data or clearance criteria. No actual vehicle dynamics or passenger capacity is represented.
+
+### 68.4 Verification requirements
+- Check the three ART-02 coach bodies remain connected and correctly ordered during approach, passing and reset.
+- Check that the consist clears ART-01 and remains within its conceptual opposing directional corridor.
+- Check visual alignment of all three platform-side doors at station stops.
+- Check the consist against station platform geometry, roadside structures, NJB divider and other scene objects.
+- Confirm the actual number of coaches, formation orientation, vehicle dimensions, articulation arrangement and door locations against approved supplier drawings and project engineering requirements before further fidelity claims or operational use.
+- Record any browser rendering or runtime defects separately from the conceptual design baseline.
+
+The V3.34 update is a visual learning-prototype enhancement only. It is not a validated vehicle model, operational training device or approved representation of the SMSB ART fleet.
