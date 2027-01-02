@@ -5,7 +5,7 @@
 **Geographical scope:** Full KUTS Blue Line, Rembus Depot to Hikmah Exchange  
 **Visual treatment:** Semi-realistic 3D urban Kuching  
 **Rendering runtime:** Existing A-Frame 1.7.0 / bundled Three.js  
-**Status:** Architecture foundation only; not yet integrated into the live simulator or geographically calibrated.
+**Status:** Stage 1 illustrative scenery generator committed; not yet integrated into the live simulator. Geographic calibration is deferred to a later stage.
 
 ## 1. Design intent
 
@@ -79,7 +79,7 @@ It does not yet implement:
 
 The HONOR Pad 9 is the primary development/test device. Build and test in small corridor sections before loading the complete route. The next iteration should add spatial chunks, visibility-distance management, instancing for repeated vegetation/street furniture, shared materials, capped shadow distance and low/medium/high quality profiles. Avoid loading all city geometry into one unbounded scene group.
 
-## 7. Integration sequence
+## 7. Calibration-free illustrative environment (Stage 1)\n\nThe project now includes `src/kuching-3d/kuching-illustrative-scene.js`. It creates a Kuching-inspired visual context beside the existing schematic straight ART route using procedural geometry. It does not require GeoJSON, GPS coordinates, a route bearing or map calibration. The scene uses stylised low-rise commercial blocks, occasional taller buildings, tropical trees, green verges and streetlights. Its dimensions are configurable to fit the existing scene.\n\nThis is deliberately an illustrative urban environment, not a geographically accurate digital twin. It must not be used to infer the real KUTS guideway, road geometry, station positions or operating restrictions. The generator is separate from the existing simulation logic and is not yet activated in `index.html`; integration and visual regression testing are the next step.\n\n## 8. Integration sequence
 
 1. Obtain and review a licensed Kuching OSM extract and verified project GIS.
 2. Create a data manifest and attribution file.
@@ -90,7 +90,7 @@ The HONOR Pad 9 is the primary development/test device. Build and test in small 
 7. Run regression checks for route selection, speed, CBTC, ATP/EB, deadman, OCC, station docking, doors, dwell and announcements.
 8. Profile on HONOR Pad 9 and then verify WebXR/Meta Quest compatibility.
 
-## 8. Station register
+## 9. Station register
 
 The operational station register remains the existing project sequence:
 
@@ -114,13 +114,13 @@ The operational station register remains the existing project sequence:
 
 These chainages are route references, not geographic coordinates.
 
-## 9. Data attribution
+## 10. Data attribution
 
 When OpenStreetMap data is used, provide visible attribution such as:
 `© OpenStreetMap contributors` and link to `https://www.openstreetmap.org/copyright`. Follow ODbL requirements for distribution of adapted databases. Record the extract date, bounding area, source and processing steps in the data manifest.
 
 
-## 10. Published-source reconciliation (2 January 2027)
+## 11. Published-source reconciliation (2 January 2027)
 
 A source review identified a material difference between early planning documents and later published project information. The 25 October 2021 Revised EIA describes an earlier Samarahan Line design with a 28.5 km alignment and legacy station naming/numbering, including SM06 Riveria, SM07 NorthBank, SM08 Tabuan Jaya Police Complex, SM09 VivaCity and IS1 Wisma Persekutuan. It also contains indicative WGS84 station coordinates. These coordinates must NOT be copied directly into the current simulator because the design and station numbering have since evolved.
 
@@ -143,4 +143,4 @@ Sarawak Metro's current public KUTS page includes December 2026 construction-gal
 | Revised KUTS EIA, Issue 2.0, 25 Oct 2021 | Earlier route narrative, historical station coordinates and structure descriptions | Earlier design; not suitable as current setting-out data without reconciliation |
 | OpenStreetMap | Surrounding road/building/vegetation context | Community-mapped context; not the project alignment or station authority |
 
-**Gate before runtime integration:** project GIS alignment and station coordinate schedule must be supplied or formally verified. Until then, the renderer remains a scenery-engine foundation and no geographic alignment is asserted.
+**Development decision (2 January 2027):** proceed immediately with the calibration-free illustrative scenery generator. Accurate GIS alignment and station-coordinate verification are deferred until a later enhancement stage. The GIS-based renderer remains available for that future stage.
