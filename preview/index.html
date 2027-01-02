@@ -997,6 +997,53 @@ body.troubleshooting-view #routeTestPanel{display:block}
 <a-box id="roadDash42" position="0 .004 -232" width=".14" height=".03" depth="2.2" color="#f5f0dd" visible="false"></a-box>
 <!-- TSP-controlled road junction. No pedestrian zebra crossing is provided across the ART dedicated lane. -->
 <a-box id="tspJunctionSurface" position="0 .001 -35" width="8.5" height=".035" depth="4.5" color="#454d51"></a-box>
+<!-- Representative TSP roundabout demonstration. ART dedicated lane crosses the public-road approach; the roundabout is offset from the ART guideway. -->
+<a-entity id="tspRoundaboutDemo" position="0 0 -35">
+  <!-- Public-road approach crossing the ART guideway -->
+  <a-box position="-1.2 .015 0" width="13.5" height=".05" depth="4.8" color="#30383d"></a-box>
+  <a-box position="7.6 .018 0" width="5.0" height=".055" depth="12.8" color="#30383d"></a-box>
+  <a-box position="7.6 .02 -5.6" width="12.5" height=".055" depth="4.8" color="#30383d"></a-box>
+  <a-box position="7.6 .02 5.6" width="12.5" height=".055" depth="4.8" color="#30383d"></a-box>
+  <!-- Roundabout circulating carriageway and landscaped central island -->
+  <a-torus position="8 0.09 0" radius="4.25" radius-tubular="1.65" segments-tubular="16" segments-radial="8" rotation="90 0 0" color="#343c40"></a-torus>
+  <a-cylinder position="8 .12 0" radius="2.65" height=".22" color="#5c7657"></a-cylinder>
+  <a-cylinder position="8 .25 0" radius="1.8" height=".18" color="#6c8960"></a-cylinder>
+  <a-cylinder position="8 .39 0" radius=".42" height=".12" color="#8b9b70"></a-cylinder>
+  <!-- Public traffic lane markings and splitter islands -->
+  <a-box position="-1.4 .055 -2.55" width="12.0" height=".025" depth=".12" color="#e9e4d4"></a-box>
+  <a-box position="-1.4 .055 2.55" width="12.0" height=".025" depth=".12" color="#e9e4d4"></a-box>
+  <a-box position="7.6 .055 -6.35" width="4.6" height=".025" depth=".12" color="#e9e4d4"></a-box>
+  <a-box position="7.6 .055 6.35" width="4.6" height=".025" depth=".12" color="#e9e4d4"></a-box>
+  <a-box position="-0.1 .08 0" width=".16" height=".03" depth="4.6" color="#f1d36a"></a-box>
+  <!-- TSP public traffic signals on the approaches -->
+  <a-cylinder position="-4.6 1.45 -3.0" radius=".07" height="2.8" color="#626d72"></a-cylinder>
+  <a-box position="-4.6 2.95 -3.0" width=".42" height=".86" depth=".28" color="#182328"></a-box>
+  <a-sphere position="-4.6 3.22 -2.82" radius=".105" color="#b93632"></a-sphere>
+  <a-sphere position="-4.6 2.95 -2.82" radius=".105" color="#b08b35"></a-sphere>
+  <a-sphere position="-4.6 2.68 -2.82" radius=".105" color="#438d55"></a-sphere>
+  <a-cylinder position="13.3 1.45 5.9" radius=".07" height="2.8" color="#626d72"></a-cylinder>
+  <a-box position="13.3 2.95 5.9" width=".42" height=".86" depth=".28" color="#182328"></a-box>
+  <a-sphere position="13.3 3.22 6.08" radius=".105" color="#b93632"></a-sphere>
+  <a-sphere position="13.3 2.95 6.08" radius=".105" color="#b08b35"></a-sphere>
+  <a-sphere position="13.3 2.68 6.08" radius=".105" color="#438d55"></a-sphere>
+  <!-- Waiting public vehicles on the held approach: simplified placeholders pending proper GLB vehicle assets -->
+  <a-entity position="-3.2 .12 -1.0" rotation="0 90 0">
+    <a-box position="0 .48 0" width="1.05" height=".72" depth="2.0" color="#e5e8e9"></a-box>
+    <a-box position="0 .92 -.12" width=".92" height=".32" depth=".95" color="#9cb5c0"></a-box>
+    <a-cylinder position="-.4 .18 -.62" radius=".2" height=".12" rotation="0 0 90" color="#15191b"></a-cylinder>
+    <a-cylinder position=".4 .18 -.62" radius=".2" height=".12" rotation="0 0 90" color="#15191b"></a-cylinder>
+    <a-cylinder position="-.4 .18 .62" radius=".2" height=".12" rotation="0 0 90" color="#15191b"></a-cylinder>
+    <a-cylinder position=".4 .18 .62" radius=".2" height=".12" rotation="0 0 90" color="#15191b"></a-cylinder>
+  </a-entity>
+  <a-entity position="-1.0 .12 1.15" rotation="0 90 0">
+    <a-cylinder position="0 .65 0" radius=".34" height=".9" color="#d0a34d"></a-cylinder>
+    <a-sphere position="0 1.18 .05" radius=".24" color="#343a40"></a-sphere>
+    <a-cylinder position="0 .18 0" radius=".2" height=".12" rotation="90 0 0" color="#171b1e"></a-cylinder>
+  </a-entity>
+  <a-text value="TSP ROUNDABOUT" position="3.3 4.0 -1.2" width="7" color="#ffffff" align="center"></a-text>
+  <a-text value="PUBLIC TRAFFIC HOLD" position="-5.6 3.65 1.0" width="5" color="#ffdb78" align="center"></a-text>
+  <a-text value="ART PRIORITY CROSSING" position="-3.8 3.1 3.1" width="5" color="#7ee0ba" align="center"></a-text>
+</a-entity>
 <!-- Illustrative traffic signals -->
 <!-- Illustrative traffic signals retained and positioned outside the ART vehicle gauge. -->
 <a-cylinder id="signalLeftPole" position="-6.2 1.75 -34" radius=".06" height="3.3" color="#5b6669"></a-cylinder>
@@ -1538,7 +1585,7 @@ const $=id=>document.getElementById(id);
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
 let roadMotionLastFrame=0;
-const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","publicCarLeft","publicMotorcycleLeft","publicCarRight","publicMotorcycleRight","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4"];
+const roadMotionIds=["roadDash22","roadDash21","roadDash20","roadDash19","roadDash18","roadDash17","roadDash16","roadDash15","roadDash14","roadDash13","roadDash12","roadDash11","roadDash10","roadDash1","roadDash2","roadDash3","roadDash4","roadDash5","roadDash6","roadDash7","roadDash8","roadDash9","crossingSurface","crossingBar1","crossingBar2","crossingBar3","crossingBar4","crossingBar5","crossingBar6","crossingBar7","signalLeftPole","signalLeftHousing","signalLeftRed","signalLeftAmber","signalLeftGreen","signalRightPole","signalRightHousing","signalRightRed","signalRightAmber","signalRightGreen","tree1Trunk","tree1Canopy","tree2Trunk","tree2Canopy","tree3Trunk","tree3Canopy","tree4Trunk","tree4Canopy","tree5Trunk","tree5Canopy","tree6Trunk","tree6Canopy","building1","building2","building3","building4","roadDash23","roadDash24","roadDash25","roadDash26","roadDash27","roadDash28","roadDash29","roadDash30","roadDash31","roadDash32","roadDash33","roadDash34","roadDash35","roadDash36","roadDash37","roadDash38","roadDash39","roadDash40","roadDash41","roadDash42","publicCarLeft","publicMotorcycleLeft","publicCarRight","publicMotorcycleRight","station_SM01","station_SM02","station_SM03","station_SM04","station_SM05","station_SM06","station_SM07","station_SM08","station_SM09","station_SM10SR10","station_SM11","station_SM12","station_SM13","station_SM14","rembusDepotGroup","tspSignal_4_3","tspSignal_4_5","tspSignal_6_2","tspSignal_6_3","tspSignal_8_1","tspSignal_8_2","tspSignal_8_5","tspSignal_8_6","tspSignal_9_2","tspSignal_10_3","tspSignal_10_5","tspSignal_12_2","tspSignal_12_4","tspSignal_12_8","tspSignal_13_0","tspSignal_13_3","tspSignal_14_9","tspSignal_15_0","tspSignal_15_4","tspSignal_15_7","tspSignal_15_8","tspSignal_15_9","tspSignal_16_4","tspSignal_23_0","tspSignal_25_3","tspSignal_25_8","tspSignal_26_3","tspSignal_26_4","tspRoundaboutDemo"];
 const initialRouteObjects={};
 roadMotionIds.forEach(id=>{const el=$(id);if(el&&el.object3D){const p=el.object3D.position;initialRouteObjects[id]={x:p.x,y:p.y,z:p.z,visible:el.object3D.visible};}});
 function resetRouteScene(){roadMotionIds.forEach(id=>{const el=$(id),p=initialRouteObjects[id];if(el&&el.object3D&&p){el.object3D.position.set(p.x,p.y,p.z);el.object3D.visible=p.visible;}});}
