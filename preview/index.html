@@ -1976,6 +1976,13 @@ function roadMotionFrame(now){
     updateCockpitRouteMap(); // Keep cockpit ART marker synchronized on every movement frame.
     if(S.started){S.h2Level=Math.max(0,S.h2Level-(distanceDeltaKm*H2_CONSUMPTION_PERCENT_PER_KM));}
     updateH2Hmi();updateCbtcPositionDisplay();
+    // Keep the separate Kuching visual layer synchronised with the same
+    // travelled distance used by road traffic and station objects.
+    // The ART remains the camera reference; scenery moves towards the driver.
+    const kuchingContext=window.kuchingIllustrativeSceneInstance;
+    if(kuchingContext&&kuchingContext.group){
+      kuchingContext.group.position.z+=travel;
+    }
     roadMotionIds.forEach(id=>{
       const el=$(id);
       if(!el||!el.object3D)return;
