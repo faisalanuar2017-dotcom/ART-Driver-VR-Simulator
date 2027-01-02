@@ -1634,7 +1634,7 @@ const SPEED_RESTRICTION_ZONES=[
  ...ART_STATIONS.map(station=>({id:"STATION-"+station.code,label:station.name.toUpperCase()+" STATION APPROACH",limit:ART_SIM_STATION_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,station.distanceKm-STATION_APPROACH_DISTANCE_KM),endKm:station.distanceKm,type:"STATION"}))
 ].sort((a,b)=>a.startKm-b.startKm||a.limit-b.limit);
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
-const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Select SATO and wait for OCC mode acknowledgement.","After EB: acknowledge EB/fault, request CBTC reset permission from OCC, and wait for the OCC grant before executing reset.","OCC reset permission granted. Execute CBTC reset, then select SATO and wait for OCC mode acknowledgement.","SATO acknowledged by OCC. Request route assignment and movement authority to your selected destination.","OCC has confirmed the route assignment and granted simulated movement authority. Read back and acknowledge the instruction.","Route assignment and movement authority acknowledged. SATO supervision is active; movement may resume when departure conditions are satisfied."];
+const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Select SATO and wait for OCC mode acknowledgement.","Following any ATP/EB intervention, acknowledge the EB/fault and report the event and actual chainage to OCC.","Request CBTC reset permission from OCC. Keep ART stationary until OCC grants reset permission.","After OCC grants reset permission, execute CBTC reset. Then select SATO and wait for OCC mode acknowledgement.","After OCC acknowledges SATO, request a new route assignment and movement authority to your selected destination.","OCC confirms the route assignment and grants movement authority. Driver reads back and acknowledges before movement resumes.","Route assignment and movement authority acknowledged. SATO supervision is active; movement may resume when all departure conditions are satisfied."];
 function getSpeedZone(distanceKm=S.tripKm){
  const mode=S.cbtcMode||"";
  if(mode==="ATP-CutOut")return {label:"ATP CUT-OUT — RESTRICTED MOVEMENT",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"DEGRADED"};
@@ -1684,8 +1684,8 @@ function triggerAtpIntervention(zone,positionKm=S.tripKm){
   S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.pedal="ATP AUTOMATIC STOP";
   S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
   stage(S.radio?5:4);
-  log("ATP intervention: simulated speed exceeded "+zone.limit+" km/h at "+zone.label+". The training vehicle has automatically stopped at trip reference "+positionKm.toFixed(3)+" km. Movement authority and driver acknowledgement have been cancelled. Reset CBTC mode before requesting movement again.","SYSTEM");
-  log("ART-01, OCC: EB event received. Confirm the vehicle is stationary and complete the prescribed EB acknowledgement and CBTC reset. After recovery, re-establish radio, select SATO and request a fresh route assignment to your destination.","OCC");
+  log("ATP intervention: simulated speed exceeded "+zone.limit+" km/h at "+zone.label+". ART automatically stopped at chainage "+positionKm.toFixed(3)+" km. Existing movement authority and acknowledgement are cancelled. Driver must report the event to OCC and follow the CBTC recovery process before requesting a new route assignment.","SYSTEM");
+  log("ART-01, OCC: EB/ATP intervention report received at chainage "+positionKm.toFixed(3)+" km. Confirm the vehicle is stationary, acknowledge the EB/fault and request CBTC reset permission. Do not attempt to move until the recovery and new movement-authority process is complete.","OCC");
   refresh();
 }
 function triggerSatoReleaseEmergencyBrake(){
@@ -1695,7 +1695,7 @@ function triggerSatoReleaseEmergencyBrake(){
  S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;S.trafficIncidentAcknowledged=false;S.trafficFollowingHeld=true;
  stage(S.radio?5:4);
  log("SATO traction request was not maintained for 15 seconds. Emergency Brake (EB) applied and the vehicle brought to a simulated stop. Movement authority has been cancelled.","SYSTEM");
- log("ART-01, OCC: SATO traction release timeout and EB application reported. Vehicle stopped at KM "+S.tripKm.toFixed(3)+". OCC traffic supervision: hold ART-02 and ART-03, monitor bunching and assess a controlled recovery sequence. No following movement authority is issued automatically.","OCC");
+ log("ART-01, OCC: SATO vigilance timeout and EB application received. Vehicle stopped at chainage "+S.tripKm.toFixed(3)+" km. Confirm vehicle status, acknowledge the EB/fault and report any additional abnormal indication. No movement authority remains active.","OCC");
  refresh();
 }
 function acknowledgeEbFault(){
@@ -1846,8 +1846,8 @@ function selectCbtcMode(mode){
   S.cbtcMode=mode;
   S.cbtcModeRegistered=true;
   S.withheld=false;
-  log("ART-01: SATO mode selected and registered after EB recovery at chainage "+S.tripKm.toFixed(3)+" km. Awaiting OCC mode confirmation; movement authority has not been requested or issued.","DRIVER");
-  log("ART-01, OCC: SATO mode selection received and acknowledged following CBTC reset. Mode indication is confirmed. ART-01, you may now request route assignment and movement authority to your selected destination. Remain stationary.","OCC");
+  log("ART-01: SATO mode selected and registered at current position, chainage "+S.tripKm.toFixed(3)+" km. Awaiting OCC mode confirmation; no movement authority has been requested or issued.","DRIVER");
+  log("ART-01, OCC: SATO mode selection received and acknowledged. Mode indication confirmed at chainage "+S.tripKm.toFixed(3)+" km. ART-01, you may now request a new route assignment and movement authority to your selected destination. Remain stationary.","OCC");
   refresh();speakOccReply();
 }
 const H2_CONSUMPTION_PERCENT_PER_KM=3.6; // Illustrative training parameter, not ART performance data.
@@ -2316,8 +2316,10 @@ function transmitRadioMessage(){
     log("Radio check received, ART-01. OCC voice channel is clear for this training exercise.","OCC");
   }else if(/acknowledge|acknowledgement|read back/.test(normal)){
     log("Read-back received. Use the separate ACKNOWLEDGE INSTRUCTION control to confirm the simulated instruction.","OCC");
+  }else if(/fault|abnormal|defect|failure|alarm|smoke|brake|door|propulsion|guidance|hydrogen/.test(normal)){
+    log("ART-01, OCC: fault/abnormality report received. Confirm the exact indication, current chainage and whether the vehicle is stationary. Do not reset or resume movement without the applicable recovery instruction. OCC will assess the reported condition.","OCC");
   }else{
-    log("Message received, ART-01. Stand by.","OCC");
+    log("Message received, ART-01. Please state the event, current chainage and vehicle status if operational assistance is required.","OCC");
   }
   $("radioDraft").value="";
   $("micStatus").textContent="READY";
