@@ -118,3 +118,29 @@ These chainages are route references, not geographic coordinates.
 
 When OpenStreetMap data is used, provide visible attribution such as:
 `© OpenStreetMap contributors` and link to `https://www.openstreetmap.org/copyright`. Follow ODbL requirements for distribution of adapted databases. Record the extract date, bounding area, source and processing steps in the data manifest.
+
+
+## 10. Published-source reconciliation (2 January 2027)
+
+A source review identified a material difference between early planning documents and later published project information. The 25 October 2021 Revised EIA describes an earlier Samarahan Line design with a 28.5 km alignment and legacy station naming/numbering, including SM06 Riveria, SM07 NorthBank, SM08 Tabuan Jaya Police Complex, SM09 VivaCity and IS1 Wisma Persekutuan. It also contains indicative WGS84 station coordinates. These coordinates must NOT be copied directly into the current simulator because the design and station numbering have since evolved.
+
+Sarawak Metro's current public KUTS page includes December 2026 construction-gallery references for SM01 University, SM02 Melaban, SM03 Sigitin, SM07 Stutong, SM09 The Spring and SM14 Hikmah Exchange. It also states that its Phase 1 transit map is subject to final alignment design changes. The Ministry of Transport Sarawak reported on 1 September 2026 that the Blue Line is 27.6 km and includes 15 stations. The 2021 EIA's 28.5 km design length and its old station mapping therefore remain historical design references only.
+
+### Data governance decision
+
+- Do not treat the old chainage register above as surveyed or current GIS data.
+- Do not use the 2021 EIA station coordinates as current station coordinates without design-authority confirmation.
+- Treat the official December 2026 construction-gallery labels as current public visual references, not as coordinate control points.
+- Obtain current approved station setting-out coordinates, guideway centre-line (including vertical profile/structure type), depot boundary and route chainage schedule from the project GIS/design authority before creating stations-verified.geojson or art-alignment-verified.geojson.
+- Use OpenStreetMap only for surrounding context (roads/buildings/vegetation), with ODbL attribution; do not infer the ART guideway by snapping to the nearest public road.
+
+### Public reference register
+
+| Source | What it supports | Limitation |
+|---|---|---|
+| Sarawak Metro KUTS project page, including December 2026 gallery | Current public project imagery and labels for selected Blue Line stations/structures | Public map notes that alignment may change; no downloadable surveyed GIS coordinates |
+| Ministry of Transport Sarawak news, 1 Sep 2026 | 27.6 km Blue Line and 15-station description | Progress/news context, not engineering alignment geometry |
+| Revised KUTS EIA, Issue 2.0, 25 Oct 2021 | Earlier route narrative, historical station coordinates and structure descriptions | Earlier design; not suitable as current setting-out data without reconciliation |
+| OpenStreetMap | Surrounding road/building/vegetation context | Community-mapped context; not the project alignment or station authority |
+
+**Gate before runtime integration:** project GIS alignment and station coordinate schedule must be supplied or formally verified. Until then, the renderer remains a scenery-engine foundation and no geographic alignment is asserted.
