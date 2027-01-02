@@ -1667,7 +1667,7 @@ function getSpeedProfileTarget(distanceKm){
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  const ramp=(startKm,endKm,startSpeed,endSpeed)=>startSpeed+(endSpeed-startSpeed)*clamp((distanceKm-startKm)/(endKm-startKm),0,1);
  if(distanceKm<=0.500)return 20;
- if(distanceKm<4.800)return ramp(0.500,4.800,20,70);
+ if(distanceKm<4.800)return ramp(0.500,4.800,35,70);
  if(distanceKm<5.800)return 70;
  if(distanceKm<7.800)return ramp(5.800,7.800,30,65);
  if(distanceKm<10.000)return 65;
