@@ -56,6 +56,24 @@
       addBox(.14,h+.08,.065,materials.trim,fx,y-.04,z+w/2);
       addBox(.08,.06,w,materials.trim,fx,y+h*.5-.03,z);
     }
+    function addHouse(side,bx,bz,width,depth,height,facade,seedIndex){
+      // Low-rise Sarawak roadside house: raised body, pitched roof and shaded veranda.
+      const body=addBox(width,height,depth,facade,bx,0,bz);
+      body.position.y=height/2+.35;
+      addBox(width+.7,.22,depth+.7,materials.roof,bx,height+.55,bz);
+      const roofA=addBox(width*.56,.18,depth+.85,seedIndex%2?materials.roofWarm:materials.roof,bx-width*.22,height+.75,bz);
+      roofA.rotation.z=-.42;
+      const roofB=addBox(width*.56,.18,depth+.85,seedIndex%2?materials.roofWarm:materials.roof,bx+width*.22,height+.75,bz);
+      roofB.rotation.z=.42;
+      // Veranda and front openings provide a residential rather than shoplot silhouette.
+      addBox(width*.72,.16,1.2,materials.trim,bx-side*(width*.22),.55,bz-depth*.52);
+      addBox(.12,1.2,depth*.35,materials.glass,bx-side*(width*.22),.75,bz-depth*.51);
+      addBox(.12,1.2,depth*.35,materials.glass,bx+side*(width*.12),.75,bz-depth*.51);
+      for(const dx of [-width*.32,width*.32]){
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,1.5,6),materials.trim);
+        post.position.set(bx+dx,.75,bz-depth*.55);root.add(post);
+      }
+    }
     function addShoplot(side,bx,bz,width,depth,height,facade,seedIndex){
       const frontX=bx-side*(width/2+.08);
       // Main mass uses bevelled geometry to soften the simple block silhouette.
@@ -109,14 +127,23 @@
     const length=Math.abs(cfg.endZ-cfg.startZ);
     addBox(cfg.roadEdgeX*2+cfg.buildingOffsetX*2+120,.35,length,materials.ground,0,cfg.groundY-.35,(cfg.startZ+cfg.endZ)/2);
     for(let z=cfg.startZ;z>cfg.endZ;z-=cfg.interval){
-      // One scenery segment represents approximately one route kilometre.
-      // Use distinct urban, open-green and mixed roadside stretches.
+      // Route sequence: depot-edge greenery and houses -> Universiti shops/campus
+      // -> mixed green campus edge. The 900 m segment repeats after recycling.
       const progress=cfg.startZ-z;
-      const zone=(Math.floor(progress/300)%3); // 0 urban, 1 open green, 2 mixed edge
+      const zone=Math.floor(progress/300)%3;
       for(const side of [-1,1]){
-        const urban=zone===0;
-        const mixed=zone===2;
-        if(urban){
+        if(zone===0){
+          // Rembus/depot departure: open verge, mature trees and scattered houses.
+          const houseCount=rand()>.42?1:0;
+          for(let h=0;h<houseCount;h++){
+            const width=8+rand()*4,depth=9+rand()*7;
+            const bx=side*(cfg.buildingOffsetX+18+rand()*28);
+            const bz=z-rand()*cfg.interval*.75;
+            const facades=[materials.plasterA,materials.plasterB,materials.plasterC];
+            addHouse(side,bx,bz,width,depth,3.2+rand()*1.4,facades[Math.floor(rand()*facades.length)],h);
+          }
+        }else if(zone===1){
+          // Universiti approach: shoplots and campus-edge buildings with trees.
           const count=1+Math.floor(rand()*2);
           for(let j=0;j<count;j++){
             const width=9+rand()*5,depth=11+rand()*8;
@@ -127,11 +154,16 @@
             addShoplot(side,bx,bz,width,depth,height,facades[Math.floor(rand()*facades.length)],j+Math.floor(rand()*10));
           }
           addBox(5,.18,82,materials.pavement,side*(cfg.roadEdgeX+7),-.08,z-40);
+        }else{
+          // Campus/suburban transition: fewer structures and wider green verges.
+          if(rand()>.55){
+            const bx=side*(cfg.buildingOffsetX+24+rand()*22);
+            addHouse(side,bx,z-rand()*cfg.interval*.6,9+rand()*3,10+rand()*5,3.5+rand(),materials.plasterB,Math.floor(rand()*10));
+          }
         }
-        // Green/open stretches have no buildings and more landscape planting.
-        const treeCount=urban?1:(mixed?2:4);
+        const treeCount=zone===0?4:(zone===1?2:5);
         for(let t=0;t<treeCount;t++){
-          const tx=side*(cfg.roadEdgeX+5+rand()*7),tz=z-rand()*cfg.interval;
+          const tx=side*(cfg.roadEdgeX+5+rand()*13),tz=z-rand()*cfg.interval;
           const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,3.2,7),materials.trunk);
           trunk.position.set(tx,1.6,tz);root.add(trunk);
           for(let f=0;f<8;f++){
@@ -142,14 +174,12 @@
             root.add(cluster);
           }
         }
-        // Keep lighting infrastructure through urban and open sections.
         const lx=side*(cfg.roadEdgeX+11),lz=z-cfg.interval*.45;
         const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.10,4.1,6),materials.lamp);
         pole.position.set(lx,2.05,lz);root.add(pole);
         addBox(2.1,.13,.14,materials.lamp,lx-side*.95,4.0,lz);
       }
-    }
-    sceneElement.object3D.add(root);
+    }    sceneElement.object3D.add(root);
     return {
       group:root,
       description:"Illustrative Kuching-inspired urban context; not a surveyed or geographically aligned model.",
