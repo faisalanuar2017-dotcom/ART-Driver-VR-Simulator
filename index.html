@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.32</title>
+<title>ART Driver Operational Simulator — Concept V3.33</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1438,7 +1438,7 @@ const $=id=>document.getElementById(id);
      const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();
      const m=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.88,metalness:.01}));m.name=id;scene.object3D.add(m);
    }
-   [-2.55,2.55].forEach((x,i)=>addDashedLine("art-centre-guidance-"+i,x,.012,-2,-24300,3.2,3.2,.12,.028,"#ffffff"));
+   [-2.70,-2.40,2.40,2.70].forEach((x,i)=>addDashedLine("art-double-green-guidance-"+i,x,.014,-2,-24300,3.2,3.2,.11,.032,"#18d7a5"));
    [-9.0,9.0].forEach((x,i)=>addDashedLine("public-lane-divider-"+i,x,.012,-2,-24300,3,6,.11,.025,"#e8e8e2"));
  })();
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
