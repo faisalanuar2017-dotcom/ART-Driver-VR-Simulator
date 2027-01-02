@@ -1631,11 +1631,11 @@ const S={travelDirection:"UP",cbtcLinkReady:false,positionConfirmed:false,commLo
 const ART_SIM_MAX_SPEED_KMH=80; // Simulator capability ceiling only; not an approved ART performance figure.
 const ART_SIM_OPEN_SPEED_LIMIT_KMH=60; // Provisional SATO ATC target for open straight sections.
 const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visually built-up corridors.
-const ART_SIM_DEPOT_DEPARTURE_SPEED_KMH=20; // Initial depot departure target.
-const ART_SIM_ATC_STAGE_2_SPEED_KMH=30; // Provisional mapped ATC target after depot departure.
-const ART_SIM_ATC_STAGE_3_SPEED_KMH=40; // Provisional mapped ATC target before open-line running.
-const ART_SIM_ATC_STAGE_2_END_KM=0.600; // Provisional chainage boundary: 30 km/h stage.
-const ART_SIM_ATC_STAGE_3_END_KM=1.000; // Provisional chainage boundary: 40 km/h stage.
+const ART_SIM_DEPOT_DEPARTURE_SPEED_KMH=20; // Rembus Depot departure target through KM 0.500.
+const ART_SIM_ATC_STAGE_2_SPEED_KMH=70; // Target speed reached approaching Universiti, subject to station/TSP restrictions.
+const ART_SIM_ATC_STAGE_3_SPEED_KMH=70; // Open-section target speed, subject to station/TSP restrictions.
+const ART_SIM_ATC_STAGE_2_END_KM=0.500; // End of the initial 20 km/h depot departure section.
+const ART_SIM_ATC_STAGE_3_END_KM=4.800; // End of the gradual 20-to-70 km/h ramp at Universiti.
 const ART_SIM_RM_SPEED_LIMIT_KMH=30; // Conservative restricted-manual training ceiling.
 const ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH=20; // Conservative degraded-mode training ceiling; ATP is unavailable.
 const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Provisional SATO target while approaching mapped TSP crossings.
@@ -1663,6 +1663,18 @@ const SPEED_RESTRICTION_ZONES=[
 ].sort((a,b)=>a.startKm-b.startKm||a.limit-b.limit);
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
 const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Select SATO and wait for OCC mode acknowledgement.","Following any ATP/EB intervention, acknowledge the EB/fault and report the event and actual chainage to OCC.","Request CBTC reset permission from OCC. Keep ART stationary. If OCC withholds permission, report/clarify the fault and submit a fresh request only after OCC review.","OCC grants reset permission. Driver executes CBTC reset only after the grant; reset does not itself authorise movement.","After reset, select SATO and wait for OCC mode acknowledgement. The existing route assignment is retained.","Request renewed movement authority for the retained route. OCC grants or withholds authority; driver acknowledges a grant before movement resumes.","Route assignment and movement authority acknowledged. SATO supervision is active; movement may resume when all departure conditions are satisfied."];
+function getSpeedProfileTarget(distanceKm){
+ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+ const ramp=(startKm,endKm,startSpeed,endSpeed)=>startSpeed+(endSpeed-startSpeed)*clamp((distanceKm-startKm)/(endKm-startKm),0,1);
+ if(distanceKm<=0.500)return 20;
+ if(distanceKm<4.800)return ramp(0.500,4.800,20,70);
+ if(distanceKm<5.800)return 70;
+ if(distanceKm<7.800)return ramp(5.800,7.800,30,65);
+ if(distanceKm<10.000)return 65;
+ if(distanceKm<13.500)return ramp(10.000,13.500,30,70);
+ if(distanceKm<15.600)return ramp(13.500,15.600,30,70);
+ return 70;
+}
 function getSpeedZone(distanceKm=S.tripKm){
  const mode=S.cbtcMode||"";
  if(mode==="ATP-CutOut")return {label:"ATP CUT-OUT — RESTRICTED MOVEMENT",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"DEGRADED"};
@@ -1672,13 +1684,8 @@ function getSpeedZone(distanceKm=S.tripKm){
    return zones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
  }
  const activeZones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
- let base;
- if(distanceKm<DEPOT_DEPARTURE_DISTANCE_KM)base={label:"DEPOT DEPARTURE — ATC MAPPED",limit:ART_SIM_DEPOT_DEPARTURE_SPEED_KMH,startKm:ROUTE_START_KM,endKm:DEPOT_DEPARTURE_DISTANCE_KM,type:"DEPOT"};
- else if(distanceKm<ART_SIM_ATC_STAGE_2_END_KM)base={label:"ATC SPEED PROFILE — STAGE 2",limit:ART_SIM_ATC_STAGE_2_SPEED_KMH,startKm:DEPOT_DEPARTURE_DISTANCE_KM,endKm:ART_SIM_ATC_STAGE_2_END_KM,type:"ATC_PROFILE"};
- else if(distanceKm<ART_SIM_ATC_STAGE_3_END_KM)base={label:"ATC SPEED PROFILE — STAGE 3",limit:ART_SIM_ATC_STAGE_3_SPEED_KMH,startKm:ART_SIM_ATC_STAGE_2_END_KM,endKm:ART_SIM_ATC_STAGE_3_END_KM,type:"ATC_PROFILE"};
- else base={label:"OPEN AREA — ATC MAPPED",limit:ART_SIM_OPEN_SPEED_LIMIT_KMH,startKm:ART_SIM_ATC_STAGE_3_END_KM,endKm:Infinity,type:"OPEN"};
- const builtUp=BUILT_UP_SPEED_ZONES.find(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
- if(builtUp&&ART_SIM_BUILT_UP_SPEED_LIMIT_KMH<base.limit)base={label:builtUp.label,limit:ART_SIM_BUILT_UP_SPEED_LIMIT_KMH,startKm:builtUp.startKm,endKm:builtUp.endKm,type:"BUILT_UP"};
+ const profileLimit=getSpeedProfileTarget(distanceKm);
+ let base={label:"SATO ATC SPEED PROFILE",limit:profileLimit,startKm:ROUTE_START_KM,endKm:ROUTE_END_KM,type:"ATC_PROFILE"};
  return activeZones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
 }
 function getAtcTargetSpeed(distanceKm=S.tripKm){
