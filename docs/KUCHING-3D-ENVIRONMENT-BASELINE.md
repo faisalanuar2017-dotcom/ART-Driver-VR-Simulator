@@ -84,7 +84,7 @@ The HONOR Pad 9 is the primary development/test device. Build and test in small 
 1. Obtain and review a licensed Kuching OSM extract and verified project GIS.
 2. Create a data manifest and attribution file.
 3. Calibrate GIS coordinates to the existing A-Frame route coordinate system.
-4. Load the renderer after A-Frame has initialised, initially in a separate test scene.
+4. Load the illustrative generator after A-Frame has initialised; the current feature branch includes the first integration in `index.html`.
 5. Compare road/station alignment and confirm no conflict with the current camera or vehicle.
 6. Integrate scenery behind the existing vehicle/cockpit without changing operational code.
 7. Run regression checks for route selection, speed, CBTC, ATP/EB, deadman, OCC, station docking, doors, dwell and announcements.
@@ -143,4 +143,4 @@ Sarawak Metro's current public KUTS page includes December 2026 construction-gal
 | Revised KUTS EIA, Issue 2.0, 25 Oct 2021 | Earlier route narrative, historical station coordinates and structure descriptions | Earlier design; not suitable as current setting-out data without reconciliation |
 | OpenStreetMap | Surrounding road/building/vegetation context | Community-mapped context; not the project alignment or station authority |
 
-**Development decision (2 January 2027):** proceed immediately with the calibration-free illustrative scenery generator. Accurate GIS alignment and station-coordinate verification are deferred until a later enhancement stage. The GIS-based renderer remains available for that future stage.
+**Development decision (2 January 2027):** proceed immediately with the calibration-free illustrative scenery generator. The first integrated section is a visual prototype and requires device testing. Accurate GIS alignment and station-coordinate verification are deferred until a later enhancement stage. The GIS-based renderer remains available for that future stage.
