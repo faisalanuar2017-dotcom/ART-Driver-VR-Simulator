@@ -1730,7 +1730,7 @@ function setHmiRoute(){
   log("ART-01, OCC: Route selection received. Your assigned journey is from "+routeFrom+" to "+routeTo+". Confirm SATO mode and request movement authority when ready. Remain stationary until authority is granted and acknowledged.","OCC");
   refresh();speakOccReply();
 }
-function atpEnforcementActive(){return !!S.cbtcMode;}
+function atpEnforcementActive(){return S.cbtcMode==="RM"||S.cbtcMode==="ATP-CutOut";}
 function triggerAtpIntervention(zone,positionKm=S.tripKm){
   if(S.atpTripLatched||!atpEnforcementActive())return;
   S.atpTripLatched=true;S.atpTripZone=zone.label;S.atpTripKm=positionKm;S.atpTripLimit=zone.limit;S.atpTripCount++;
