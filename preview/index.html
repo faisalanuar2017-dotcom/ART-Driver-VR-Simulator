@@ -2334,7 +2334,10 @@ function speakOccReply(){
     return;
   }
   window.speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(latestOccMessage||"OCC standing by.");
+  // Use NATO-style spoken letters for the ART-01 callsign; keep the on-screen text unchanged.
+  const radioSpeechText=(latestOccMessage||"OCC standing by.")
+    .replace(/\\bART[-\\s]?0?1\\b/gi,"Alpha Romeo Tango zero one");
+  const utterance=new SpeechSynthesisUtterance(radioSpeechText);
   utterance.lang="en-MY";
   utterance.rate=.94;
   utterance.pitch=.92;
