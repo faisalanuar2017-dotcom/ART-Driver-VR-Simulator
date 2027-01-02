@@ -1421,7 +1421,9 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   window.addEventListener('unhandledrejection',event=>reportRuntimeError(event.reason&&event.reason.message?event.reason.message:String(event.reason),'Promise rejection',0,0));
 })();
 const $=id=>document.getElementById(id);
- // V3.31 road-marking geometry: merged meshes for solid outer edges and broken lane lines.
+ // V3.33 road-marking geometry: public-road dashed dividers plus paired green ART virtual guidance lines.
+ // Each ART direction has two parallel green dashed lines centred symmetrically around its vehicle path.
+ // These are visual ADAS/LiDAR guidance cues only; no sensor detection or validated guidance logic is implemented.
  (function buildRoadMarkings(){
    const scene=document.querySelector("a-scene");
    const T=window.AFRAME&&AFRAME.THREE;
