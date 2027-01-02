@@ -543,20 +543,18 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 /* V2.97: 5 m station docking capture window prevents asymptotic ATC approach from stopping short. */
 
 /* V3.38: cockpit driving view prioritises the 3D windscreen and scenery. */
-body.cockpit.cockpit-mode:not(.hud-minimised) #cockpitDashboardHud{
- display:none!important;
- visibility:hidden!important;
- pointer-events:none!important;
+body.cockpit.cockpit-mode:not(.cockpit-hud-visible) #cockpitDashboardHud,
+body.cockpit.cockpit-mode:not(.cockpit-hud-visible) #cockpitRouteMap{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
-body.cockpit.cockpit-mode:not(.hud-minimised) #cockpitRouteMap{
- display:none!important;
- visibility:hidden!important;
- pointer-events:none!important;
+body.cockpit.cockpit-mode:not(.cockpit-hud-visible) #restoreCockpitHud{
+ display:block!important;z-index:60!important;pointer-events:auto!important;
 }
-body.cockpit.cockpit-mode:not(.hud-minimised) #restoreCockpitHud{
- display:block!important;
- z-index:60!important;
- pointer-events:auto!important;
+body.cockpit.cockpit-mode.cockpit-hud-visible #cockpitDashboardHud{
+ display:grid!important;visibility:visible!important;pointer-events:auto!important;
+}
+body.cockpit.cockpit-mode.cockpit-hud-visible #restoreCockpitHud{
+ display:none!important;pointer-events:none!important;
 }
 
 /* V3.37: make cockpit information panels genuinely touch-scrollable on tablets. */
@@ -2565,6 +2563,7 @@ document.querySelectorAll("[data-driver-view]").forEach(button=>button.addEventL
 
 function setCockpitHudMinimised(minimised){
   document.body.classList.toggle("hud-minimised",!!minimised);
+  document.body.classList.toggle("cockpit-hud-visible",!minimised);
   $("minimiseCockpitBtn").textContent=minimised?"SHOW HUD":"MINIMISE HUD";
 }
 $("minimiseCockpitBtn").onclick=()=>setCockpitHudMinimised(!document.body.classList.contains("hud-minimised"));
