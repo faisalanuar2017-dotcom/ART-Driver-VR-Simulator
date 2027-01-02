@@ -846,3 +846,14 @@ When ART-01 reaches and docks at a station, the simulator now attempts to play a
 The announcement is triggered by the station-arrival event and is independent of the OCC radio voice-reply function. It uses the browser's available speech voice with an English (Malaysia) language preference. If speech synthesis is unavailable or blocked by the browser, the station name and platform-side information remain available through the existing HMI and event log.
 
 **Review points:** Verify that the correct station name and platform side are spoken at each stop, the announcement is audible at a suitable volume and pronunciation, and speech does not overlap or interrupt other required audio. Browser voice availability and pronunciation vary by device and installed voices. This is a passenger-information demonstration only; announcement wording, timing, language, accessibility and volume require review against approved project requirements before operational use.
+
+
+## Preview update — representative TSP roundabout scenery
+
+The isolated `preview/` build now includes a first representative Traffic Signal Priority (TSP) roundabout junction visualisation. It depicts the ART dedicated-lane crossing, a public-road approach and circulating roundabout, central island, illustrative traffic signals, and temporary waiting public-vehicle placeholders.
+
+TSP is a traffic-priority and junction-coordination function, not a speed restriction. The intended concept is that an ART priority request causes conflicting public traffic movements to be held, and ART proceeds only when the required safe-passage indication is confirmed. Public traffic is released after ART clears the conflict area. The current roundabout addition is scenery only; it is not yet connected to a working TSP request, signal phase, junction-clearance or public-traffic release sequence.
+
+Preview: https://faisalanuar2017-dotcom.github.io/ART-Driver-VR-Simulator/preview/
+
+The roundabout geometry and car/motorcycle placeholders are illustrative primitives, not finished realistic 3D assets or a surveyed junction. The root simulator remains separate from this preview change.
