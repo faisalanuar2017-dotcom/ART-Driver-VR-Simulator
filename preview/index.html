@@ -1634,7 +1634,7 @@ const SPEED_RESTRICTION_ZONES=[
  ...ART_STATIONS.map(station=>({id:"STATION-"+station.code,label:station.name.toUpperCase()+" STATION APPROACH",limit:ART_SIM_STATION_APPROACH_LIMIT_KMH,startKm:Math.max(ROUTE_START_KM,station.distanceKm-STATION_APPROACH_DISTANCE_KM),endKm:station.distanceKm,type:"STATION"}))
 ].sort((a,b)=>a.startKm-b.startKm||a.limit-b.limit);
 const stages=["S00 — VEHICLE ASSIGNED","S01 — DRIVER REPORTING COMPLETE","S02 — CABIN INSPECTION COMPLETE","S03 — SIMULATED START-UP COMPLETE","S04 — SYSTEM READINESS REVIEWED","S05 — OCC COMMUNICATION ESTABLISHED","S06 — MOVEMENT REQUEST SUBMITTED","S07 — SIMULATED AUTHORITY GRANTED","S08 — MOVEMENT IN TRAINING SIMULATION"];
-const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Submit a movement-authority request for the selected CBTC mode.","Request transmitted. Await the separate simulated OCC decision.","OCC has granted simulated authority. Read and acknowledge the instruction.","Authority acknowledged. Vehicle movement controls are enabled in this training scenario."];
+const instr=["Complete driver reporting to begin.","Driver reporting recorded. Complete the cabin inspection.","Inspection recorded. Start-up is simulated for training.","Review the illustrative HMI status indications.","System status reviewed. Select SATO, RM or ATP-CutOut before proceeding to OCC communication.","Radio link established. Select SATO and wait for OCC mode acknowledgement.","SATO acknowledged. Request route assignment and movement authority to your selected destination; after EB recovery, OCC confirms the assigned route and grants authority.","OCC has confirmed the route assignment and granted simulated movement authority. Read back and acknowledge the instruction.","Route assignment and movement authority acknowledged. SATO supervision is active; movement may resume when departure conditions are satisfied."];
 function getSpeedZone(distanceKm=S.tripKm){
  const mode=S.cbtcMode||"";
  if(mode==="ATP-CutOut")return {label:"ATP CUT-OUT — RESTRICTED MOVEMENT",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"DEGRADED"};
@@ -1847,7 +1847,7 @@ function selectCbtcMode(mode){
   S.cbtcModeRegistered=true;
   S.withheld=false;
   log("ART-01, OCC: SATO mode selection received and registered. Please confirm your route and request authority for departure from Rembus Depot onto the revenue line. Remain stationary.","DRIVER");
-  log("ART-01, OCC: SATO mode acknowledged. Mode indication received by OCC. No movement authority has been issued. ART-01, confirm your destination and request permission to enter the revenue line from Rembus Depot.","OCC");
+  log("ART-01, OCC: SATO mode acknowledged. Mode indication received. No movement authority has been issued. ART-01, request route assignment and movement authority to your selected destination.","OCC");
   refresh();speakOccReply();
 }
 const H2_CONSUMPTION_PERCENT_PER_KM=3.6; // Illustrative training parameter, not ART performance data.
