@@ -1839,19 +1839,20 @@ function selectCbtcMode(mode){
     refresh();
     return;
   }
-  if(S.cbtcMode===mode){refresh();return;}
-  const authorityInProgress=S.requested||S.granted||S.maIssued||S.acked||S.withheld;
+  if(!S.radio||!S.requested||!S.modeInstructionIssued){log("Wait for the OCC radio check and movement-request instruction before selecting a CBTC mode.","SYSTEM");refresh();return;}
+  if(mode!=="SATO"){log("OCC instruction: select SATO for this simulated departure. Other modes are not authorised for this request.","OCC");refresh();speakOccReply();return;}
+  if(S.cbtcMode===mode&&S.cbtcModeRegistered){refresh();return;}
   S.cbtcMode=mode;
   S.cbtcModeRegistered=true;
-  if(authorityInProgress){
-    S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
-    stage(S.radio?5:4);
-    log("CBTC mode changed to "+mode+". The previous movement request and authority state have been cleared; submit a new request for the selected mode.","SYSTEM");
+  log("ART-01, OCC: SATO mode selection received. Verifying route, system status and movement request.","DRIVER");
+  if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked||!S.radio){
+    S.granted=false;S.maIssued=false;S.withheld=true;S.acked=false;
+    log("ART-01, OCC: movement authority WITHHELD. Preconditions are not satisfied. Remain stationary and report for further instruction.","OCC");
   }else{
-    log("CBTC mode selected: "+mode+". Concept CBTC mode registration updated; the selected mode is now visible on the simulated OCC display.","DRIVER");
+    S.granted=true;S.maIssued=true;S.withheld=false;S.acked=false;stage(7);
+    log("ART-01, OCC: SATO mode verified. Simulated movement authority GRANTED to "+routeStationLabel(S.routeDestinationIndex)+". Acknowledge this instruction before departure.","OCC");
   }
-  refresh();
-  if(S.reported&&S.inspected&&S.started&&S.checked&&!S.radio)radio();
+  refresh();speakOccReply();
 }
 const H2_CONSUMPTION_PERCENT_PER_KM=3.6; // Illustrative training parameter, not ART performance data.
 function updateH2Hmi(){
@@ -2224,8 +2225,8 @@ $("closeDoorsDepart").textContent=S.cbtcMode==="SATO"?"CLOSE DOORS (DRIVER) / DE
 $("hmiCloseDoorsDepart").disabled=!S.stationDocked||!S.stationArrived||!S.stationDoorsOpen||S.speed>0||getStationDwellRemainingSeconds()>0||(S.cbtcMode!=="SATO"&&!S.passengersDisembarked);
 $("hmiCloseDoorsDepart").textContent="CLOSE DOORS (DRIVER)"+(getStationDwellRemainingSeconds()>0?" · "+formatDwellTime(getStationDwellRemainingSeconds()):"");
 $("closeDoorsDepart").textContent=S.cbtcMode==="SATO"?"CLOSE DOORS (DRIVER) / DEPART":"CLOSE DOORS / DEPART";
-$("call").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("request").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
-$("radioConnect").disabled=!S.checked||!S.cbtcModeRegistered||S.radio;$("movementRequest").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||(S.requested&&!S.withheld)||S.granted;
+$("call").disabled=!S.checked||S.radio;$("request").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||(S.requested&&!S.withheld)||S.granted;$("grant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("withhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
+$("radioConnect").disabled=!S.checked||S.radio;$("movementRequest").disabled=S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||(S.requested&&!S.withheld)||S.granted;
 $("pttButton").disabled=!S.radio;$("transmitRadio").disabled=!S.radio;$("speakOcc").disabled=!S.radio||!latestOccMessage;$("occGrant").disabled=S.atpTripLatched||!S.requested||S.granted||S.withheld||S.acked;$("occWithhold").disabled=!S.requested||S.granted||S.withheld||S.acked;$("ack2").disabled=S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered||S.acked;
 $("radioStatus").textContent=S.radio?"CONNECTED":"DISCONNECTED";$("occStatus").textContent=S.atpTripLatched?"ATP TRIP — RESET REQUIRED":S.granted?"GRANTED — ACK REQUIRED":S.withheld?"WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":"STANDING BY";$("occMessage").textContent=S.atpTripLatched?"ATP intervention at "+S.atpTripZone+" ("+S.atpTripLimit+" km/h). Vehicle stopped and previous movement authority cancelled. Reset CBTC mode, reselect/register a mode, then submit a fresh request for OCC grant.":S.granted?"Simulated movement authority granted. Driver acknowledgement is required.":S.withheld?"Request withheld in this scenario. Remain stopped; a new request may be submitted after review.":S.requested?"Request received. Stand by while the simulated OCC controller reviews the request.":S.atpResetDone?"CBTC mode reset recorded. Select/register a mode and submit a fresh movement-authority request for OCC review.":"No movement request received. OCC standing by.";
 $("h2detail").textContent=S.started?"Start-up state: simulated ready":"Standby — simulated";$("h2detail").className=S.started?"good":"pending";$("fc").textContent=S.started?"Simulated ON":"Not started";$("fc").className=S.started?"good":"pending";
@@ -2241,7 +2242,7 @@ function report(){S.reported=true;stage(1);log("Driver reporting recorded for AR
 function inspect(){S.inspected=true;stage(2);log("Cabin inspection marked complete in the training scenario.","DRIVER");refresh()}
 function startup(){S.started=true;stage(3);log("Illustrative hydrogen fuel-cell and propulsion start-up state set to READY. No real system sequence is modelled.","DRIVER");refresh()}
 function checks(){S.checked=true;stage(4);log("Illustrative HMI review: propulsion, guidance, steering and braking status marked available for this scenario.","DRIVER");refresh()}
-function radio(){if(!S.checked||!S.cbtcModeRegistered||!S.cbtcMode){log("Establishing the OCC radio link requires completion of the system check and CBTC mode registration first.","SYSTEM");refresh();return}S.radio=true;stage(5);setVoiceStatus("RADIO VOICE CHANNEL READY","good");$("micStatus").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"MIC AVAILABLE":"TYPE-TO-SPEAK FALLBACK";$("micStatus").className="good";log("ART-01 to OCC: radio check. Selected CBTC driving mode is "+S.cbtcMode+". Please confirm mode awareness.","DRIVER");log("ART-01, OCC: radio communication established. ART-01, your pre-departure system status is received. Confirm your assigned destination and request movement authority when ready.","OCC");refresh();speakOccReply()}
+function radio(){if(!S.checked){log("Complete the driver pre-departure system checks before establishing OCC communication.","SYSTEM");refresh();return}if(S.radio){log("OCC radio link is already established. Complete the radio check and proceed with the movement request when ready.","SYSTEM");refresh();return}S.radio=true;stage(5);setVoiceStatus("RADIO VOICE CHANNEL READY","good");$("micStatus").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"MIC AVAILABLE":"TYPE-TO-SPEAK FALLBACK";$("micStatus").className="good";log("ART-01 to OCC: radio check. ART-01 requesting communication check.","DRIVER");log("ART-01, OCC: radio check received. Your communication link is clear. Confirm your assigned route and destination, then request movement authority. Remain stationary until authority is granted and acknowledged.","OCC");refresh();speakOccReply()}
 function pushToTalk(){
   if(!S.radio){setVoiceStatus("ESTABLISH RADIO LINK FIRST");return}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2305,13 +2306,13 @@ function transmitRadioMessage(){
   log(message,"DRIVER");
   const normal=message.toLowerCase();
   const isMovementRequest=(/request|requesting/.test(normal)&&/authority/.test(normal));
-  if(isMovementRequest&&(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.cbtcMode||!S.cbtcModeRegistered)){log("A movement request requires the ATP trip to be reset and a CBTC mode to be selected and registered first.","SYSTEM");setVoiceStatus("RESET / REGISTER CBTC MODE FIRST","pending");refresh();return;}
+  if(isMovementRequest&&(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked)){log("A movement request requires a valid route, completed system checks and no active ATP trip.","SYSTEM");setVoiceStatus("CHECK ROUTE / SYSTEM STATUS","pending");refresh();return;}
   if(isMovementRequest){
     if(S.granted&&!S.withheld){
       log("OCC: A simulated movement authority is already active. Use the existing acknowledgement control if it is awaiting acknowledgement.","OCC");
     }else{
-      S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);
-      log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");
+      S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;S.cbtcMode="";S.cbtcModeRegistered=false;S.modeInstructionIssued=true;stage(6);
+      log("ART-01, OCC: movement request received. Remain stationary and select SATO mode as instructed. OCC will verify the mode and route before issuing authority.","OCC");
     }
   }else if(normal.includes("radio check")){
     log("Radio check received, ART-01. OCC voice channel is clear for this training exercise.","OCC");
@@ -2346,8 +2347,8 @@ function speakOccReply(){
   utterance.onerror=()=>setVoiceStatus("VOICE PLAYBACK UNAVAILABLE");
   window.speechSynthesis.speak(utterance);
 }
-function request(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||!S.checked){log("Movement-authority request unavailable. Set a station-to-station route on the Vehicle HMI, complete the system check, register a CBTC mode and establish the OCC radio first.","SYSTEM");refresh();return}S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
-function grant(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||!S.requested){log("CBTC MA not issued: complete simulated CBTC checks, establish OCC radio and submit a movement request first.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("ART-01, OCC: movement authority granted to "+routeStationLabel(S.routeDestinationIndex)+". Your route request is approved in this training scenario. Proceed in accordance with the displayed speed restrictions. Acknowledge this instruction.","OCC");refresh()}
+function request(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.checked){log("Movement-authority request unavailable. Confirm the station-to-station route, complete system checks and establish the OCC radio link first.","SYSTEM");refresh();return}S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;S.cbtcMode="";S.cbtcModeRegistered=false;S.modeInstructionIssued=true;stage(6);log("ART-01 to OCC: requesting movement authority for "+routeStationLabel(S.routeDestinationIndex)+".","DRIVER");log("ART-01, OCC: request received. Remain stationary. Confirm the route and select SATO mode as instructed. OCC will verify the mode and route before issuing movement authority.","OCC");refresh();speakOccReply()}
+function grant(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked||!S.radio||S.cbtcMode!=="SATO"||!S.cbtcModeRegistered||!S.requested){log("CBTC MA not issued: complete simulated CBTC checks, establish OCC radio and submit a movement request first.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("ART-01, OCC: movement authority granted to "+routeStationLabel(S.routeDestinationIndex)+". Your route request is approved in this training scenario. Proceed in accordance with the displayed speed restrictions. Acknowledge this instruction.","OCC");refresh()}
 function withhold(){S.granted=false;S.maIssued=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Concept CBTC movement authority is not issued. Remain stopped and review the instruction.","OCC");refresh()}
 function ack(){if(S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;S.atpResetDone=false;stage(8);log("OCC, ART-01: simulated movement authority for "+S.cbtcMode+" acknowledged. "+(S.cbtcMode==="SATO"?"ATC speed regulation is armed; select the accelerator once to request departure.":"Driver-controlled restricted movement is selected; use the accelerator pedal for movement.") ,"DRIVER");refresh()}
 function animatePedal(which){
