@@ -1706,11 +1706,18 @@ function setHmiRoute(){
   if(S.speed>0||S.moving||S.stationDocked||S.stationArrived||S.atpTripLatched||S.routeCompleted){log("Route selection is available only when the vehicle is stationary at the depot or after completing a station stop.","SYSTEM");refresh();return;}
   const selector=$("hmiRouteDestination");
   if(!selector||selector.value===""){log("Select a destination station on the Vehicle HMI before setting the route.","SYSTEM");refresh();return;}
-  const originIndex=S.stationIndex-1;
   const destinationIndex=Number(selector.value);
-  if(!Number.isInteger(destinationIndex)||destinationIndex<S.stationIndex||destinationIndex<0||destinationIndex>=ART_STATIONS.length){log("Select a destination station ahead of the current location. Previously served stations are not available.","SYSTEM");refresh();return;}
-  S.routeOriginIndex=originIndex;S.routeDestinationIndex=destinationIndex;S.routeSet=true;S.routeLegComplete=false;S.routeCompleted=false;
-  log("Driver route set on Vehicle HMI: "+routeStationLabel(originIndex)+" to "+routeStationLabel(destinationIndex)+". Complete the OCC movement-authority request, grant and driver acknowledgement before departure.","DRIVER");refresh();
+  const currentStationIndex=ART_STATIONS.findIndex(station=>station.name===S.currentStationName||station.code===S.currentStationCode);
+  const lastServedIndex=ART_STATIONS.findIndex(station=>station.name===S.lastStationServed);
+  const originIndex=S.stationArrived?currentStationIndex:(currentStationIndex>=0?currentStationIndex:lastServedIndex);
+  const effectiveOriginIndex=originIndex>=0?originIndex:-1;
+  const nextRequiredIndex=effectiveOriginIndex+1;
+  if(!Number.isInteger(destinationIndex)||destinationIndex<nextRequiredIndex||destinationIndex<0||destinationIndex>=ART_STATIONS.length){log("Select a destination station ahead of the current location. Previously served stations are not available.","SYSTEM");refresh();return;}
+  S.routeOriginIndex=effectiveOriginIndex;S.routeDestinationIndex=destinationIndex;S.routeSet=true;S.routeLegComplete=false;S.routeCompleted=false;
+  const routeFrom=routeStationLabel(effectiveOriginIndex),routeTo=routeStationLabel(destinationIndex);
+  log("Driver route set on Vehicle HMI: "+routeFrom+" to "+routeTo+".","DRIVER");
+  log("ART-01, OCC: Route selection received. Your assigned journey is from "+routeFrom+" to "+routeTo+". Confirm SATO mode and request movement authority when ready. Remain stationary until authority is granted and acknowledged.","OCC");
+  refresh();speakOccReply();
 }
 function atpEnforcementActive(){return !!S.cbtcMode&&S.cbtcMode!=="ATP-CutOut";}
 function triggerAtpIntervention(zone,positionKm=S.tripKm){
