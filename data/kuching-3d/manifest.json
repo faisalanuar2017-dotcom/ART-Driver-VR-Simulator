@@ -1,0 +1,20 @@
+{
+  "dataset": "Kuching urban context - OpenStreetMap",
+  "status": "query-template-only; no extract downloaded",
+  "created": "2027-01-02",
+  "source": "https://www.openstreetmap.org/",
+  "licence": "Open Database License (ODbL)",
+  "attribution": "© OpenStreetMap contributors",
+  "attribution_url": "https://www.openstreetmap.org/copyright",
+  "crs": "WGS84 / EPSG:4326",
+  "area_of_interest_bbox": [110.20, 1.35, 110.55, 1.63],
+  "purpose": "Surrounding roads, building footprints and mapped tree points for semi-realistic simulator scenery.",
+  "not_included": [
+    "verified KUTS ART guideway alignment",
+    "verified station setting-out coordinates",
+    "surveyed terrain or elevation",
+    "official project GIS"
+  ],
+  "processing_note": "Use Overpass Turbo with the companion .ql query and export GeoJSON. Split into smaller spatial chunks if the service times out. Keep source timestamp and OSM attribution with each processed dataset.",
+  "renderer_schema_note": "Before use, convert OSM tags to renderer properties: highway or layer_type=road; building or layer_type=building; natural=tree or layer_type=tree. Retain original OSM IDs and tags."
+}
