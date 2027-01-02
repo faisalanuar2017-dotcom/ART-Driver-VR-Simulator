@@ -1,8 +1,8 @@
-# ART Driver Operational Simulator — Concept Prototype V2.99
+# ART Driver Operational Simulator — Concept Prototype V3.33
 
 A browser-based, driver-perspective research and learning prototype exploring how an ART vehicle simulator can be designed and developed.
 
-**Current version:** Concept V2.99  
+**Current version:** Concept V3.33  
 **Scenario:** ART-001  
 **Platform:** HTML, JavaScript, A-Frame and WebXR  
 **Purpose:** Research, experimentation and simulator-development study
@@ -814,3 +814,12 @@ This is a geometry and camera-layout improvement, not a photorealistic finish. V
 The cockpit interior geometry is now grouped and horizontally constrained to a narrower ART-01 vehicle envelope. The driver camera remains outside that scaled geometry group, so its eye position and view controls are not scaled. ART-02 remains centred on the DOWN virtual guidance line at x=2.15; its lane position has not been shifted to hide the overlap. This change is intended to prevent the oversized conceptual dashboard and side-cab geometry from extending into the opposing ART lane in the driver's view.
 
 Review the deployed scene for cockpit proportions, HMI legibility, steering / pedal alignment, side-window sightlines and ART-02 passing clearance. The horizontal scale is provisional and requires visual review; it is not an actual ART vehicle dimension. This is a source-level geometry adjustment and has not been runtime-tested in the user's browser.
+
+
+## V3.33 — Paired green ART virtual guidance markings
+
+The ART corridor now displays a pair of parallel green/turquoise dashed lines for each direction of travel. Each pair is positioned symmetrically around the centre of its ART directional lane, directly beneath the conceptual vehicle path. The paired markings visually communicate the trackless ART guidance corridor and are intended as an illustrative representation of an ADAS/LiDAR-referenced virtual path.
+
+The public-road lane dividers remain separate dashed white markings. The ART guidance markings are not physical rails, do not represent a surveyed or approved road marking standard, and do not implement actual LiDAR sensing, localisation, path planning or automatic steering. They are visual cues in this learning prototype only.
+
+**Review points:** Confirm both green dashed pairs remain centred beneath ART-01 and ART-02 along the route, preserve separation between the two directional lanes, remain visually distinct from public-road markings, and do not conflict with station platforms, junctions or roadside objects. Actual line spacing, colour, dimensions and placement require validation against approved project road geometry and the ART supplier's sensor / guidance design before operational use.
