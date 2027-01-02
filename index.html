@@ -821,21 +821,44 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-box id="publicLaneLineLeft" position="-9.0 .004 -12150" width=".10" height=".025" depth="24300" color="#e5e5df" visible="false"></a-box>
 <a-box id="publicLaneLineRight" position="9.0 .004 -12150" width=".10" height=".025" depth="24300" color="#e5e5df" visible="false"></a-box>
 <!-- Opposing ART-02 service centred over the DOWN virtual guidance line. -->
-<a-entity id="opposingArt02" position="2.55 0 -115" rotation="0 0 0">
-  <a-box position="0 1.35 0" width="2.35" height="2.45" depth="8.4" color="#d9e5e8"></a-box>
-  <a-box position="0 2.48 -.15" width="2.30" height=".28" depth="7.85" color="#0b3446"></a-box>
-  <a-box position="0 1.78 4.23" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
-  <a-box position="0 1.78 -4.23" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
-  <a-box position="-.78 .38 0" width=".38" height=".62" depth="7.2" color="#20282c"></a-box>
-  <a-box position=".78 .38 0" width=".38" height=".62" depth="7.2" color="#20282c"></a-box>
-  <a-box position="-.72 1.05 4.30" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box>
-  <a-box position=".72 1.05 4.30" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box>
-  <a-box position="-.72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
-  <!-- LHS platform-side passenger door: visual-only sliding panel, opened only while ART-02 is stopped -->
-  <a-box id="art02PlatformDoor" position="-1.19 1.55 .32" width=".055" height="1.35" depth="1.15" color="#173b4a" material="metalness:.22;roughness:.38"></a-box>
-  <a-box data-art02-door-glazing="true" position="-1.205 1.55 .32" width=".035" height="1.48" depth="1.28" color="#7fc4d5" material="transparent:true;opacity:.28"></a-box>
-  <a-box position=".72 1.05 -4.30" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
-  <a-text value="ART-02" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".55 .55 .55"></a-text>
+<!-- Three-coach articulated opposing ART-02 consist; all coaches move as one vehicle. -->
+<a-entity id="opposingArt02" position="2.55 0 -115" rotation="0 0 0" data-coach-count="3">
+
+  <a-entity id="art02Coach1" position="0 0 8.55">
+    <a-box position="0 1.35 0" width="2.35" height="2.45" depth="8.1" color="#d9e5e8"></a-box>
+    <a-box position="0 2.48 0" width="2.30" height=".28" depth="7.65" color="#0b3446"></a-box>
+    <a-box position="0 1.78 4.08" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
+    <a-box position="0 1.78 -4.08" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
+    <a-box position="-.78 .38 0" width=".38" height=".62" depth="7.0" color="#20282c"></a-box><a-box position=".78 .38 0" width=".38" height=".62" depth="7.0" color="#20282c"></a-box>
+    <a-box position="-.72 1.05 4.15" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box><a-box position=".72 1.05 4.15" width=".24" height=".18" depth=".10" color="#f2d88a"></a-box>
+    <a-box position="-.72 1.05 -4.15" width=".24" height=".18" depth=".10" color="#d94e45"></a-box><a-box position=".72 1.05 -4.15" width=".24" height=".18" depth=".10" color="#d94e45"></a-box>
+    <a-box id="art02PlatformDoorFront" position="-1.19 1.55 0" width=".055" height="1.35" depth="1.15" color="#173b4a"></a-box>
+    <a-box data-art02-door-glazing="front" position="-1.205 1.55 0" width=".035" height="1.48" depth="1.28" color="#7fc4d5" material="transparent:true;opacity:.28"></a-box>
+    <a-text value="COACH 1 · FRONT" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".48 .48 .48"></a-text>
+  </a-entity>
+
+  <a-entity id="art02Coach2" position="0 0 0">
+    <a-box position="0 1.35 0" width="2.35" height="2.45" depth="8.1" color="#d9e5e8"></a-box>
+    <a-box position="0 2.48 0" width="2.30" height=".28" depth="7.65" color="#0b3446"></a-box>
+    <a-box position="0 1.78 4.08" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box><a-box position="0 1.78 -4.08" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
+    <a-box position="-.78 .38 0" width=".38" height=".62" depth="7.0" color="#20282c"></a-box><a-box position=".78 .38 0" width=".38" height=".62" depth="7.0" color="#20282c"></a-box>
+    <a-box id="art02PlatformDoor" position="-1.19 1.55 0" width=".055" height="1.35" depth="1.15" color="#173b4a"></a-box>
+    <a-box data-art02-door-glazing="middle" position="-1.205 1.55 0" width=".035" height="1.48" depth="1.28" color="#7fc4d5" material="transparent:true;opacity:.28"></a-box>
+    <a-text value="COACH 2 · MIDDLE" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".48 .48 .48"></a-text>
+  </a-entity>
+
+  <a-entity id="art02Coach3" position="0 0 -8.55">
+    <a-box position="0 1.35 0" width="2.35" height="2.45" depth="8.1" color="#d9e5e8"></a-box>
+    <a-box position="0 2.48 0" width="2.30" height=".28" depth="7.65" color="#0b3446"></a-box>
+    <a-box position="0 1.78 4.08" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box><a-box position="0 1.78 -4.08" width="1.95" height="1.05" depth=".08" color="#173b4a"></a-box>
+    <a-box position="-.78 .38 0" width=".38" height=".62" depth="7.0" color="#20282c"></a-box><a-box position=".78 .38 0" width=".38" height=".62" depth="7.0" color="#20282c"></a-box>
+    <a-box id="art02PlatformDoorRear" position="-1.19 1.55 0" width=".055" height="1.35" depth="1.15" color="#173b4a"></a-box>
+    <a-box data-art02-door-glazing="rear" position="-1.205 1.55 0" width=".035" height="1.48" depth="1.28" color="#7fc4d5" material="transparent:true;opacity:.28"></a-box>
+    <a-text value="COACH 3 · REAR" position="-.72 2.62 0" width="2.0" color="#ffffff" scale=".48 .48 .48"></a-text>
+  </a-entity>
+  <a-cylinder position="0 1.35 4.275" radius=".48" height=".38" rotation="90 0 0" color="#27343a"></a-cylinder>
+  <a-cylinder position="0 1.35 -4.275" radius=".48" height=".38" rotation="90 0 0" color="#27343a"></a-cylinder>
+  <a-text value="ART-02 · 3 COACH" position="-.75 2.82 -8.55" width="2.4" color="#f3d36d" scale=".48 .48 .48"></a-text>
 </a-entity>
 
 <!-- V2.98 visual fidelity pass: material treatment and more detailed public-road vehicle silhouettes. -->
@@ -1874,8 +1897,8 @@ function roadMotionFrame(now){
   // ART-02 visual opposing service: opposite heading, DOWN guidance line, and its own platform side.
   const opposing=$("opposingArt02");
   if(opposing&&opposing.object3D){
-    const art02Door=$("art02PlatformDoor");
-    const art02DoorGlazing=opposing.querySelector('[data-art02-door-glazing]');
+    const art02Doors=[$("art02PlatformDoorFront"),$("art02PlatformDoor"),$("art02PlatformDoorRear")];
+    const art02DoorGlazings=[...opposing.querySelectorAll('[data-art02-door-glazing]')];
     opposing.object3D.rotation.y=Math.PI; // ART-02 faces the opposite direction to ART-01.
     if(S.stationDocked){
       if(!S.art02AtPlatform){
@@ -1886,17 +1909,17 @@ function roadMotionFrame(now){
       opposing.object3D.visible=true;
       // ART-01 UP uses LHS; ART-02 DOWN therefore uses its opposite-facing LHS,
       // which is the global RHS platform. Slide the door outward from the vehicle body.
-      if(art02Door)art02Door.setAttribute("position","-1.48 1.55 0.32");
-      if(art02DoorGlazing)art02DoorGlazing.setAttribute("position","-1.50 1.55 0.32");
+      art02Doors.forEach(door=>door&&door.setAttribute("position","-1.48 1.55 0"));
+      art02DoorGlazings.forEach(glass=>glass.setAttribute("position","-1.50 1.55 0"));
     }else{
       if(S.art02AtPlatform){
         S.art02AtPlatform=false;
-        if(art02Door)art02Door.setAttribute("position","-1.19 1.55 0.32");
-        if(art02DoorGlazing)art02DoorGlazing.setAttribute("position","-1.205 1.55 0.32");
+        art02Doors.forEach(door=>door&&door.setAttribute("position","-1.19 1.55 0"));
+        art02DoorGlazings.forEach(glass=>glass.setAttribute("position","-1.205 1.55 0"));
       }
       if(S.started&&S.routeSet&&dt>0){
         opposing.object3D.position.z+=(45*dt/3600)*ROUTE_VISUAL_METRES_PER_KM;
-        if(opposing.object3D.position.z>18){
+        if(opposing.object3D.position.z>32){
           opposing.object3D.visible=false;
           opposing.object3D.position.z=-150;
         }else{
