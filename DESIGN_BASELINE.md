@@ -1868,3 +1868,24 @@ The screenshot review showed the conceptual ART-01 dashboard / side-cab footprin
 - Check the deployed browser at normal and full-screen sizes.
 
 The horizontal scale is a provisional visual correction, not a measured vehicle dimension. No actual vehicle clearance, collision envelope or safety separation is established by this conceptual scene.
+
+
+## 67. V3.33 — Paired green ART virtual guidance markings
+
+### 67.1 Marking arrangement
+Each ART directional lane is represented by two parallel dashed green/turquoise lines. The pair is centred symmetrically around the intended ART vehicle path, so the vehicle runs centrally between the two visual guidance traces. ART-01 UP and ART-02 DOWN each have their own paired guidance markings. These markings communicate a trackless virtual guidance corridor rather than physical rails.
+
+Public-road lane dividers remain dashed white lines and are visually distinct from the green ART guidance pairs. Solid white edge lines continue to define the relevant road edges.
+
+### 67.2 Intended conceptual meaning
+The green paired markings are a visual aid representing an ADAS/LiDAR-referenced virtual path for a trackless ART concept. They are not a simulation of actual LiDAR returns, sensor fusion, localisation, path planning, steering control or safety-rated guidance. No claim is made that the current line geometry matches the supplier's actual sensor field, road-marking specification or approved project design.
+
+### 67.3 Verification and design controls
+- Verify that each green dashed pair is centred beneath its corresponding ART vehicle throughout the route.
+- Verify consistent spacing and alignment through straight sections, stations, junctions and route transitions.
+- Confirm the UP and DOWN pairs remain distinct and do not overlap each other or public-road lane markings.
+- Confirm visibility and contrast in daytime, low-light and different display conditions.
+- Confirm roadside objects, station structures and platform interfaces do not obscure or intersect the conceptual guidance markings.
+- Obtain approved road cross-sections, ART supplier guidance / sensor requirements and project engineering approval before treating any dimensions, colours or placement as an operational design baseline.
+
+The current arrangement is a conceptual visual representation only. It does not establish a validated ADAS/LiDAR system or operational guidance capability.
