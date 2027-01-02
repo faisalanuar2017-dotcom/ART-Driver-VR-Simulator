@@ -1930,3 +1930,29 @@ The feature uses the browser Web Speech speech-synthesis interface and requests 
 - Review announcement wording, languages, accessibility, timing and audibility against approved project passenger-information requirements.
 
 This feature is a browser-based passenger-announcement demonstration only. It is not an approved passenger information system and does not establish operational announcement content or timing.
+
+
+## 18. Preview visual development — TSP roundabout junction (January 2027)
+
+### 18.1 Purpose
+
+A representative Traffic Signal Priority (TSP) roundabout scene has been added to the isolated `preview/` build to make the public-road / ART interface visible from the driver's perspective.
+
+### 18.2 Visual elements
+
+- Public-road approaches and circulating roundabout carriageway.
+- Central island.
+- ART dedicated-lane crossing.
+- Illustrative traffic-signal heads on public-road approaches.
+- Temporary waiting car and motorcycle placeholders.
+- Visual labels identifying the TSP roundabout, public traffic hold and ART priority crossing.
+
+### 18.3 Intended operating concept
+
+TSP means Traffic Signal Priority. It is a junction traffic-coordination function, not an ATP speed restriction. An ART approach may initiate a priority request; conflicting public traffic movements are held by the traffic controller. ART is to proceed only after the required safe-passage indication and junction conditions are confirmed. Public traffic is released after ART clears the conflict area. A TSP request by itself is not movement authority or confirmation that the junction is safe to enter.
+
+### 18.4 Implementation status and limitations
+
+The January 2027 roundabout addition is a scenery-only prototype. The visual signal heads and waiting-vehicle placeholders do not yet implement live TSP phase control, priority-request messaging, public-traffic stop logic, junction-clearance detection or traffic release. The geometry is illustrative, not a surveyed KUTS junction. The car and motorcycle are primitive placeholders pending selection and integration of suitable 3D assets. No operational or safety performance is claimed.
+
+The preview scenery addition is intended to remain separate from ART movement, CBTC, OCC, route, station, braking and other simulator logic. Verify cockpit visibility, scene scale, object alignment and performance on the target tablet before extending the design to additional TSP locations.
