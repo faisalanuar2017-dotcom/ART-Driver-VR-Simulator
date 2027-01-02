@@ -1911,3 +1911,22 @@ The coach dimensions, spacing, articulation connectors, door positions and overa
 - Record any browser rendering or runtime defects separately from the conceptual design baseline.
 
 The V3.34 update is a visual learning-prototype enhancement only. It is not a validated vehicle model, operational training device or approved representation of the SMSB ART fleet.
+
+
+## 69. V3.35 — Automatic station voice announcement
+
+### 69.1 Arrival trigger and announcement content
+On the ART-01 station-docking event, the simulator invokes a browser speech-synthesis announcement. The message identifies the station by its configured name, announces the configured platform side (LHS or RHS), and includes a short passenger reminder to mind the gap when alighting. The announcement is triggered once by the station-arrival function for each docking event.
+
+### 69.2 Audio implementation
+The feature uses the browser Web Speech speech-synthesis interface and requests the `en-MY` language preference. It is independent of the OCC radio voice-reply feature. Actual voice selection, pronunciation, loudness and availability are dependent on the browser, operating system and installed speech voices. If speech synthesis is unavailable, the existing station HMI and event log remain the visual information channels.
+
+### 69.3 Verification requirements and limitations
+- Confirm the announcement is triggered at every intended ART-01 station arrival and is not repeated during the same docking event.
+- Confirm the spoken station name matches the station displayed on the HMI.
+- Confirm the announced LHS/RHS platform side matches the configured platform side for the current travel direction.
+- Check pronunciation, intelligibility, volume and timing on the target desktop/browser and any intended headset.
+- Check for overlap with OCC radio voice replies, warning tones and other audio.
+- Review announcement wording, languages, accessibility, timing and audibility against approved project passenger-information requirements.
+
+This feature is a browser-based passenger-announcement demonstration only. It is not an approved passenger information system and does not establish operational announcement content or timing.
