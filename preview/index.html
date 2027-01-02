@@ -1663,8 +1663,11 @@ const ART_SIM_BUILT_UP_SPEED_LIMIT_KMH=30; // Provisional SATO target in visuall
 const ART_SIM_DEPOT_DEPARTURE_SPEED_KMH=20; // Rembus Depot departure target through KM 0.500.
 const ART_SIM_ATC_STAGE_2_SPEED_KMH=70; // Target speed reached approaching Universiti, subject to station/TSP restrictions.
 const ART_SIM_ATC_STAGE_3_SPEED_KMH=70; // Open-section target speed, subject to station/TSP restrictions.
-const ART_SIM_ATC_STAGE_2_END_KM=0.500; // End of the initial 20 km/h depot departure section.
-const ART_SIM_ATC_STAGE_3_END_KM=4.800; // End of the gradual 20-to-70 km/h ramp at Universiti.
+const ART_SIM_ATC_STAGE_2_END_KM=0.500; // At KM 0.500, the depot departure profile reaches 25 km/h.
+const ART_SIM_ATC_STAGE_3_END_KM=4.800; // End of the staged 25-to-40-to-70 km/h acceleration profile at Universiti.
+const ART_SIM_ATC_DEPOT_SPEED_KMH=25;
+const ART_SIM_ATC_INTERMEDIATE_SPEED_KMH=40;
+const ART_SIM_ATC_INTERMEDIATE_REACHED_KM=1.500; // Provisional point to reach 40 km/h after leaving the depot.
 const ART_SIM_RM_SPEED_LIMIT_KMH=30; // Conservative restricted-manual training ceiling.
 const ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH=70; // Manual-driving base ceiling; ATP remains active and enforces lower local zone restrictions.
 const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Provisional SATO target while approaching mapped TSP crossings.
@@ -1695,8 +1698,11 @@ const instr=["Complete driver reporting to begin.","Driver reporting recorded. C
 function getSpeedProfileTarget(distanceKm){
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  const ramp=(startKm,endKm,startSpeed,endSpeed)=>startSpeed+(endSpeed-startSpeed)*clamp((distanceKm-startKm)/(endKm-startKm),0,1);
- if(distanceKm<=0.500)return 20;
- if(distanceKm<4.800)return ramp(0.500,4.800,35,70);
+ // Rembus Depot departure: 25 km/h at KM 0.500, then 40 km/h at KM 1.500,
+ // followed by a progressive increase to 70 km/h at Universiti (KM 4.800).
+ if(distanceKm<=0.500)return distanceKm<=0?20:ART_SIM_ATC_DEPOT_SPEED_KMH;
+ if(distanceKm<ART_SIM_ATC_INTERMEDIATE_REACHED_KM)return ramp(0.500,ART_SIM_ATC_INTERMEDIATE_REACHED_KM,ART_SIM_ATC_DEPOT_SPEED_KMH,ART_SIM_ATC_INTERMEDIATE_SPEED_KMH);
+ if(distanceKm<4.800)return ramp(ART_SIM_ATC_INTERMEDIATE_REACHED_KM,4.800,ART_SIM_ATC_INTERMEDIATE_SPEED_KMH,70);
  if(distanceKm<5.800)return 70;
  if(distanceKm<7.800)return ramp(5.800,7.800,30,65);
  if(distanceKm<10.000)return 65;
