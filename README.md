@@ -837,3 +837,12 @@ The conceptual vehicle representation has been extended to a three-coach formati
 This is a conceptual geometry update, not a verified representation of the actual SMSB ART vehicle. Coach length, width, articulation geometry, door locations, passenger capacity, clearances and formation arrangement are provisional and must be checked against approved supplier drawings and project engineering information. The model does not establish actual vehicle dynamics, articulation behaviour, door interlocks or passenger safety performance.
 
 **Review points:** Check that all three ART-02 coaches remain visually connected while approaching, passing and clearing ART-01; confirm that the platform-side doors are visible and aligned consistently at a station; and review the consist's clearance from the opposing vehicle, platforms, roadside structures and station furniture. Browser runtime behaviour still requires user verification.
+
+
+## V3.35 — Automatic station voice announcement
+
+When ART-01 reaches and docks at a station, the simulator now attempts to play an automatic spoken passenger announcement using the browser's speech-synthesis capability. The announcement identifies the station, states the configured platform side (LHS or RHS), and reminds passengers to mind the gap when alighting.
+
+The announcement is triggered by the station-arrival event and is independent of the OCC radio voice-reply function. It uses the browser's available speech voice with an English (Malaysia) language preference. If speech synthesis is unavailable or blocked by the browser, the station name and platform-side information remain available through the existing HMI and event log.
+
+**Review points:** Verify that the correct station name and platform side are spoken at each stop, the announcement is audible at a suitable volume and pronunciation, and speech does not overlap or interrupt other required audio. Browser voice availability and pronunciation vary by device and installed voices. This is a passenger-information demonstration only; announcement wording, timing, language, accessibility and volume require review against approved project requirements before operational use.
