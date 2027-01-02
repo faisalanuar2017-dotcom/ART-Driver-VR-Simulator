@@ -1567,6 +1567,11 @@ const $=id=>document.getElementById(id);
    const scene=document.querySelector("a-scene");
    const T=window.AFRAME&&AFRAME.THREE;
    if(!scene||!T)return;
+   // A-Frame may still be initialising when this script executes. Defer all
+   // Three.js scene access until the scene has completed its loaded event so
+   // a scenery timing issue cannot abort the main simulator script or its UI handlers.
+   function build(){
+     if(!scene.object3D)return;
    function addDashedLine(id,x,y,zStart,zEnd,dash,gap,width,height,color){
      const positions=[],indices=[];let base=0;
      for(let z=zStart;z>zEnd;z-=dash+gap){
@@ -1581,6 +1586,9 @@ const $=id=>document.getElementById(id);
    }
    [-2.70,-2.40,2.40,2.70].forEach((x,i)=>addDashedLine("art-double-green-guidance-"+i,x,.014,-2,-24300,3.2,3.2,.11,.032,"#18d7a5"));
    [-9.0,9.0].forEach((x,i)=>addDashedLine("public-lane-divider-"+i,x,.012,-2,-24300,3,6,.11,.025,"#e8e8e2"));
+   }
+   if(scene.hasLoaded)build();
+   else scene.addEventListener("loaded",build,{once:true});
  })();
 let audioContext=null, ambientGain=null, soundEnabled=false, artMovementSound=null;
 const pedalAnimationFrames={};
