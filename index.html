@@ -1428,6 +1428,32 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:8" cursor="rayOrigin:entity;fuse:false" line="color:#35b8ff"></a-entity>
 </a-scene>
+<script src="src/kuching-3d/kuching-illustrative-scene.js"></script>
+<script>
+/* V3.36 Stage 1: add calibration-free illustrative Kuching context.
+   Visual-only layer; existing ART operational logic remains unchanged. */
+(function(){
+  function initialiseKuchingContext(){
+    const scene=document.querySelector("a-scene");
+    if(!scene || !window.KuchingIllustrativeScene || scene.dataset.kuchingContextReady==="true") return;
+    try{
+      window.kuchingIllustrativeSceneInstance=window.KuchingIllustrativeScene.build(scene,{
+        startZ:120,endZ:-1200,interval:90,roadEdgeX:10,buildingOffsetX:32,
+        buildingMinHeight:8,buildingMaxHeight:26,seed:2027
+      });
+      scene.dataset.kuchingContextReady="true";
+      console.info("[Kuching 3D] Illustrative urban context loaded (visual-only).");
+    }catch(error){
+      console.warn("[Kuching 3D] Context not loaded:",error);
+    }
+  }
+  const scene=document.querySelector("a-scene");
+  if(scene){
+    if(scene.hasLoaded) initialiseKuchingContext();
+    else scene.addEventListener("loaded",initialiseKuchingContext,{once:true});
+  }
+})();
+</script>
 <script>
 // Mobile-friendly runtime diagnostics: expose the first browser exception on-screen.
 (function installRuntimeDiagnostics(){
