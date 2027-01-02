@@ -1708,8 +1708,8 @@ function triggerAtpIntervention(zone,positionKm=S.tripKm){
   S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
   stage(S.radio?5:4);
   log("ATP intervention: simulated speed exceeded "+zone.limit+" km/h at "+zone.label+". ART automatically stopped at chainage "+positionKm.toFixed(3)+" km. Existing movement authority and acknowledgement are cancelled. Driver must report the event to OCC and follow the CBTC recovery process before requesting renewed movement authority for the retained route.","SYSTEM");
-  log("ART-01, OCC: EB/ATP intervention report received at chainage "+positionKm.toFixed(3)+" km. Confirm the vehicle is stationary, acknowledge the EB/fault and request CBTC reset permission. Do not attempt to move until the recovery and new movement-authority process is complete.","OCC");
-  refresh();
+  log("ART-01, OCC: ATP intervention and Emergency Brake application received at chainage "+positionKm.toFixed(3)+" km. Confirm ART is stationary, acknowledge the EB/fault and report any additional abnormal indication. Movement authority is cancelled. Do not move.","OCC");
+  refresh();speakOccReply();
 }
 function triggerSatoReleaseEmergencyBrake(){
  if(S.atpTripLatched||S.cbtcMode!=="SATO"||S.acceleratorHeld||S.deadmanReleaseElapsedSec<15)return;
@@ -1718,30 +1718,30 @@ function triggerSatoReleaseEmergencyBrake(){
  S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;S.trafficIncidentAcknowledged=false;S.trafficFollowingHeld=true;
  stage(S.radio?5:4);
  log("SATO traction request was not maintained for 15 seconds. Emergency Brake (EB) applied and the vehicle brought to a simulated stop. Movement authority has been cancelled.","SYSTEM");
- log("ART-01, OCC: SATO vigilance timeout and EB application received. Vehicle stopped at chainage "+S.tripKm.toFixed(3)+" km. Confirm vehicle status, acknowledge the EB/fault and report any additional abnormal indication. No movement authority remains active.","OCC");
- refresh();
+ log("ART-01, OCC: SATO vigilance timeout and Emergency Brake application received at chainage "+S.tripKm.toFixed(3)+" km. Confirm ART is stationary, acknowledge the EB/fault and report any additional abnormal indication. Movement authority is cancelled. Do not move.","OCC");
+ refresh();speakOccReply();
 }
 function acknowledgeEbFault(){
   if(!S.atpTripLatched||S.speed>0||S.moving){log("EB fault acknowledgement is available only after the vehicle has stopped following an EB/ATP intervention.","SYSTEM");refresh();return;}
   S.ebFaultAcknowledged=true;
-  log("ART-01 to OCC: EB acknowledged. Vehicle stopped at chainage "+S.tripKm.toFixed(3)+" km. Fault indication acknowledged; requesting further recovery instruction.","DRIVER");
-  log("ART-01, OCC: EB acknowledgement received. Keep the vehicle secured and stationary. You may now submit a CBTC reset request.","OCC");
-  refresh();
+  log("ART-01 to OCC: EB and fault indication acknowledged. ART is stationary at chainage "+S.tripKm.toFixed(3)+" km. Requesting permission to reset CBTC.","DRIVER");
+  log("ART-01, OCC: EB acknowledgement received. Keep ART stationary. Submit your CBTC reset permission request when ready. Reset is not authorised yet.","OCC");
+  refresh();speakOccReply();
 }
 function requestCbtcReset(){
   if(!S.atpTripLatched||!S.ebFaultAcknowledged||S.speed>0||S.moving){log("CBTC reset request unavailable. First acknowledge the EB/fault and confirm the vehicle is stationary.","SYSTEM");refresh();return;}
   S.cbtcResetRequested=true;S.cbtcResetApproved=false;S.withheld=false;
-  log("ART-01 to OCC: requesting permission to reset CBTC following EB at chainage "+S.tripKm.toFixed(3)+" km. Vehicle remains stopped; EB/fault acknowledged.","DRIVER");
-  log("ART-01, OCC: CBTC reset request received. Reset permission is pending. Maintain the vehicle stationary; do not operate the CBTC mode selector until OCC permission is granted.","OCC");
-  refresh();
+  log("ART-01 to OCC: requesting permission to execute CBTC reset. EB/fault acknowledged. ART remains stationary at chainage "+S.tripKm.toFixed(3)+" km.","DRIVER");
+  log("ART-01, OCC: CBTC reset permission request received. Stand by for the OCC decision. Maintain ART stationary. Do not operate the CBTC mode selector until reset permission is granted.","OCC");
+  refresh();speakOccReply();
 }
 function resetCbtcMode(){
   if(!S.atpTripLatched||!S.ebFaultAcknowledged||!S.cbtcResetRequested||!S.cbtcResetApproved||S.speed>0||S.moving){log("CBTC reset inhibited. Required sequence: EB/fault acknowledgement, driver reset request, OCC reset permission and confirmed complete stop.","SYSTEM");refresh();return;}
   S.cbtcMode="";S.cbtcModeRegistered=false;S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
   S.atpTripLatched=false;S.atpResetDone=true;S.ebFaultAcknowledged=false;S.cbtcResetRequested=false;S.cbtcResetApproved=false;
   stage(S.radio?5:4);
-  log("ART-01: CBTC reset executed following OCC permission. EB event remains recorded. Select SATO on the CBTC mode selector for OCC mode acknowledgement; movement authority is still not issued.","DRIVER");
-  log("ART-01, OCC: CBTC reset execution acknowledged. Your previously assigned route to "+routeStationLabel(S.routeDestinationIndex)+" remains in place. Select SATO and wait for OCC mode confirmation; then request renewed movement authority for the existing route.","OCC");
+  log("ART-01: CBTC reset completed with OCC permission. Existing route assignment is retained. Selecting SATO for OCC mode acknowledgement. Movement authority remains cancelled.","DRIVER");
+  log("ART-01, OCC: CBTC reset completion acknowledged. Your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+" is retained. Select SATO and wait for OCC confirmation. Then request renewed movement authority for the retained route.","OCC");
   refresh();speakOccReply();
 }
 function reinitialiseCbtc(){
@@ -1870,7 +1870,7 @@ function selectCbtcMode(mode){
   S.cbtcModeRegistered=true;
   S.withheld=false;
   log("ART-01: SATO mode selected and registered at current position, chainage "+S.tripKm.toFixed(3)+" km. Awaiting OCC mode confirmation; no movement authority has been requested or issued.","DRIVER");
-  log("ART-01, OCC: SATO mode selection received and acknowledged at chainage "+S.tripKm.toFixed(3)+" km. Your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+" remains valid. ART-01, request renewed movement authority for the assigned route. Remain stationary.","OCC");
+  log("ART-01, OCC: SATO mode selection acknowledged at chainage "+S.tripKm.toFixed(3)+" km. Your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+" remains in place. Request renewed movement authority for that route. Remain stationary.","OCC");
   refresh();speakOccReply();
 }
 const H2_CONSUMPTION_PERCENT_PER_KM=3.6; // Illustrative training parameter, not ART performance data.
@@ -2371,7 +2371,7 @@ function speakOccReply(){
   window.speechSynthesis.speak(utterance);
 }
 function request(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.checked||S.cbtcMode!=="SATO"||!S.cbtcModeRegistered){log("Movement-authority request unavailable. Complete the radio check, select SATO and confirm the destination route first.","SYSTEM");refresh();return}S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: EB recovery completed and SATO selected. Requesting renewed movement authority for my existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+". Current position: chainage "+S.tripKm.toFixed(3)+" km.","DRIVER");log("ART-01, OCC: renewed movement-authority request received for your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+". The route assignment is retained. Remain stationary pending OCC authority.","OCC");refresh();speakOccReply()}
-function grant(){if(S.speed>0||S.moving){log("OCC permission cannot be granted while the vehicle is moving. Confirm a complete stop first.","SYSTEM");refresh();return}if(S.atpTripLatched&&S.cbtcResetRequested&&!S.cbtcResetApproved){if(!S.ebFaultAcknowledged){log("OCC reset permission withheld: driver EB/fault acknowledgement is required first.","SYSTEM");refresh();return}S.cbtcResetApproved=true;S.withheld=false;log("ART-01, OCC: permission GRANTED to execute the CBTC reset. Vehicle confirmed stationary. Driver, proceed with Step 3 — EXECUTE CBTC RESET.","OCC");refresh();speakOccReply();return}if(S.atpTripLatched){log("OCC: CBTC reset permission can only be granted after the driver has acknowledged EB/fault and submitted the reset request.","SYSTEM");refresh();return}if(!S.routeSet||S.routeLegComplete||!S.checked||!S.radio||S.cbtcMode!=="SATO"||!S.cbtcModeRegistered||!S.requested){log("Movement authority cannot be granted until a valid destination route is set, SATO is acknowledged, and the driver submits a movement request.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("ART-01, OCC: renewed movement authority GRANTED under SATO for your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+". Current position: chainage "+S.tripKm.toFixed(3)+" km. Acknowledge this instruction before resuming movement.","OCC");refresh();speakOccReply()}
+function grant(){if(S.speed>0||S.moving){log("OCC permission cannot be granted while the vehicle is moving. Confirm a complete stop first.","SYSTEM");refresh();return}if(S.atpTripLatched&&S.cbtcResetRequested&&!S.cbtcResetApproved){if(!S.ebFaultAcknowledged){log("OCC reset permission withheld: driver EB/fault acknowledgement is required first.","SYSTEM");refresh();return}S.cbtcResetApproved=true;S.withheld=false;log("ART-01, OCC: permission GRANTED to execute the CBTC reset. ART is confirmed stationary. Driver, execute CBTC reset. This permission does not authorise movement.","OCC");refresh();speakOccReply();return}if(S.atpTripLatched){log("OCC: CBTC reset permission can only be granted after the driver has acknowledged EB/fault and submitted the reset request.","SYSTEM");refresh();return}if(!S.routeSet||S.routeLegComplete||!S.checked||!S.radio||S.cbtcMode!=="SATO"||!S.cbtcModeRegistered||!S.requested){log("Movement authority cannot be granted until a valid destination route is set, SATO is acknowledged, and the driver submits a movement request.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("ART-01, OCC: renewed movement authority GRANTED under SATO for your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+". Current position: chainage "+S.tripKm.toFixed(3)+" km. Acknowledge this instruction before resuming movement.","OCC");refresh();speakOccReply()}
 function withhold(){if(S.atpTripLatched){if(!S.cbtcResetRequested||S.cbtcResetApproved){log("OCC reset permission cannot be withheld at this stage. Check that a reset request is pending and has not already been approved.","SYSTEM");refresh();return}S.cbtcResetRequested=false;S.cbtcResetApproved=false;S.withheld=true;log("ART-01, OCC: permission to reset CBTC is WITHHELD. Keep ART stationary. Review and report the fault/abnormal condition or await further OCC instruction. A fresh reset request may be submitted after OCC review.","OCC");refresh();speakOccReply();return}S.granted=false;S.maIssued=false;S.withheld=true;S.acked=false;log("ART-01, OCC: movement authority request WITHHELD. Remain stopped and review the OCC instruction before submitting another request.","OCC");refresh();speakOccReply()}
 function ack(){if(S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;S.atpResetDone=false;stage(8);log("OCC, ART-01: route assignment and movement authority to "+routeStationLabel(S.routeDestinationIndex)+" acknowledged. SATO ATC supervision is armed. Confirm the departure conditions and use the accelerator input to resume movement.","DRIVER");refresh()}
 function animatePedal(which){
