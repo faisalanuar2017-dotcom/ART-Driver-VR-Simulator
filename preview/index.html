@@ -586,7 +586,7 @@ body.troubleshooting-view #routeTestPanel{display:block}
       <option value="rm-atp">RM mode — ATP overspeed intervention and EB</option>
       <option value="sato-deadman">SATO mode — deadman vigilance timeout and EB</option>
       <option value="sato-gradient">SATO mode — gradient / traction abnormality and EB</option>
-      <option value="cutout-gradient">ATP-CutOut — degraded operation, gradient / traction abnormality and EB (no ATP intervention)</option>
+      <option value="cutout-gradient">ATP-CutOut — manual driving with ATP speed supervision; gradient / traction abnormality and EB</option>
     </select>
     <button id="runDriverScenario" type="button">LOAD DRIVER SCENARIO</button>
     <span id="routeTestStatus" role="status">Test position not set.</span>
@@ -840,7 +840,7 @@ body.troubleshooting-view #routeTestPanel{display:block}
 <div class="tile"><b>DRIVING PERMISSION</b><span id="drivePermission" class="pending">WAITING FOR ACKNOWLEDGED SIMULATED AUTHORITY</span></div>
 <p style="font-size:10px;color:#b8c9d3">Tablet accelerator and brake controls now respond while pressed; the 3D VR pedal click remains a discrete training input. Speed build-up and braking are simplified training dynamics, not actual ART traction or braking performance.</p>
 </div>
-<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open sections, 45 km/h for the 150 m approach to mapped Blue Line TSP crossings and 20 km/h for the final 200 m before each station stop for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut disables that simulated ATP intervention. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h TSP-approach limit, 20 km/h station-approach limit, five-minute passenger dwell and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The Blue Line station distances are transcribed from the provisional schematic dated 30.08.2023. In the SATO training scenario, doors open automatically when the simulator detects station docking and the driver manually commands door closure before departure. This is a demonstrator rule, not a validated actual ART door-control specification. The 3D road alignment is a compressed straight-corridor representation, not a surveyed reproduction of all curves, junctions, depots, grade separations or TSP crossings. The 75 km/h open limit, 45 km/h TSP approaches, 20 km/h station approaches, five-minute passenger dwell, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
+<div id="disclaimer">TRAINING DEMONSTRATOR ONLY. No connection to an ART vehicle, hydrogen system, LiDAR, CBTC, OCC or operational network. This build includes a CONCEPTUAL CBTC TRAIN-CONTROL LAYER for learning only; it is not evidence that the actual ART system uses CBTC. Selecting SATO, RM or ATP-CutOut updates an illustrative CBTC mode-registration state that is displayed to the simulated OCC controller; it does not establish a real CBTC data connection. Mode-specific rules are not modelled. The generic training ATP layer monitors 75 km/h in open sections, 45 km/h for the 150 m approach to mapped Blue Line TSP crossings and 20 km/h for the final 200 m before each station stop for SATO and RM; the vehicle model has an 80 km/h capability ceiling. Selecting ATP-CutOut is represented as fully manual driver control with ATP speed supervision still active; the 70 km/h base ceiling is reduced wherever a lower mapped TSP or station restriction applies. LiDAR guidance is represented as a separate function. Route setting, interlocking, train separation and radio/data communications performance are not modelled. The low-frequency propulsion and rolling sound is a generated training effect, not a recording or calibrated acoustic signature of an actual ART vehicle. The 75 km/h open-area limit, 45 km/h TSP-approach limit, 20 km/h station-approach limit, five-minute passenger dwell and 80 km/h vehicle-model ceiling are illustrative training parameters, not approved ART operating limits. The automatic ATP stop, CBTC mode reset and renewed OCC grant sequence are simplified training logic, not a validated safety function. The Blue Line station distances are transcribed from the provisional schematic dated 30.08.2023. In the SATO training scenario, doors open automatically when the simulator detects station docking and the driver manually commands door closure before departure. This is a demonstrator rule, not a validated actual ART door-control specification. The 3D road alignment is a compressed straight-corridor representation, not a surveyed reproduction of all curves, junctions, depots, grade separations or TSP crossings. The 75 km/h open limit, 45 km/h TSP approaches, 20 km/h station approaches, five-minute passenger dwell, 80 km/h model ceiling, passenger exchange and ATP response are illustrative training settings, not approved ART operating limits. Validate all system architecture, terminology, operating modes, interlocks, HMI indications and movement rules against approved project documentation before formal use.</div>
 <button id="reset" class="danger" style="width:100%;margin-top:8px">RESET SCENARIO</button>
 </section>
 <a-scene background="color:#b9d0d8" fog="type:linear;near:75;far:280;color:#b9d0d8" renderer="antialias:true;colorManagement:true" vr-mode-ui="enabled:true" cursor__mouse="rayOrigin: mouse; fuse: false" cursor__xrselect="rayOrigin: xrselect; fuse: false" raycaster="objects: .clickable; far: 14">
@@ -1648,7 +1648,7 @@ const ART_SIM_ATC_STAGE_3_SPEED_KMH=70; // Open-section target speed, subject to
 const ART_SIM_ATC_STAGE_2_END_KM=0.500; // End of the initial 20 km/h depot departure section.
 const ART_SIM_ATC_STAGE_3_END_KM=4.800; // End of the gradual 20-to-70 km/h ramp at Universiti.
 const ART_SIM_RM_SPEED_LIMIT_KMH=30; // Conservative restricted-manual training ceiling.
-const ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH=20; // Conservative degraded-mode training ceiling; ATP is unavailable.
+const ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH=70; // Manual-driving base ceiling; ATP remains active and enforces lower local zone restrictions.
 const ART_SIM_TSP_APPROACH_LIMIT_KMH=45; // Provisional SATO target while approaching mapped TSP crossings.
 const ART_SIM_STATION_APPROACH_LIMIT_KMH=30; // Provisional station approach target from 200 m; staged reductions apply closer to the platform.
 const TSP_APPROACH_DISTANCE_KM=0.150; // 150 m before each TSP crossing.
@@ -1688,7 +1688,7 @@ function getSpeedProfileTarget(distanceKm){
 }
 function getSpeedZone(distanceKm=S.tripKm){
  const mode=S.cbtcMode||"";
- if(mode==="ATP-CutOut")return {label:"ATP CUT-OUT — RESTRICTED MOVEMENT",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"DEGRADED"};
+ if(mode==="ATP-CutOut"){\n   const zones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);\n   const base={label:"ATP-CutOut MANUAL — ATP SPEED SUPERVISION",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"MANUAL_ATP"};\n   return zones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);\n }
  if(mode==="RM"){
    const zones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
    const base={label:"RESTRICTED MANUAL",limit:ART_SIM_RM_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"RM"};
@@ -1730,7 +1730,7 @@ function setHmiRoute(){
   log("ART-01, OCC: Route selection received. Your assigned journey is from "+routeFrom+" to "+routeTo+". Confirm SATO mode and request movement authority when ready. Remain stationary until authority is granted and acknowledged.","OCC");
   refresh();speakOccReply();
 }
-function atpEnforcementActive(){return !!S.cbtcMode&&S.cbtcMode!=="ATP-CutOut";}
+function atpEnforcementActive(){return !!S.cbtcMode;}
 function triggerAtpIntervention(zone,positionKm=S.tripKm){
   if(S.atpTripLatched||!atpEnforcementActive())return;
   S.atpTripLatched=true;S.atpTripZone=zone.label;S.atpTripKm=positionKm;S.atpTripLimit=zone.limit;S.atpTripCount++;
@@ -2558,7 +2558,7 @@ function runDriverScenario(){
   S.cbtcMode="SATO";S.cbtcModeRegistered=true;S.deadmanReleaseElapsedSec=15;
   triggerSatoReleaseEmergencyBrake();
  }else{
-  S.cbtcMode=choice==="sato-gradient"?"SATO":"ATP-CutOut";S.cbtcModeRegistered=true;S.atpTripLatched=true;S.atpTripZone=choice==="sato-gradient"?"SATO GRADIENT / TRACTION ABNORMALITY":"ATP-CUTOUT DEGRADED MODE — GRADIENT / TRACTION ABNORMALITY";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
+  S.cbtcMode=choice==="sato-gradient"?"SATO":"ATP-CutOut";S.cbtcModeRegistered=true;S.atpTripLatched=true;S.atpTripZone=choice==="sato-gradient"?"SATO GRADIENT / TRACTION ABNORMALITY":"ATP-CUTOUT MANUAL DRIVING — GRADIENT / TRACTION ABNORMALITY";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
   S.speed=0;S.moving=false;S.pedal="EMERGENCY BRAKE APPLIED";S.requested=false;S.granted=false;S.maIssued=false;S.acked=false;
   log("TRAINING SCENARIO: "+S.atpTripZone+" at chainage "+S.tripKm.toFixed(3)+" km. ART is stopped. This is an EB / abnormality event, not an ATP overspeed intervention.","SYSTEM");
   log("ART-01, OCC: Emergency Brake and abnormal condition reported at chainage "+S.tripKm.toFixed(3)+" km. Confirm ART is stationary, acknowledge EB/fault and report the condition. Do not move.","OCC");
