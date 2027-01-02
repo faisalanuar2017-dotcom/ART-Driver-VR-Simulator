@@ -1973,7 +1973,7 @@ function roadMotionFrame(now){
       if(S.deadmanReleaseElapsedSec>=15){triggerSatoReleaseEmergencyBrake();return;}
     }
     const targetSpeed=S.acceleratorHeld&&S.deadmanHeld?getAtcTargetSpeed(S.tripKm):0;
-    const rate=S.speed<targetSpeed?5.0:4.0;
+    const rate=S.speed<targetSpeed?8.0:4.0;
     if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
     if(S.speed<0.05){S.speed=0;S.moving=false;}
   }
