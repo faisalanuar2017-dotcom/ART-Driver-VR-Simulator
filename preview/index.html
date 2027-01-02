@@ -541,6 +541,47 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 .cockpit-radio-message{margin:7px 0;padding:9px;background:rgba(7,20,29,.78);border:1px solid #45606e;border-radius:5px;color:#e8f2f5;font-size:11px;line-height:1.45;min-height:42px;max-height:92px;overflow:auto}.cockpit-radio-actions{display:flex;gap:6px;flex-wrap:wrap}.cockpit-radio-actions button{font-size:10px;padding:7px 9px}.cockpit-radio-note{font-size:9px;color:#9db1bc;margin-top:5px}
 /* V2.96: direction-aware platform selection and explicit station door/dwell behaviour. */
 /* V2.97: 5 m station docking capture window prevents asymptotic ATC approach from stopping short. */
+
+/* V3.37: make cockpit information panels genuinely touch-scrollable on tablets. */
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
+  top:68px!important;left:2vw!important;right:2vw!important;
+  bottom:150px!important;height:auto!important;max-height:none!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(190px,auto)!important;
+  align-content:start!important;align-items:stretch!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  padding:0 3px 10px!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;scrollbar-width:thin!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card{
+  height:240px!important;min-height:190px!important;max-height:260px!important;
+  overflow:hidden!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body{
+  height:calc(100% - 29px)!important;min-height:0!important;
+  max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;scrollbar-width:thin!important;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body *{
+  touch-action:pan-y;
+}
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body button,
+body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body select{
+  touch-action:manipulation;
+}
+@media(max-width:700px){
+ body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
+  top:62px!important;left:8px!important;right:8px!important;bottom:130px!important;
+  grid-template-columns:1fr!important;grid-auto-rows:minmax(185px,auto)!important;
+ }
+ body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card{
+  height:220px!important;max-height:240px!important;
+ }
+}
 </style>
 </head>
 <body>
