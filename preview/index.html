@@ -2324,6 +2324,8 @@ function transmitRadioMessage(){
   $("micStatus").textContent="READY";
   setVoiceStatus("MESSAGE TRANSMITTED","good");
   refresh();
+  // Automatic OCC voice feedback after every accepted driver transmission.
+  speakOccReply();
 }
 function speakOccReply(){
   if(!S.radio){setVoiceStatus("ESTABLISH RADIO LINK FIRST");return}
