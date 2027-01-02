@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ART Driver Operational Simulator — Concept V3.34</title>
+<title>ART Driver Operational Simulator — Concept V3.35</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#edf5fa;background:#101b25}
@@ -1715,10 +1715,23 @@ function setStationDwellSetting(){
  if(!allowed.includes(selected)){log("Select a valid passenger dwell preset on the Vehicle HMI.","SYSTEM");refresh();return;}
  S.stationDwellSettingSec=selected;log("Passenger dwell set to "+formatDwellTime(selected)+" for the next station stop.","DRIVER");refresh();
 }
+function announceStationArrival(station){
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+    log("Station voice announcement is not supported by this browser. Station name remains available on the HMI.","SYSTEM");
+    return;
+  }
+  const platformSide=getStationPlatformSide(station);
+  const message="We have arrived at "+station.name+". "+platformSide+" side platform. Please mind the gap when leaving the vehicle.";
+  const announcement=new SpeechSynthesisUtterance(message);
+  announcement.lang="en-MY";
+  announcement.rate=.9;
+  announcement.pitch=1;
+  window.speechSynthesis.speak(announcement);
+}
 function arriveAtStation(station){
  S.art02AtPlatform=false;
  S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.stationArrived=true;S.stationDocked=true;S.stationPlatformSide=getStationPlatformSide(station);S.stationDoorsOpen=S.cbtcMode==="SATO";S.doorMotion=S.stationDoorsOpen?"OPEN":"CLOSED";S.passengersDisembarked=false;S.stationDwellStartMs=S.stationDoorsOpen?Date.now():0;S.stationDwellCompletionAnnounced=false;
- S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");
+ S.currentStationName=station.name;S.currentStationCode=station.code;S.stationIndex++;S.pedal="STATION DOCKED";log("ART-01 docking confirmed. The vehicle is stationary at "+station.name+".","SYSTEM");announceStationArrival(station);
  if(S.cbtcMode==="SATO")log("SATO / ATC: "+S.stationPlatformSide+" platform-side passenger doors opened automatically on docking at "+station.name+". "+(getStationPlatformType(station)==="CENTRAL_ISLAND"?"Central-island platform arrangement. ":"")+"Opposite-side doors remain locked. Passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" started.","SYSTEM");else log("Passenger doors remain closed. "+S.stationPlatformSide+" is the configured platform side at "+station.name+"; opposite-side doors remain locked. Select OPEN DOORS to start dwell.","SYSTEM");
  log("OCC: station docking reported. Vehicle stopped; passenger exchange and driver door closure are required before the next movement request.","OCC");refresh();
 }
