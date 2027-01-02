@@ -1643,7 +1643,7 @@ const ART_SIM_STATION_APPROACH_LIMIT_KMH=30; // Provisional station approach tar
 const TSP_APPROACH_DISTANCE_KM=0.150; // 150 m before each TSP crossing.
 const STATION_APPROACH_DISTANCE_KM=0.200; // Station approach begins 200 m before the platform stopping point.
 const STATION_APPROACH_STAGE_2_KM=0.100; // 100 m: reduce to 20 km/h.
-const STATION_APPROACH_STAGE_3_KM=0.020; // 20 m: reduce to 15 km/h; then proportionally brake to zero at the stop point.
+const STATION_APPROACH_STAGE_3_KM=0.050; // 50 m: reduce to 10 km/h; then proportionally brake to zero at the platform stop point.
 const DEPOT_DEPARTURE_DISTANCE_KM=0.300; // Initial 300 m from Rembus Depot.
 const BUILT_UP_SPEED_ZONES=[{startKm:4.0,endKm:5.6,label:"BUILT-UP CORRIDOR"},{startKm:7.0,endKm:10.5,label:"BUILT-UP CORRIDOR"},{startKm:13.0,endKm:16.2,label:"BUILT-UP CORRIDOR"},{startKm:18.5,endKm:27.0,label:"BUILT-UP CORRIDOR"}]; // Provisional visual zoning; replace with verified route chainage.
 const STATION_DWELL_DEFAULT_SEC=60; // Default dwell; driver may select a different preset on Vehicle HMI.
@@ -1695,7 +1695,7 @@ function getAtcTargetSpeed(distanceKm=S.tripKm){
  const nextStation=ART_STATIONS[S.stationIndex]||null;
  if(S.routeSet&&!S.routeLegComplete&&nextStation&&S.stationIndex<=S.routeDestinationIndex){
   const remainingKm=Math.max(0,nextStation.distanceKm-distanceKm);
-  if(remainingKm<=STATION_APPROACH_STAGE_3_KM)target=Math.min(target,15*(remainingKm/STATION_APPROACH_STAGE_3_KM));
+  if(remainingKm<=STATION_APPROACH_STAGE_3_KM)target=Math.min(target,10*(remainingKm/STATION_APPROACH_STAGE_3_KM));
   else if(remainingKm<=STATION_APPROACH_STAGE_2_KM)target=Math.min(target,20);
   else if(remainingKm<=STATION_APPROACH_DISTANCE_KM)target=Math.min(target,30);
  }
