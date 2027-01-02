@@ -1652,7 +1652,7 @@ const STATION_PLATFORM_TYPE={"SM07":"CENTRAL_ISLAND"};
 function getStationPlatformSide(station){return S.travelDirection==="UP"?"LHS":"RHS";}
 function getStationPlatformType(station){return STATION_PLATFORM_TYPE[station.code]||"SIDE_PLATFORM";}
 const TSP_CROSSINGS_KM=[4.3,4.5,6.2,6.3,8.1,8.2,8.5,8.6,9.2,10.3,10.5,12.2,12.4,12.8,13,13.3,14.9,15,15.4,15.7,15.8,15.9,16.4,23,25.3,25.8,26.3,26.4];
-const ROUTE_VISUAL_METRES_PER_KM=900; // 0.90 visual metres per route metre for near-realistic forward scenery motion.
+const ROUTE_VISUAL_METRES_PER_KM=1000; // 1:1 visual distance scale: scenery travel matches simulated route speed.
 const ROUTE_START_KM=0.0;
 const ROUTE_END_KM=27.0;
 const CBTC_SIM_SPEED_LIMIT_KMH=ART_SIM_MAX_SPEED_KMH;
@@ -1973,7 +1973,7 @@ function roadMotionFrame(now){
       if(S.deadmanReleaseElapsedSec>=15){triggerSatoReleaseEmergencyBrake();return;}
     }
     const targetSpeed=S.acceleratorHeld&&S.deadmanHeld?getAtcTargetSpeed(S.tripKm):0;
-    const rate=S.speed<targetSpeed?2.5:4.0;
+    const rate=S.speed<targetSpeed?5.0:4.0;
     if(Math.abs(S.speed-targetSpeed)>0.05)S.speed+=Math.sign(targetSpeed-S.speed)*Math.min(Math.abs(targetSpeed-S.speed),rate*dt);
     if(S.speed<0.05){S.speed=0;S.moving=false;}
   }
@@ -2095,7 +2095,7 @@ function updateCockpitRouteMap(){
   const nextTsp=TSP_CROSSINGS_KM.find(km=>km>=position-.001);
   const tspLabel=$("cockpitMapNextTsp");if(tspLabel)tspLabel.textContent=nextTsp===undefined?"TSP CROSSINGS COMPLETE":"NEXT TSP: KM "+nextTsp.toFixed(1)+" · "+(nextTsp-position).toFixed(1)+" KM";
   const zone=getSpeedZone(position);const speedLabel=$("cockpitMapSpeedZone");
-  if(speedLabel)speedLabel.textContent="ACTIVE LIMIT: "+zone.limit+" km/h · "+zone.label;
+  if(speedLabel)speedLabel.textContent="ACTIVE LIMIT: "+zone.limit.toFixed(1)+" km/h · "+zone.label;
   document.querySelectorAll(".cockpit-map-tsp").forEach(tick=>tick.classList.toggle("next",Math.abs(Number(tick.dataset.tspKm)-(nextTsp??-999))<.001));
 }
 function updateFaultMonitor(){
