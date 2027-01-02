@@ -1774,7 +1774,7 @@ function announceStationArrival(station){
     return;
   }
   const platformSide=getStationPlatformSide(station);
-  const message="We have arrived at "+station.name+". "+platformSide+" side platform. Please mind the gap when leaving the vehicle.";
+  const message="Arriving at "+station.name+". "+platformSide+" platform. Please mind the gap.";
   const announcement=new SpeechSynthesisUtterance(message);
   announcement.lang="en-MY";
   announcement.rate=.9;
@@ -2360,7 +2360,15 @@ function speakOccReply(){
   window.speechSynthesis.cancel();
   // Use NATO-style spoken letters for the ART-01 callsign; keep the on-screen text unchanged.
   const radioSpeechText=(latestOccMessage||"OCC standing by.")
-    .replace(/\bART[-\s]?0?1\b/gi,"A R T zero one");
+    .replace(/\bART[-\s]?0?1\b/gi,"A R T zero one")
+    .replace(/\bLHS\b/gi,"L H S")
+    .replace(/\bRHS\b/gi,"R H S")
+    .replace("CBTC reset permission request received. Stand by for the OCC decision. Maintain ART stationary. Do not operate the CBTC mode selector until reset permission is granted.","Reset request received. Stand by. Keep ART stationary.")
+    .replace("permission GRANTED to execute the CBTC reset. ART is confirmed stationary. Driver, execute CBTC reset. This permission does not authorise movement.","Reset permission granted. Execute CBTC reset. Movement is not authorised.")
+    .replace("CBTC reset completion acknowledged. Your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+" is retained. Select SATO and wait for OCC confirmation. Then request renewed movement authority for the retained route.","CBTC reset acknowledged. Existing route retained. Select SATO and wait for OCC acknowledgement.")
+    .replace("SATO mode selection acknowledged at chainage "+S.tripKm.toFixed(3)+" km. Your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+" remains in place. Request renewed movement authority for that route. Remain stationary.","SATO acknowledged. Existing route retained. Request renewed movement authority. Remain stationary.")
+    .replace("renewed movement authority GRANTED under SATO for your existing route assignment to "+routeStationLabel(S.routeDestinationIndex)+". Current position: chainage "+S.tripKm.toFixed(3)+" km. Acknowledge this instruction before resuming movement.","Movement authority granted to "+routeStationLabel(S.routeDestinationIndex)+". Acknowledge before moving.")
+    .replace("permission to reset CBTC is WITHHELD. Keep ART stationary. Review and report the fault/abnormal condition or await further OCC instruction. A fresh reset request may be submitted after OCC review.","Reset permission withheld. Keep ART stationary. Report the fault and await OCC instructions.");
   const utterance=new SpeechSynthesisUtterance(radioSpeechText);
   utterance.lang="en-MY";
   utterance.rate=.94;
