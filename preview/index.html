@@ -560,6 +560,8 @@ body.troubleshooting-view #routeTestPanel{display:block}
 #routeTestPanel label{font-size:12px;color:#b7cbd7}
 #routeTestPanel select,#routeTestPanel input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #527487;border-radius:7px;background:#142b3b;color:#fff;font-size:14px}
 #routeTestPanel button{padding:10px;border:0;border-radius:7px;background:#187b60;color:white;font-weight:800;cursor:pointer}
+#routeTestPanel #runDriverScenario{background:#9a6530}
+#routeTestPanel select option{background:#142b3b;color:#fff}
 #routeTestPanel #routeTestStatus{color:#78ddb7;font-weight:700}
 #routeTestPanel p{font-size:11px;line-height:1.4;color:#a9bdc9;margin:9px 0 0}
 @media(max-width:700px){#routeTestPanel{top:64px;right:8px;width:min(300px,calc(100vw - 32px));}}
@@ -578,9 +580,18 @@ body.troubleshooting-view #routeTestPanel{display:block}
     <label for="routeTestKm">Or enter chainage (KM 0.000–27.000)</label>
     <input id="routeTestKm" type="number" min="0" max="27" step="0.001" value="4.000">
     <button id="applyRouteTestPosition" type="button">SET TEST POSITION</button>
+    <label for="driverScenarioSelect">Driver demonstration scenario</label>
+    <select id="driverScenarioSelect">
+      <option value="">Select scenario…</option>
+      <option value="rm-atp">RM mode — ATP overspeed intervention and EB</option>
+      <option value="sato-deadman">SATO mode — deadman vigilance timeout and EB</option>
+      <option value="sato-gradient">SATO mode — gradient / traction abnormality and EB</option>
+      <option value="cutout-gradient">ATP-CutOut — degraded operation, gradient / traction abnormality and EB (no ATP intervention)</option>
+    </select>
+    <button id="runDriverScenario" type="button">LOAD DRIVER SCENARIO</button>
     <span id="routeTestStatus" role="status">Test position not set.</span>
   </div>
-  <p>Developer test control: jumps the vehicle position without driving the route. Clears active EB / authority states but retains completed pre-departure checks and the selected destination.</p>
+  <p>Developer demonstration controls. Scenario loading stops ART at the current test chainage and sets the relevant CBTC mode before initiating the selected event. These are illustrative training cases, not approved operating procedures.</p>
 </section>
 <section id="cockpitDashboardHud" aria-label="OCC authorisation workflow dashboard">
   <div class="cockpit-card" data-cockpit-panel="workflow">
@@ -2532,6 +2543,30 @@ if(routeTestPanelToggle)routeTestPanelToggle.addEventListener("click",()=>{
   routeTestPanelToggle.textContent=minimised?"EXPAND":"MINIMISE";
   routeTestPanelToggle.setAttribute("aria-expanded",String(!minimised));
 });
+function runDriverScenario(){
+ const choice=$("driverScenarioSelect").value,status=$("routeTestStatus");
+ if(!choice){if(status)status.textContent="Select a driver demonstration scenario first.";return;}
+ if(S.moving||S.speed>0.2){if(status)status.textContent="Stop ART before loading a scenario.";return;}
+ if(!S.radio||!S.checked){if(status)status.textContent="Complete system checks and establish OCC radio first.";return;}
+ S.granted=false;S.maIssued=false;S.requested=false;S.acked=false;S.withheld=false;
+ S.atpTripLatched=false;S.ebFaultAcknowledged=false;S.cbtcResetRequested=false;S.cbtcResetApproved=false;S.atpResetDone=false;
+ S.deadmanReleaseElapsedSec=0;S.acceleratorHeld=false;S.brakeHeld=false;S.speed=0;S.moving=false;
+ if(choice==="rm-atp"){
+  S.cbtcMode="RM";S.cbtcModeRegistered=true;
+  triggerAtpIntervention({label:"RM OVERSPEED TEST SCENARIO",limit:ART_SIM_RM_SPEED_LIMIT_KMH},S.tripKm);
+ }else if(choice==="sato-deadman"){
+  S.cbtcMode="SATO";S.cbtcModeRegistered=true;S.deadmanReleaseElapsedSec=15;
+  triggerSatoReleaseEmergencyBrake();
+ }else{
+  S.cbtcMode="ATP-CutOut";S.cbtcModeRegistered=true;S.atpTripLatched=true;S.atpTripZone=choice==="sato-gradient"?"SATO GRADIENT / TRACTION ABNORMALITY":"ATP-CUTOUT DEGRADED MODE — GRADIENT / TRACTION ABNORMALITY";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
+  S.speed=0;S.moving=false;S.pedal="EMERGENCY BRAKE APPLIED";S.requested=false;S.granted=false;S.maIssued=false;S.acked=false;
+  log("TRAINING SCENARIO: "+S.atpTripZone+" at chainage "+S.tripKm.toFixed(3)+" km. ART is stopped. This is an EB / abnormality event, not an ATP overspeed intervention.","SYSTEM");
+  log("ART-01, OCC: Emergency Brake and abnormal condition reported at chainage "+S.tripKm.toFixed(3)+" km. Confirm ART is stationary, acknowledge EB/fault and report the condition. Do not move.","OCC");
+  refresh();speakOccReply();
+ }
+ if(status)status.textContent="SCENARIO LOADED · "+$("driverScenarioSelect").selectedOptions[0].textContent+" · KM "+S.tripKm.toFixed(3);
+}
+$("runDriverScenario").addEventListener("click",runDriverScenario);
 function initialiseRouteTestControls(){
   const stationSelect=$("routeTestStation");
   if(!stationSelect||stationSelect.options.length>1)return;
