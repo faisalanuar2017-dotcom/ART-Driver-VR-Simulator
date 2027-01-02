@@ -1426,7 +1426,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
     if(!scene || !window.KuchingIllustrativeScene || scene.dataset.kuchingContextReady==="true") return;
     try{
       window.kuchingIllustrativeSceneInstance=window.KuchingIllustrativeScene.build(scene,{
-        startZ:120,endZ:-1200,interval:90,roadEdgeX:10,buildingOffsetX:24,
+        startZ:120,endZ:-780,interval:90,roadEdgeX:10,buildingOffsetX:24,
         buildingMinHeight:5,buildingMaxHeight:13,seed:2027
       });
       // Add a second shared-geometry segment ahead of the first so the
@@ -1434,7 +1434,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
       const primary=window.kuchingIllustrativeSceneInstance.group;
       const secondary=primary.clone(true);
       secondary.name="KUCHING_ILLUSTRATIVE_URBAN_CONTEXT_SEGMENT_B";
-      secondary.position.z=-1320;
+      secondary.position.z=-900;
       scene.object3D.add(secondary);
       window.kuchingScenerySegments=[primary,secondary];
       scene.dataset.kuchingContextReady="true";
@@ -1993,7 +1993,7 @@ function roadMotionFrame(now){
         segment.position.z+=travel;
         // Each 1,320 m scenery segment wraps behind the next segment.
         // This preserves a continuous forward view without accumulating distance.
-        while(segment.position.z>=1320)segment.position.z-=2640;
+        while(segment.position.z>=900)segment.position.z-=1800;
       });
     }
     roadMotionIds.forEach(id=>{
