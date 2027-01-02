@@ -538,6 +538,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
   max-height:0!important;
   overflow:hidden!important;
 }
+.cockpit-radio-message{margin:7px 0;padding:9px;background:rgba(7,20,29,.78);border:1px solid #45606e;border-radius:5px;color:#e8f2f5;font-size:11px;line-height:1.45;min-height:42px;max-height:92px;overflow:auto}.cockpit-radio-actions{display:flex;gap:6px;flex-wrap:wrap}.cockpit-radio-actions button{font-size:10px;padding:7px 9px}.cockpit-radio-note{font-size:9px;color:#9db1bc;margin-top:5px}
 /* V2.96: direction-aware platform selection and explicit station door/dwell behaviour. */
 /* V2.97: 5 m station docking capture window prevents asymptotic ATC approach from stopping short. */
 </style>
@@ -556,6 +557,15 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
       <div class="cockpit-flow-row pending" id="cockpitDecisionRow"><span class="cockpit-marker pending" id="cockpitDecisionMarker">○</span><strong>OCC DECISION</strong><span class="cockpit-value pending" id="cockpitDecisionValue">NO REQUEST RECEIVED</span></div>
       <div class="cockpit-flow-row pending" id="cockpitAckRow"><span class="cockpit-marker pending" id="cockpitAckMarker">○</span><strong>7 · DRIVER ACKNOWLEDGEMENT</strong><span class="cockpit-value pending" id="cockpitAckValue">WAITING FOR OCC GRANT</span></div>
     </div></div>
+  </div>
+  <div class="cockpit-card radio-cockpit-card" data-cockpit-panel="radio">
+    <div class="cockpit-card-title"><span class="title-icon">◖</span>OCC RADIO COMMUNICATION<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
+    <div class="cockpit-card-body">
+      <div class="cockpit-occ-row"><strong>VOICE CHANNEL</strong><span id="cockpitRadioStatus" class="pending">DISCONNECTED</span></div>
+      <div class="cockpit-radio-message" id="cockpitRadioMessage" aria-live="polite">OCC standing by. Complete the driver pre-check and establish radio communication.</div>
+      <div class="cockpit-radio-actions"><button type="button" id="cockpitPlayOcc" disabled>▶ PLAY OCC VOICE</button><button type="button" id="cockpitOpenRadioPanel">OPEN RADIO PANEL</button></div>
+      <div class="cockpit-radio-note">SIMULATED RADIO · Browser-generated voice · Training only</div>
+    </div>
   </div>
   <div class="cockpit-card" data-cockpit-panel="cbtc">
     <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC CONTROL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
@@ -2180,7 +2190,8 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
     const node=$(id);
     if(node){node.textContent=message;node.className="workflow-state "+state;}
   };
-  workflowStatus("overviewCallState",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING — COMPLETE SYSTEM CHECK",S.radio?"good":"pending");
+  const radioStatus=$("cockpitRadioStatus"),radioMessage=$("cockpitRadioMessage"),radioPlay=$("cockpitPlayOcc");if(radioStatus){radioStatus.textContent=S.radio?"CONNECTED":"DISCONNECTED";radioStatus.className=S.radio?"good":"pending";}if(radioMessage)radioMessage.textContent=latestOccMessage;if(radioPlay)radioPlay.disabled=!S.radio||!latestOccMessage;
+   workflowStatus("overviewCallState",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING — COMPLETE SYSTEM CHECK",S.radio?"good":"pending");
   workflowStatus("overviewRequestState",S.atpTripLatched?"LOCKED — RESET CBTC MODE":S.acked?"REQUEST COMPLETED — ACKNOWLEDGED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REVIEW":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?(S.cbtcMode?"READY — REQUEST VIA OCC RADIO":"SELECT CBTC MODE FIRST"):"LOCKED — CALL OCC FIRST",S.atpTripLatched||S.withheld?"fault":S.acked||S.granted?"good":"pending");
   workflowStatus("overviewOccDecisionState",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO RADIO LINK",S.atpTripLatched||S.withheld?"fault":S.granted||S.acked?"good":"pending");
   workflowStatus("overviewAckState",S.atpTripLatched?"RESET MODE / RE-REQUEST REQUIRED":S.acked?"DRIVER ACKNOWLEDGED":S.maIssued?"GRANTED — ACKNOWLEDGEMENT REQUIRED":S.withheld?"LOCKED — REQUEST WITHHELD":"WAITING FOR OCC GRANT",S.atpTripLatched||S.withheld?"fault":S.acked?"good":S.maIssued?"pending":"pending");
@@ -2231,7 +2242,7 @@ function report(){S.reported=true;stage(1);log("Driver reporting recorded for AR
 function inspect(){S.inspected=true;stage(2);log("Cabin inspection marked complete in the training scenario.","DRIVER");refresh()}
 function startup(){S.started=true;stage(3);log("Illustrative hydrogen fuel-cell and propulsion start-up state set to READY. No real system sequence is modelled.","DRIVER");refresh()}
 function checks(){S.checked=true;stage(4);log("Illustrative HMI review: propulsion, guidance, steering and braking status marked available for this scenario.","DRIVER");refresh()}
-function radio(){if(!S.checked||!S.cbtcModeRegistered||!S.cbtcMode){log("Establishing the OCC radio link requires completion of the system check and CBTC mode registration first.","SYSTEM");refresh();return}S.radio=true;stage(5);setVoiceStatus("RADIO VOICE CHANNEL READY","good");$("micStatus").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"MIC AVAILABLE":"TYPE-TO-SPEAK FALLBACK";$("micStatus").className="good";log("ART-01 to OCC: radio check. Selected CBTC driving mode is "+S.cbtcMode+". Please confirm mode awareness.","DRIVER");log("ART-01, OCC: radio communication established. Selected driving mode "+S.cbtcMode+" is visible in the simulated OCC control display.","OCC");refresh()}
+function radio(){if(!S.checked||!S.cbtcModeRegistered||!S.cbtcMode){log("Establishing the OCC radio link requires completion of the system check and CBTC mode registration first.","SYSTEM");refresh();return}S.radio=true;stage(5);setVoiceStatus("RADIO VOICE CHANNEL READY","good");$("micStatus").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"MIC AVAILABLE":"TYPE-TO-SPEAK FALLBACK";$("micStatus").className="good";log("ART-01 to OCC: radio check. Selected CBTC driving mode is "+S.cbtcMode+". Please confirm mode awareness.","DRIVER");log("ART-01, OCC: radio communication established. ART-01, your pre-departure system status is received. Confirm your assigned destination and request movement authority when ready.","OCC");refresh()}
 function pushToTalk(){
   if(!S.radio){setVoiceStatus("ESTABLISH RADIO LINK FIRST");return}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2332,7 +2343,7 @@ function speakOccReply(){
   window.speechSynthesis.speak(utterance);
 }
 function request(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||!S.checked){log("Movement-authority request unavailable. Set a station-to-station route on the Vehicle HMI, complete the system check, register a CBTC mode and establish the OCC radio first.","SYSTEM");refresh();return}S.requested=true;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;stage(6);log("ART-01 to OCC: requesting simulated movement authority.","DRIVER");log("Request received. Stand by while the simulated OCC controller reviews the request.","OCC");refresh()}
-function grant(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||!S.requested){log("CBTC MA not issued: complete simulated CBTC checks, establish OCC radio and submit a movement request first.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("OCC/ATS: simulated movement request approved. Concept CBTC layer: illustrative movement authority issued; route, interlocking and train-separation logic are not modelled.","OCC");refresh()}
+function grant(){if(S.atpTripLatched||!S.routeSet||S.routeLegComplete||!S.checked||!S.radio||!S.cbtcMode||!S.cbtcModeRegistered||!S.requested){log("CBTC MA not issued: complete simulated CBTC checks, establish OCC radio and submit a movement request first.","SYSTEM");refresh();return}S.granted=true;S.maIssued=true;S.withheld=false;stage(7);log("ART-01, OCC: movement authority granted to "+routeStationLabel(S.routeDestinationIndex)+". Your route request is approved in this training scenario. Proceed in accordance with the displayed speed restrictions. Acknowledge this instruction.","OCC");refresh()}
 function withhold(){S.granted=false;S.maIssued=false;S.withheld=true;S.acked=false;log("ART-01, OCC: request withheld in this training scenario. Concept CBTC movement authority is not issued. Remain stopped and review the instruction.","OCC");refresh()}
 function ack(){if(S.atpTripLatched||!S.granted||!S.maIssued||!S.cbtcMode||!S.cbtcModeRegistered){log("Driver acknowledgement unavailable: no simulated CBTC movement authority has been issued.","SYSTEM");refresh();return}S.acked=true;S.atpResetDone=false;stage(8);log("OCC, ART-01: simulated movement authority for "+S.cbtcMode+" acknowledged. "+(S.cbtcMode==="SATO"?"ATC speed regulation is armed; select the accelerator once to request departure.":"Driver-controlled restricted movement is selected; use the accelerator pedal for movement.") ,"DRIVER");refresh()}
 function animatePedal(which){
@@ -2433,7 +2444,7 @@ $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("cockpitCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
-$("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
+$("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;$("cockpitPlayOcc").onclick=speakOccReply;$("cockpitOpenRadioPanel").onclick=()=>{const tab=document.querySelector('[data-page="occ"]');if(tab)tab.click();};
 document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=()=>{$("radioDraft").value=button.dataset.radioPhrase;setVoiceStatus("PHRASE READY — SELECT TRANSMIT","good")});
 $("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("reinitialiseCbtc").onclick=reinitialiseCbtc;$("deadmanControl").onclick=()=>setDeadmanHeld(!S.deadmanHeld);$("deadman3d").addEventListener("click",()=>setDeadmanHeld(!S.deadmanHeld));$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
 const acceleratorButton=$("accelerate"),brakeButton=$("brake");
