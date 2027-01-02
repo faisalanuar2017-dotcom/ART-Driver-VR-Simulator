@@ -542,6 +542,23 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 /* V2.96: direction-aware platform selection and explicit station door/dwell behaviour. */
 /* V2.97: 5 m station docking capture window prevents asymptotic ATC approach from stopping short. */
 
+/* V3.38: cockpit driving view prioritises the 3D windscreen and scenery. */
+body.cockpit.cockpit-mode:not(.hud-minimised) #cockpitDashboardHud{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+body.cockpit.cockpit-mode:not(.hud-minimised) #cockpitRouteMap{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+body.cockpit.cockpit-mode:not(.hud-minimised) #restoreCockpitHud{
+ display:block!important;
+ z-index:60!important;
+ pointer-events:auto!important;
+}
+
 /* V3.37: make cockpit information panels genuinely touch-scrollable on tablets. */
 body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud{
   top:68px!important;left:2vw!important;right:2vw!important;
