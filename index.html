@@ -683,7 +683,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </div>
 <div id="hmi" class="page">
 <div class="grid">
-<div class="tile"><b>VEHICLE ID</b>ART-01</div><div class="tile"><b>OPERATING MODE</b><span id="mode">TRAINING / STATIONARY</span></div>
+<div class="tile"><b>VEHICLE ID / CONFIGURATION</b>ART-01 · 3-COACH CONSIST</div><div class="tile"><b>OPERATING MODE</b><span id="mode">TRAINING / STATIONARY</span></div>
 <div class="tile"><b>SIMULATED SPEED</b><span id="hmiSpeedReadout" class="speedReadout good">0.0 km/h</span><div class="speedTrack"><div id="hmiSpeedFill"></div></div><small class="speedScale">Training display scale: 0–80 km/h</small></div>
 <div class="tile"><b>HYDROGEN SYSTEM</b><span id="h2detail" class="pending">Standby — simulated</span></div>
 <div class="tile"><b>FUEL CELL</b><span id="fc" class="pending">Not started</span></div>
@@ -1268,7 +1268,7 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 </a-entity>
 <!-- V3.00 DRIVER VIEW: seated eye-level perspective, panoramic forward and side glazing -->
 <!-- V3.00: constrain ART-01 cockpit width to its own vehicle envelope; keep driver camera outside the scaled group. -->
-<a-entity id="art01CockpitEnvelope" position="-2.55 0 0" scale="0.55 1 1">
+<a-entity id="art01CockpitEnvelope" position="-2.55 0 0" scale="0.55 1 1" data-coach-count="3" data-leading-coach="1">
 <!-- DRIVER CABIN: compact integrated cockpit -->
 <a-plane rotation="-90 0 0" position="0 0 0" width="6.4" height="8" color="#39464d"></a-plane>
 <!-- Panoramic side-cab glazing: lower kick panels, slim pillars and clear side windows -->
