@@ -56,5 +56,36 @@
     throw new Error("Unable to retrieve OSM context from the available Overpass endpoints. " + (lastError ? lastError.message : ""));
   }
 
-  global.KuchingOSMContextLoader={load:load,queryFor:queryFor,toGeoJSON:toGeoJSON};
+  
+  async function loadChunks(bounds, rows, columns, options) {
+    const rowCount=Math.max(1,Math.floor(rows||4));
+    const columnCount=Math.max(1,Math.floor(columns||4));
+    const latStep=(bounds.north-bounds.south)/rowCount;
+    const lonStep=(bounds.east-bounds.west)/columnCount;
+    const chunks=[];
+    for(let row=0;row<rowCount;row++){
+      for(let column=0;column<columnCount;column++){
+        chunks.push({
+          id:"r"+row+"c"+column,
+          south:bounds.south+row*latStep,
+          north:row===rowCount-1?bounds.north:bounds.south+(row+1)*latStep,
+          west:bounds.west+column*lonStep,
+          east:column===columnCount-1?bounds.east:bounds.west+(column+1)*lonStep
+        });
+      }
+    }
+    const results=[];
+    const batchSize=Math.max(1,Math.min(2,Number(options&&options.batchSize)||2));
+    for(let i=0;i<chunks.length;i+=batchSize){
+      const batch=chunks.slice(i,i+batchSize);
+      const loaded=await Promise.all(batch.map(async chunk=>{
+        const result=await load(chunk,options);
+        return {id:chunk.id,bounds:chunk,geojson:result.geojson,elementCount:result.elementCount,source:result.source};
+      }));
+      results.push.apply(results,loaded);
+    }
+    return {chunks:results,totalFeatures:results.reduce((sum,item)=>sum+item.geojson.features.length,0),attribution:"© OpenStreetMap contributors",licence:"ODbL"};
+  }
+
+  global.KuchingOSMContextLoader={load:load,loadChunks:loadChunks,queryFor:queryFor,toGeoJSON:toGeoJSON};
 })(window);
