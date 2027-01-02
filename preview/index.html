@@ -547,6 +547,17 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 
 /* V3.41 layout override reverted to V3.36 baseline. */
 /* V3.37 layout override reverted to V3.36 baseline. */
+
+#routeTestPanel{display:none;position:fixed;z-index:80;top:76px;right:14px;width:min(360px,42vw);max-height:78vh;overflow:auto;background:rgba(8,20,31,.97);border:1px solid #39c7a0;border-radius:12px;padding:14px;color:#eaf5fa;box-shadow:0 10px 32px #0008;font:13px Arial,sans-serif}
+body.troubleshooting-view #routeTestPanel{display:block}
+#routeTestPanel .route-test-heading{font-weight:800;color:#6ee0b8;margin-bottom:10px;letter-spacing:.04em}
+#routeTestPanel .route-test-controls{display:grid;gap:7px}
+#routeTestPanel label{font-size:12px;color:#b7cbd7}
+#routeTestPanel select,#routeTestPanel input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #527487;border-radius:7px;background:#142b3b;color:#fff;font-size:14px}
+#routeTestPanel button{padding:10px;border:0;border-radius:7px;background:#187b60;color:white;font-weight:800;cursor:pointer}
+#routeTestPanel #routeTestStatus{color:#78ddb7;font-weight:700}
+#routeTestPanel p{font-size:11px;line-height:1.4;color:#a9bdc9;margin:9px 0 0}
+@media(max-width:700px){#routeTestPanel{top:64px;right:8px;width:min(300px,calc(100vw - 32px));}}
 </style>
 </head>
 <body>
@@ -554,6 +565,18 @@ body.cockpit #cockpitDashboardHud .cockpit-card.is-minimised .cockpit-card-body{
 <button id="restoreCockpitHud" type="button" aria-label="Restore cockpit dashboard">SHOW COCKPIT HUD</button>
 
 <button id="showPanel">SHOW OPERATIONS PANEL</button>
+<section id="routeTestPanel" aria-label="Route test controls">
+  <div class="route-test-heading">TEST MODE · ROUTE / STATION ALIGNMENT</div>
+  <div class="route-test-controls">
+    <label for="routeTestStation">Quick station selection</label>
+    <select id="routeTestStation"><option value="">Select station…</option></select>
+    <label for="routeTestKm">Or enter chainage (KM 0.000–27.000)</label>
+    <input id="routeTestKm" type="number" min="0" max="27" step="0.001" value="4.000">
+    <button id="applyRouteTestPosition" type="button">SET TEST POSITION</button>
+    <span id="routeTestStatus" role="status">Test position not set.</span>
+  </div>
+  <p>Developer test control: jumps the vehicle position without driving the route. Clears active EB / authority states but retains completed pre-departure checks and the selected destination.</p>
+</section>
 <section id="cockpitDashboardHud" aria-label="OCC authorisation workflow dashboard">
   <div class="cockpit-card" data-cockpit-panel="workflow">
     <div class="cockpit-card-title cockpit-flow-head"><span class="title-icon">☷</span>OCC AUTHORISATION CHECKLIST<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button><button id="cockpitOpsButton" type="button">OPEN OPERATIONS</button></div>
@@ -2464,6 +2487,41 @@ $("hmiCloseDoorsDepart").onclick=closeDoorsAndDepart;$("hmiDwellSetting").addEve
 $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
 setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Selected passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
+function initialiseRouteTestControls(){
+  const stationSelect=$("routeTestStation");
+  if(!stationSelect||stationSelect.options.length>1)return;
+  ART_STATIONS.forEach((station,index)=>{
+    const option=document.createElement("option");
+    option.value=String(station.distanceKm);
+    option.textContent=station.code+" — "+station.name+" (KM "+station.distanceKm.toFixed(1)+")";
+    stationSelect.appendChild(option);
+  });
+}
+function applyRouteTestPosition(){
+  const input=$("routeTestKm"),select=$("routeTestStation"),status=$("routeTestStatus");
+  const raw=select&&select.value!==""?Number(select.value):Number(input&&input.value);
+  if(!Number.isFinite(raw)||raw<ROUTE_START_KM||raw>ROUTE_END_KM){if(status)status.textContent="Enter a chainage between KM 0.000 and KM 27.000.";return;}
+  const position=Math.round(raw*1000)/1000;
+  S.tripKm=position;S.speed=0;S.moving=false;S.acceleratorHeld=false;S.brakeHeld=false;S.pedal="TEST POSITION SET";
+  S.atpTripLatched=false;S.atpTripZone="";S.atpTripKm=0;S.atpTripLimit=0;S.ebFaultAcknowledged=false;S.cbtcResetRequested=false;S.cbtcResetApproved=false;S.atpResetDone=false;
+  S.requested=false;S.granted=false;S.maIssued=false;S.withheld=false;S.acked=false;
+  S.stationArrived=false;S.stationDocked=false;S.stationDoorsOpen=false;S.doorMotion="CLOSED";S.passengersDisembarked=false;S.stationDwellStartMs=0;S.stationDwellCompletionAnnounced=false;
+  const passed=ART_STATIONS.filter(station=>station.distanceKm<position-0.001);
+  S.stationIndex=passed.length;
+  S.lastStationServed=passed.length?ART_STATIONS[passed.length-1].name:"Rembus Depot";
+  S.currentStationName="";S.currentStationCode="";
+  const exact=ART_STATIONS.find(station=>Math.abs(station.distanceKm-position)<=0.001);
+  if(exact){S.stationArrived=true;S.stationDocked=true;S.currentStationName=exact.name;S.currentStationCode=exact.code;S.lastStationServed=exact.name;S.stationIndex=ART_STATIONS.indexOf(exact)+1;S.stationPlatformSide=getStationPlatformSide(exact);}
+  S.routeLegComplete=false;S.routeCompleted=false;
+  if(S.routeSet){S.routeOriginIndex=S.stationIndex-1;if(S.routeDestinationIndex<S.stationIndex)S.routeSet=false;}
+  if(input)input.value=position.toFixed(3);
+  if(select)select.value="";
+  if(status)status.textContent="TEST POSITION SET · KM "+position.toFixed(3)+(exact?" · "+exact.code+" "+exact.name:" · BETWEEN STATIONS");
+  log("TEST MODE: vehicle position moved directly to chainage "+position.toFixed(3)+" km. Active EB and movement-authority states cleared. Pre-departure checks and OCC radio state retained for scenario testing.","SYSTEM");
+  refresh();
+}
+$("applyRouteTestPosition").addEventListener("click",applyRouteTestPosition);
+initialiseRouteTestControls();
 function setWorkspaceView(view){
   document.body.classList.add("cockpit");
   document.body.classList.remove("cockpit-mode","troubleshooting-view","occ-checklist-view","hud-minimised");
