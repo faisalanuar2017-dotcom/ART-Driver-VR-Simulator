@@ -2558,7 +2558,7 @@ function runDriverScenario(){
   S.cbtcMode="SATO";S.cbtcModeRegistered=true;S.deadmanReleaseElapsedSec=15;
   triggerSatoReleaseEmergencyBrake();
  }else{
-  S.cbtcMode="ATP-CutOut";S.cbtcModeRegistered=true;S.atpTripLatched=true;S.atpTripZone=choice==="sato-gradient"?"SATO GRADIENT / TRACTION ABNORMALITY":"ATP-CUTOUT DEGRADED MODE — GRADIENT / TRACTION ABNORMALITY";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
+  S.cbtcMode=choice==="sato-gradient"?"SATO":"ATP-CutOut";S.cbtcModeRegistered=true;S.atpTripLatched=true;S.atpTripZone=choice==="sato-gradient"?"SATO GRADIENT / TRACTION ABNORMALITY":"ATP-CUTOUT DEGRADED MODE — GRADIENT / TRACTION ABNORMALITY";S.atpTripKm=S.tripKm;S.atpTripLimit=0;S.atpTripCount++;
   S.speed=0;S.moving=false;S.pedal="EMERGENCY BRAKE APPLIED";S.requested=false;S.granted=false;S.maIssued=false;S.acked=false;
   log("TRAINING SCENARIO: "+S.atpTripZone+" at chainage "+S.tripKm.toFixed(3)+" km. ART is stopped. This is an EB / abnormality event, not an ATP overspeed intervention.","SYSTEM");
   log("ART-01, OCC: Emergency Brake and abnormal condition reported at chainage "+S.tripKm.toFixed(3)+" km. Confirm ART is stationary, acknowledge EB/fault and report the condition. Do not move.","OCC");
