@@ -12,9 +12,9 @@
     if (!sceneElement || !sceneElement.object3D) throw new Error("Existing A-Frame scene element required.");
 
     const cfg = Object.assign({
-      startZ: 250, endZ: -27000, interval: 900,
-      roadEdgeX: 24, buildingOffsetX: 95, groundY: -1,
-      buildingMinHeight: 75, buildingMaxHeight: 260,
+      startZ: 120, endZ: -1200, interval: 90,
+      roadEdgeX: 10, buildingOffsetX: 32, groundY: -1,
+      buildingMinHeight: 8, buildingMaxHeight: 26,
       seed: 17
     }, settings || {});
     const root = new THREE.Group();
@@ -47,9 +47,9 @@
         // Varied low-rise shop lots, offices and occasional taller blocks.
         const count=2+Math.floor(rand()*2);
         for(let j=0;j<count;j++){
-          const width=75+rand()*65, depth=95+rand()*95;
+          const width=10+rand()*12, depth=12+rand()*18;
           const height=cfg.buildingMinHeight+rand()*(cfg.buildingMaxHeight-cfg.buildingMinHeight);
-          const bx=side*(cfg.buildingOffsetX+rand()*100+j*105);
+          const bx=side*(cfg.buildingOffsetX+rand()*14+j*24);
           const bz=z-rand()*cfg.interval*.72;
           const bodyMat=rand()>.35?materials.concrete:materials.glass;
           box(width,height,depth,bodyMat,bx,0,bz);
@@ -62,16 +62,16 @@
         }
         // Tropical roadside trees and simple streetlights.
         for(let t=0;t<4;t++){
-          const tx=side*(cfg.roadEdgeX+30+rand()*35), tz=z-rand()*cfg.interval;
-          const trunk=new THREE.Mesh(new THREE.CylinderGeometry(3,4,38,7),materials.trunk);
-          trunk.position.set(tx,18,tz); root.add(trunk);
-          const crown=new THREE.Mesh(new THREE.SphereGeometry(22+rand()*9,8,6),materials.canopy);
-          crown.scale.y=1.25; crown.position.set(tx,52,tz); root.add(crown);
+          const tx=side*(cfg.roadEdgeX+8+rand()*12), tz=z-rand()*cfg.interval;
+          const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,4.5,7),materials.trunk);
+          trunk.position.set(tx,2.25,tz); root.add(trunk);
+          const crown=new THREE.Mesh(new THREE.SphereGeometry(3.2+rand()*1.4,8,6),materials.canopy);
+          crown.scale.y=1.25; crown.position.set(tx,6.2,tz); root.add(crown);
         }
         const lx=side*(cfg.roadEdgeX+12);
-        const pole=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.8,48,6),materials.lamp);
-        pole.position.set(lx,24,z-cfg.interval*.45); root.add(pole);
-        const arm=box(18,2,2,materials.lamp,lx-side*8,48,z-cfg.interval*.45);
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,5.5,6),materials.lamp);
+        pole.position.set(lx,2.75,z-cfg.interval*.45); root.add(pole);
+        const arm=box(2.5,.18,.18,materials.lamp,lx-side*1.2,5.5,z-cfg.interval*.45);
       }
     }
     sceneElement.object3D.add(root);
