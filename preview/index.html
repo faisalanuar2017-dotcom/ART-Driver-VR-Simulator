@@ -1735,7 +1735,11 @@ function getSpeedProfileTarget(distanceKm){
 }
 function getSpeedZone(distanceKm=S.tripKm){
  const mode=S.cbtcMode||"";
- if(mode==="ATP-CutOut"){\n   const zones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);\n   const base={label:"ATP-CutOut MANUAL — ATP SPEED SUPERVISION",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"MANUAL_ATP"};\n   return zones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);\n }
+ if(mode==="ATP-CutOut"){
+   const zones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
+   const base={label:"ATP-CutOut MANUAL — ATP SPEED SUPERVISION",limit:ART_SIM_ATP_CUTOUT_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"MANUAL_ATP"};
+   return zones.reduce((strictest,zone)=>zone.limit<strictest.limit?zone:strictest,base);
+ }
  if(mode==="RM"){
    const zones=SPEED_RESTRICTION_ZONES.filter(zone=>distanceKm>=zone.startKm&&distanceKm<zone.endKm);
    const base={label:"RESTRICTED MANUAL",limit:ART_SIM_RM_SPEED_LIMIT_KMH,startKm:ROUTE_START_KM,endKm:Infinity,type:"RM"};
