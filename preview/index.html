@@ -2505,6 +2505,17 @@ $("releasePedals").onclick=()=>{releaseDriverInputs(true);release()};$("stopVehi
 $("openStationDoors").onclick=openStationDoors;$("cockpitOpenDoors").onclick=openStationDoors;$("cockpitCloseDoors").onclick=closeDoorsAndDepart;$("completePassengerExchange").onclick=completePassengerExchange;$("closeDoorsDepart").onclick=closeDoorsAndDepart;$("setHmiRoute").onclick=setHmiRoute;
 $("hmiCloseDoorsDepart").onclick=closeDoorsAndDepart;$("hmiDwellSetting").addEventListener("change",setStationDwellSetting);
 $("hmiRouteDestination").addEventListener("change",()=>{refresh();});
+let occIdleReminderSince=Date.now();
+let occIdleReminderIssued=false;
+setInterval(()=>{
+ const eligible=!!(S.radio&&S.maIssued&&S.acked&&!S.atpTripLatched&&!S.stationDocked&&!S.stationArrived&&!S.routeLegComplete&&!S.routeCompleted&&!S.moving&&S.speed<=0.2);
+ if(!eligible){occIdleReminderSince=Date.now();occIdleReminderIssued=false;return;}
+ if(!occIdleReminderIssued&&Date.now()-occIdleReminderSince>=30000){
+  occIdleReminderIssued=true;
+  log("ART-01, OCC: Movement authority is active. ART has been stationary for more than 30 seconds. If the route ahead is clear and all departure conditions are satisfied, please proceed.","OCC");
+  speakOccReply();
+ }
+},1000);
 setInterval(()=>{if(S.stationDocked&&S.stationDoorsOpen){const remaining=getStationDwellRemainingSeconds();if(remaining===0&&!S.stationDwellCompletionAnnounced){S.stationDwellCompletionAnnounced=true;log("Selected passenger dwell "+formatDwellTime(S.stationDwellSettingSec)+" complete at "+S.currentStationName+". Driver may now select CLOSE DOORS for the next station movement.","SYSTEM");}refresh();}},1000);
 $("hmiStart3d").addEventListener("click",startup);$("hmiCheck3d").addEventListener("click",checks);$("radio3d").addEventListener("click",radio);$("accelerator3d").addEventListener("click",accelerate);$("brake3d").addEventListener("click",brake);$("wheelLeftGrip").addEventListener("click",()=>steer(-5));$("wheelRightGrip").addEventListener("click",()=>steer(5));
 const routeTestPanelToggle=$("routeTestPanelToggle");
