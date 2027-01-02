@@ -599,15 +599,6 @@ body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body 
       <div class="cockpit-flow-row pending" id="cockpitAckRow"><span class="cockpit-marker pending" id="cockpitAckMarker">○</span><strong>7 · DRIVER ACKNOWLEDGEMENT</strong><span class="cockpit-value pending" id="cockpitAckValue">WAITING FOR OCC GRANT</span></div>
     </div></div>
   </div>
-  <div class="cockpit-card radio-cockpit-card" data-cockpit-panel="radio">
-    <div class="cockpit-card-title"><span class="title-icon">◖</span>OCC RADIO COMMUNICATION<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
-    <div class="cockpit-card-body">
-      <div class="cockpit-occ-row"><strong>VOICE CHANNEL</strong><span id="cockpitRadioStatus" class="pending">DISCONNECTED</span></div>
-      <div class="cockpit-radio-message" id="cockpitRadioMessage" aria-live="polite">OCC standing by. Complete the driver pre-check and establish radio communication.</div>
-      <div class="cockpit-radio-actions"><button type="button" id="cockpitPlayOcc" disabled>▶ PLAY OCC VOICE</button><button type="button" id="cockpitOpenRadioPanel">OPEN RADIO PANEL</button></div>
-      <div class="cockpit-radio-note">SIMULATED RADIO · Browser-generated voice · Training only</div>
-    </div>
-  </div>
   <div class="cockpit-card" data-cockpit-panel="cbtc">
     <div class="cockpit-card-title"><span class="title-icon">◉</span>CBTC CONTROL<button class="cockpit-panel-toggle" type="button" aria-expanded="true">MINIMISE</button></div>
     <div class="cockpit-card-body"><div class="cockpit-occ-list cbtc-list">
@@ -1378,13 +1369,14 @@ body.cockpit:not(.troubleshooting-view) #cockpitDashboardHud .cockpit-card-body 
 <!-- V3.16 central odometer / trip readout, centred ahead of driver -->
 <a-entity id="odometerDisplayAssembly" position="0 1.57 -2.18" rotation="-38 0 0">
   <!-- Elevated central odometer: above steering rim, facing seated driver -->
-  <a-box position="0 0 0" width="1.08" height=".46" depth=".085" color="#101f2a" material="roughness:.42;metalness:.18"></a-box>
-  <a-plane position="0 0 .048" width="1.00" height=".38" color="#062b3b"></a-plane>
-  <a-box position="0 0 .055" width="1.015" height=".395" depth=".008" color="#087c9a" material="emissive:#064c62;emissiveIntensity:.35"></a-box>
-  <a-plane position="0 0 .062" width=".975" height=".355" color="#062b3b"></a-plane>
-  <a-text value="ODOMETER" position="0 .115 .078" width="1.65" align="center" color="#a9dce9" scale=".42 .42 .42"></a-text>
-  <a-text value="TRIP KM" position="0 .015 .078" width="1.55" align="center" color="#ffffff" scale=".40 .40 .40"></a-text>
-  <a-text id="tripDistanceText" value="0.000 km" position="0 -.115 .078" width="1.8" align="center" color="#ffffff" scale=".55 .55 .55"></a-text>
+  <a-box position="0 0 0" width="1.08" height=".60" depth=".085" color="#101f2a" material="roughness:.42;metalness:.18"></a-box>
+  <a-plane position="0 0 .048" width="1.00" height=".52" color="#062b3b"></a-plane>
+  <a-box position="0 0 .055" width="1.015" height=".535" depth=".008" color="#087c9a" material="emissive:#064c62;emissiveIntensity:.35"></a-box>
+  <a-plane position="0 0 .062" width=".975" height=".495" color="#062b3b"></a-plane>
+  <a-text id="odometerOccRadioText" value="OCC RADIO: STANDBY" position="0 .145 .078" width="2.05" align="center" color="#ffd166" scale=".29 .29 .29"></a-text>
+  <a-text value="ODOMETER" position="0 .045 .078" width="1.65" align="center" color="#a9dce9" scale=".38 .38 .38"></a-text>
+  <a-text value="TRIP KM" position="0 -.055 .078" width="1.55" align="center" color="#ffffff" scale=".36 .36 .36"></a-text>
+  <a-text id="tripDistanceText" value="0.000 km" position="0 -.155 .078" width="1.8" align="center" color="#ffffff" scale=".48 .48 .48"></a-text>
 </a-entity>
 
 <!-- RIGHT HMI: reclined and angled inward toward driver -->
@@ -1894,6 +1886,7 @@ function selectCbtcMode(mode){
     log("CBTC mode selected: "+mode+". Concept CBTC mode registration updated; the selected mode is now visible on the simulated OCC display.","DRIVER");
   }
   refresh();
+  if(S.reported&&S.inspected&&S.started&&S.checked&&!S.radio)radio();
 }
 const H2_CONSUMPTION_PERCENT_PER_KM=3.6; // Illustrative training parameter, not ART performance data.
 function updateH2Hmi(){
@@ -2231,7 +2224,7 @@ set("authority",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.maIssued?(
     const node=$(id);
     if(node){node.textContent=message;node.className="workflow-state "+state;}
   };
-  const radioStatus=$("cockpitRadioStatus"),radioMessage=$("cockpitRadioMessage"),radioPlay=$("cockpitPlayOcc");if(radioStatus){radioStatus.textContent=S.radio?"CONNECTED":"DISCONNECTED";radioStatus.className=S.radio?"good":"pending";}if(radioMessage)radioMessage.textContent=latestOccMessage;if(radioPlay)radioPlay.disabled=!S.radio||!latestOccMessage;
+  const odometerRadio=$("odometerOccRadioText");if(odometerRadio){odometerRadio.setAttribute("value",S.radio?(latestOccMessage||"OCC RADIO: CONNECTED"):"OCC RADIO: STANDBY");odometerRadio.setAttribute("color",S.radio?"#8de7b0":"#ffd166");}
    workflowStatus("overviewCallState",S.radio?"RADIO LINK ESTABLISHED":S.checked?"READY — CALL OCC":"WAITING — COMPLETE SYSTEM CHECK",S.radio?"good":"pending");
   workflowStatus("overviewRequestState",S.atpTripLatched?"LOCKED — RESET CBTC MODE":S.acked?"REQUEST COMPLETED — ACKNOWLEDGED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REVIEW":S.requested?"REQUEST SENT — AWAITING OCC":S.radio?(S.cbtcMode?"READY — REQUEST VIA OCC RADIO":"SELECT CBTC MODE FIRST"):"LOCKED — CALL OCC FIRST",S.atpTripLatched||S.withheld?"fault":S.acked||S.granted?"good":"pending");
   workflowStatus("overviewOccDecisionState",S.atpTripLatched?"ATP TRIP — AUTHORITY CANCELLED":S.acked?"GRANT CONFIRMED":S.granted?"OCC GRANTED — ACK REQUIRED":S.withheld?"OCC WITHHELD — REMAIN STOPPED":S.requested?"REQUEST RECEIVED — STAND BY":S.radio?"OCC STANDING BY":"NO RADIO LINK",S.atpTripLatched||S.withheld?"fault":S.granted||S.acked?"good":"pending");
@@ -2283,7 +2276,7 @@ function report(){S.reported=true;stage(1);log("Driver reporting recorded for AR
 function inspect(){S.inspected=true;stage(2);log("Cabin inspection marked complete in the training scenario.","DRIVER");refresh()}
 function startup(){S.started=true;stage(3);log("Illustrative hydrogen fuel-cell and propulsion start-up state set to READY. No real system sequence is modelled.","DRIVER");refresh()}
 function checks(){S.checked=true;stage(4);log("Illustrative HMI review: propulsion, guidance, steering and braking status marked available for this scenario.","DRIVER");refresh()}
-function radio(){if(!S.checked||!S.cbtcModeRegistered||!S.cbtcMode){log("Establishing the OCC radio link requires completion of the system check and CBTC mode registration first.","SYSTEM");refresh();return}S.radio=true;stage(5);setVoiceStatus("RADIO VOICE CHANNEL READY","good");$("micStatus").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"MIC AVAILABLE":"TYPE-TO-SPEAK FALLBACK";$("micStatus").className="good";log("ART-01 to OCC: radio check. Selected CBTC driving mode is "+S.cbtcMode+". Please confirm mode awareness.","DRIVER");log("ART-01, OCC: radio communication established. ART-01, your pre-departure system status is received. Confirm your assigned destination and request movement authority when ready.","OCC");refresh()}
+function radio(){if(!S.checked||!S.cbtcModeRegistered||!S.cbtcMode){log("Establishing the OCC radio link requires completion of the system check and CBTC mode registration first.","SYSTEM");refresh();return}S.radio=true;stage(5);setVoiceStatus("RADIO VOICE CHANNEL READY","good");$("micStatus").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"MIC AVAILABLE":"TYPE-TO-SPEAK FALLBACK";$("micStatus").className="good";log("ART-01 to OCC: radio check. Selected CBTC driving mode is "+S.cbtcMode+". Please confirm mode awareness.","DRIVER");log("ART-01, OCC: radio communication established. ART-01, your pre-departure system status is received. Confirm your assigned destination and request movement authority when ready.","OCC");refresh();speakOccReply()}
 function pushToTalk(){
   if(!S.radio){setVoiceStatus("ESTABLISH RADIO LINK FIRST");return}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2485,7 +2478,7 @@ $("overviewCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("cockpitCbtcModeSelect").onchange=e=>selectCbtcMode(e.target.value);
 $("soundBtn").onclick=toggleSound;$("report").onclick=report;$("inspect").onclick=inspect;$("startup").onclick=startup;$("systems").onclick=checks;$("call").onclick=radio;$("request").onclick=request;$("grant").onclick=grant;$("withhold").onclick=withhold;$("ack").onclick=ack;
 $("radioConnect").onclick=radio;$("movementRequest").onclick=request;$("occGrant").onclick=grant;$("occWithhold").onclick=withhold;$("ack2").onclick=ack;$("hmiCheck").onclick=checks;
-$("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;$("cockpitPlayOcc").onclick=speakOccReply;$("cockpitOpenRadioPanel").onclick=()=>{const tab=document.querySelector('[data-page="occ"]');if(tab)tab.click();};
+$("pttButton").onclick=pushToTalk;$("transmitRadio").onclick=transmitRadioMessage;$("speakOcc").onclick=speakOccReply;
 document.querySelectorAll("[data-radio-phrase]").forEach(button=>button.onclick=()=>{$("radioDraft").value=button.dataset.radioPhrase;setVoiceStatus("PHRASE READY — SELECT TRANSMIT","good")});
 $("steerLeft").onclick=()=>steer(-5);$("steerRight").onclick=()=>steer(5);$("reinitialiseCbtc").onclick=reinitialiseCbtc;$("deadmanControl").onclick=()=>setDeadmanHeld(!S.deadmanHeld);$("deadman3d").addEventListener("click",()=>setDeadmanHeld(!S.deadmanHeld));$("acknowledgeEbFault").onclick=acknowledgeEbFault;$("requestCbtcReset").onclick=requestCbtcReset;$("resetCbtcMode").onclick=resetCbtcMode;
 const acceleratorButton=$("accelerate"),brakeButton=$("brake");
