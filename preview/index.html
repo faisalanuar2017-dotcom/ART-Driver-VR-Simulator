@@ -2336,7 +2336,7 @@ function speakOccReply(){
   window.speechSynthesis.cancel();
   // Use NATO-style spoken letters for the ART-01 callsign; keep the on-screen text unchanged.
   const radioSpeechText=(latestOccMessage||"OCC standing by.")
-    .replace(/\bART[-\s]?0?1\b/gi,"Alpha Romeo Tango zero one");
+    .replace(/\bART[-\s]?0?1\b/gi,"A R T zero one");
   const utterance=new SpeechSynthesisUtterance(radioSpeechText);
   utterance.lang="en-MY";
   utterance.rate=.94;
